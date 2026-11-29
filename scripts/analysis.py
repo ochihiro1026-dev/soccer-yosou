@@ -1,0 +1,248 @@
+"""チームデータの整理・大勝チェック・逆NG条件・注意タグ・★評価。
+★評価のロジックは docs/js/handicap.js の rate() と同じ（サイトで本ハンデを入れたときに同じ計算をする）。
+"""
+from datetime import datetime
+
+import jp_handicap as jh
+from config import BACK_HEAVY
+
+# ---------------------------------------------------------------- football-data の整理
+
+
+def _iso(s):
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def build_tables(standings):
+    """{team_id: {rank, played, w, d, l, pts, gf, ga, home:{..}, away:{..}, n}}"""
+    out = {}
+    groups = standings.get("standings", []) if standings else []
+    totals = [g for g in groups if g.get("type") == "TOTAL"]
+    n_teams = max((len(g.get("table", [])) for g in totals), default=0)
+    for g in groups:
+        typ = g.get("type")
+        for row in g.get("table", []):
+            tid = (row.get("team") or {}).get("id")
+            if tid is None:
+                continue
+            rec = {
+                "played": row.get("playedGames", 0), "w": row.get("won", 0), "d": row.get("draw", 0),
+                "l": row.get("lost", 0), "gf": row.get("goalsFor", 0), "ga": row.get("goalsAgainst", 0),
+                "pts": row.get("points", 0), "rank": row.get("position"),
+            }
+            t = out.setdefault(tid, {"n": n_teams})
+            if typ == "TOTAL":
+                t.update(rec)
+            elif typ == "HOME":
+                t["home"] = rec
+            elif typ == "AWAY":
+                t["away"] = rec
+    return out
+
+
+def _ft(m):
+    sc = m.get("score") or {}
+    rt = sc.get("regularTime") or {}
+    if rt.get("home") is not None:
+        return rt["home"], rt["away"]
+    ft = sc.get("fullTime") or {}
+    if ft.get("home") is not None:
+        return ft["home"], ft["away"]
+    return None
+
+
+def team_calendar(all_matches):
+    """全大会の試合日（休養日数・代表ウィーク判定用）{team_id: [datetime,...]}"""
+    cal = {}
+    for m in all_matches:
+        if m.get("status") in ("POSTPONED", "CANCELLED", "SUSPENDED"):
+            continue
+        d = _iso(m["utcDate"])
+        for side in ("homeTeam", "awayTeam"):
+            tid = (m.get(side) or {}).get("id")
+            if tid is not None:
+                cal.setdefault(tid, []).append(d)
+    for v in cal.values():
+        v.sort()
+    return cal
+
+
+def league_form(matches):
+    """その大会の直近5試合（古い→新しい）{team_id: ['W','D','L',...]}"""
+    fin = sorted((m for m in matches if m.get("status") == "FINISHED" and _ft(m)), key=lambda m: m["utcDate"])
+    form = {}
+    for m in fin:
+        hg, ag = _ft(m)
+        h, a = m["homeTeam"]["id"], m["awayTeam"]["id"]
+        rh = "W" if hg > ag else "D" if hg == ag else "L"
+        ra = {"W": "L", "L": "W", "D": "D"}[rh]
+        form.setdefault(h, []).append(rh)
+        form.setdefault(a, []).append(ra)
+    return {k: v[-5:] for k, v in form.items()}
+
+
+def _day(d):
+    # 欧州の現地日付に近い UTC の日付で数える（日本時間だと深夜キックオフで1日ずれる）
+    from datetime import timezone
+    return d.astimezone(timezone.utc).date()
+
+
+def rest_days(cal, tid, kickoff):
+    """前の試合・次の試合との日数差（現地日付ベース。中N日 = 日数差 - 1）。"""
+    days = cal.get(tid) or []
+    prev = [d for d in days if d < kickoff and (kickoff - d).total_seconds() > 3 * 3600]
+    nxt = [d for d in days if d > kickoff and (d - kickoff).total_seconds() > 3 * 3600]
+    r = (_day(kickoff) - _day(prev[-1])).days if prev else None
+    n = (_day(nxt[0]) - _day(kickoff)).days if nxt else None
+    return r, n
+
+
+# ---------------------------------------------------------------- 大勝チェック・逆NG・注意タグ
+
+
+def _pg(rec):
+    if not rec or not rec.get("played"):
+        return None
+    return rec["gf"] / rec["played"], rec["ga"] / rec["played"]
+
+
+def venue_pg(team, venue):
+    """venue: 'home'/'away'。会場別が3試合以上ならそれ、なければ全体平均。"""
+    if not team:
+        return None, None
+    v = team.get(venue)
+    if v and v.get("played", 0) >= 3:
+        gf, ga = _pg(v)
+        return (gf, ga), "ホーム" if venue == "home" else "アウェイ"
+    t = _pg(team)
+    return (t, "全体") if t else (None, None)
+
+
+def checklist(fav, dog):
+    """fav/dog: {'stats':(gf_pg,ga_pg), 'venue':'ホーム', 'form':[...], 'rest':int}"""
+    items = []
+    fs, ds = fav.get("stats"), dog.get("stats")
+
+    def add(key, label, ok):
+        items.append({"key": key, "label": label, "ok": bool(ok)})
+
+    if fs:
+        add("fav_attack", f"本命の得点力（{fav['venue']}平均{fs[0]:.2f}点 / 基準2.0以上）", fs[0] >= 2.0)
+        add("fav_defense", f"本命の守備安定（{fav['venue']}平均失点{fs[1]:.2f} / 基準0.9以下）", fs[1] <= 0.9)
+    if ds:
+        add("dog_attack_weak", f"格下の攻撃不足（{dog['venue']}平均{ds[0]:.2f}点 / 基準0.9以下）", ds[0] <= 0.9)
+        add("dog_defense_bad", f"格下の守備崩壊（{dog['venue']}平均失点{ds[1]:.2f} / 基準1.8以上）", ds[1] >= 1.8)
+    ff = fav.get("form") or []
+    if ff:
+        w = ff.count("W")
+        add("fav_form", f"本命の好調（直近{len(ff)}試合{w}勝 / 基準4勝以上）", w >= 4)
+    if fav.get("rest") is not None and dog.get("rest") is not None:
+        diff = fav["rest"] - dog["rest"]
+        add("rest_gap", f"休養差（本命 中{max(0, fav['rest'] - 1)}日・格下 中{max(0, dog['rest'] - 1)}日 / 基準2日以上多い）", diff >= 2)
+    count = sum(1 for i in items if i["ok"])
+    ok = {i["key"] for i in items if i["ok"]}
+    combo = {"dog_attack_weak", "dog_defense_bad", "fav_form"} <= ok
+    if combo:
+        count = max(count, 4)
+    return {"items": items, "count": count, "combo": combo, "total": len(items)}
+
+
+def back_ng(fav, dog, fav_is_home, league, p_fav):
+    out = []
+    ds, fs = dog.get("stats"), fav.get("stats")
+    if ds and ds[0] < 1.0:
+        out.append(f"格下の得点力不足（{dog['venue']}平均{ds[0]:.2f}点）")
+    if fav_is_home and fs and ds and fs[0] >= 1.8 and ds[0] < 1.0:
+        out.append("ホームで得点力の高い本命×アウェイで点が取れない格下")
+    ff = fav.get("form") or []
+    if fav_is_home and fav.get("rank") and fav["rank"] <= 6 and ff and ff[-1] == "L":
+        out.append("強豪が直前の敗戦後のホーム戦（反発しやすい）")
+    if league in ("CL", "EL") and p_fav >= 0.6:
+        out.append("欧州カップの上位本命×格下（格下に欧州での実績がない限り逆は避ける）")
+    return out
+
+
+def dog_strong(dog):
+    ds = dog.get("stats")
+    if dog.get("rank") and dog.get("n") and dog["rank"] <= dog["n"] / 2:
+        return True
+    return bool(ds and ds[0] >= 1.4)
+
+
+# ---------------------------------------------------------------- ★評価（handicap.js と同じ）
+
+
+def _round(x):
+    import math
+    return int(math.floor(x + 0.5))
+
+
+def rate(dist, k, ctx, is_actual=False, payout=1.95):
+    d = jh.metrics(dist, k, "dashi", payout)
+    b = jh.metrics(dist, k, "back", payout)
+    reasons = []
+
+    s = 2.5 + max(-1.5, min(1.5, d["win_equiv"] * 12))
+    c = ctx.get("c", 0)
+    if c >= 4:
+        s += 1.25
+        reasons.append(f"大勝チェック{c}項目に該当")
+    elif c == 3:
+        s += 0.75
+        reasons.append("大勝チェック3項目に該当")
+    elif c == 2:
+        s += 0.25
+    if d["get"] >= 0.62:
+        s += 0.5
+        reasons.append(f"出しの貰い確率{d['get']*100:.0f}%（一部勝ち含む）")
+    elif d["get"] >= 0.56:
+        s += 0.25
+    if k < 10 and ctx.get("p_fav_win", 0) >= 0.55:
+        s += 0.5
+        reasons.append(f"1点差勝ちで全勝ちのライン（本命勝率{ctx['p_fav_win']*100:.0f}%）")
+    cap = 5
+    if ctx.get("info_low"):
+        s -= 0.5
+        cap = min(cap, 3)
+        reasons.append("データが少ないので確信度を下げた")
+    if ctx.get("league") == "EL":
+        s -= 0.25
+        cap = min(cap, 4)
+    if ctx.get("intl_after") and k >= 20:
+        s -= 0.25
+        reasons.append("代表ウィーク明けで重いハンデはブレ大")
+    if ctx.get("fav_concern"):
+        s -= 1.0
+        reasons.append("本命に確定的な不安材料（AI調査）")
+    s += max(-1, min(1, ctx.get("ai_adj", 0)))
+    dashi_stars = max(1, min(cap, _round(s)))
+
+    back_stars = 0
+    heavy = k - ctx.get("k_est", k)
+    if is_actual and heavy >= BACK_HEAVY and ctx.get("back_ng", 0) == 0:
+        sb = 2.0 + max(-1.0, min(1.5, b["win_equiv"] * 12))
+        if ctx.get("dog_strong"):
+            sb += 0.5
+        if ctx.get("fav_concern"):
+            sb += 1.0
+        bcap = 4 if (ctx.get("fav_concern") and ctx.get("dog_strong")) else 3
+        back_stars = max(1, min(bcap, _round(sb)))
+
+    if back_stars >= 3 and back_stars > dashi_stars:
+        side, stars = "back", back_stars
+        reasons.insert(0, f"本ハンデが推定より{heavy}分重い（逆の例外条件）")
+    elif dashi_stars >= 3:
+        side, stars = "dashi", dashi_stars
+    else:
+        side, stars = "pass", dashi_stars
+    if d["win_equiv"] > 0.03:
+        reasons.append(f"このラインは出し有利（勝ち換算{d['win_equiv']*100:+.1f}%）")
+    elif d["win_equiv"] < -0.03:
+        reasons.append(f"このラインは出しに厳しい（勝ち換算{d['win_equiv']*100:+.1f}%）")
+    return {"side": side, "stars": stars, "dashi_stars": dashi_stars, "back_stars": back_stars,
+            "reasons": reasons, "dashi": _slim(d), "back": _slim(b)}
+
+
+def _slim(m):
+    return {k: (round(v, 4) if isinstance(v, float) else {kk: round(vv, 4) for kk, vv in v.items()})
+            for k, v in m.items()}

@@ -1,0 +1,61 @@
+name: 予想を自動更新
+
+on:
+  schedule:
+    # GitHub の定時実行は混雑で遅れやすいので、少し早めに起動（UTC表記）
+    - cron: "50 20 * * *"   # 日本時間 5:50 → 6時ごろ更新
+    - cron: "50 8 * * *"    # 日本時間 17:50 → 18時ごろ更新
+  workflow_dispatch:         # Actions 画面の「Run workflow」で手動実行
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-predictions
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: 予想を作成
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          STRICT_BUMP: ${{ vars.STRICT_BUMP }}
+          PAYOUT_RATE: ${{ vars.PAYOUT_RATE }}
+          BACK_HEAVY: ${{ vars.BACK_HEAVY }}
+          ODDS_REGIONS: ${{ vars.ODDS_REGIONS }}
+          ODDS_MARKETS: ${{ vars.ODDS_MARKETS }}
+          AI_RUN_HOURS: ${{ vars.AI_RUN_HOURS }}
+          AI_MAX_MATCHES: ${{ vars.AI_MAX_MATCHES }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+        run: python scripts/update.py
+
+      - name: 結果を保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if git diff --staged --quiet; then
+            echo "変更なし"
+            exit 0
+          fi
+          git commit -m "予想を更新 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST')"
+          git pull --rebase origin main
+          git push

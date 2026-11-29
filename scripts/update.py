@@ -1,0 +1,360 @@
+"""毎日6時・18時（JST）に GitHub Actions から実行されるメイン処理。
+
+1. The Odds API で今日の夜〜翌朝の試合と1X2・オーバー/アンダーのオッズを取得
+2. football-data.org で順位・ホーム/アウェイ戦績・直近5試合・日程（休養日数）・主審・結果を取得
+3. 市場オッズから得点分布を作り、日本式の推定ハンデ（厳しめ）・予想スコア・★評価を計算
+4. （任意）AI が Web 検索で欠場・ターンオーバー・主審の傾向などを調べて追記
+5. 前日までの予想の結果を確認して振り返りデータを更新
+6. docs/data/*.json に書き出し → GitHub Pages のサイトが読み込む
+"""
+import json
+import os
+import sys
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import ai_notes  # noqa: E402
+import analysis as an  # noqa: E402
+import history as hs  # noqa: E402
+import jp_handicap as jh  # noqa: E402
+import model as md  # noqa: E402
+import sources as src  # noqa: E402
+import teams_ja  # noqa: E402
+from config import (AI_MAX_MATCHES, AI_RUN_HOURS, ARCHIVE_DAYS, BACK_HEAVY, JST, LEAGUES, ODDS_MARKETS,  # noqa: E402
+                    ODDS_REGIONS, PAYOUT_RATE, STRICT_BUMP)
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "docs", "data")
+WEEK = "月火水木金土日"
+
+
+def iso(s):
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def now_jst():
+    fixed = os.environ.get("NOW_JST", "").strip()  # テスト用
+    if fixed:
+        return datetime.fromisoformat(fixed).replace(tzinfo=JST)
+    return datetime.now(JST)
+
+
+def slate_window(now):
+    d = now.date() if now.hour >= 5 else (now - timedelta(days=1)).date()
+    start = datetime(d.year, d.month, d.day, 12, 0, tzinfo=JST)
+    return d, start, start + timedelta(hours=24)
+
+
+def fmt_jst(dt):
+    j = dt.astimezone(JST)
+    return f"{j.month}/{j.day}({WEEK[j.weekday()]}) {j:%H:%M}"
+
+
+def utc_str(dt):
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# ---------------------------------------------------------------- オッズの整理
+
+def parse_books(ev):
+    home, away = ev["home_team"], ev["away_team"]
+    books, totals, updated = [], [], []
+    for bm in ev.get("bookmakers", []):
+        for mk in bm.get("markets", []):
+            oc = mk.get("outcomes", [])
+            if mk.get("key") == "h2h":
+                p = {o["name"]: o["price"] for o in oc}
+                if home in p and away in p and "Draw" in p:
+                    books.append({"key": bm["key"], "title": bm.get("title", bm["key"]),
+                                  "h": p[home], "d": p["Draw"], "a": p[away]})
+                    if mk.get("last_update"):
+                        updated.append(mk["last_update"])
+            elif mk.get("key") == "totals":
+                ov = next((o for o in oc if o["name"] == "Over"), None)
+                un = next((o for o in oc if o["name"] == "Under"), None)
+                if ov and un and ov.get("point") == un.get("point") and ov.get("point") is not None:
+                    totals.append({"key": bm["key"], "point": float(ov["point"]), "over": ov["price"], "under": un["price"]})
+    return books, totals, (max(updated) if updated else None)
+
+
+def pair_fd(ev, fd_list):
+    ko = iso(ev["commence_time"])
+    best, best_s = None, 0.0
+    for m in fd_list:
+        if abs((iso(m["utcDate"]) - ko).total_seconds()) > 3 * 3600:
+            continue
+        ht, at = m.get("homeTeam") or {}, m.get("awayTeam") or {}
+        sh = max(teams_ja.similarity(ev["home_team"], ht.get("name") or ""),
+                 teams_ja.similarity(ev["home_team"], ht.get("shortName") or ""))
+        sa = max(teams_ja.similarity(ev["away_team"], at.get("name") or ""),
+                 teams_ja.similarity(ev["away_team"], at.get("shortName") or ""))
+        if sh + sa > best_s:
+            best, best_s = m, sh + sa
+    return best if best_s >= 1.3 else None
+
+
+# ---------------------------------------------------------------- 1試合の分析
+
+def team_block(name_en, fd_team, tables, forms, cal, kickoff, venue, cl_ids):
+    fd_team = fd_team or {}
+    ja, aliases = teams_ja.display(name_en, fd_team.get("shortName") or "", fd_team.get("name") or "")
+    tid = fd_team.get("id")
+    tab = tables.get(tid) if tid is not None else None
+    stats, vlabel = an.venue_pg(tab, venue)
+    rest, nxt = an.rest_days(cal, tid, kickoff) if tid is not None else (None, None)
+    vrec = (tab or {}).get(venue)
+    return {
+        "name_ja": ja, "name_en": name_en, "aliases": aliases, "fd_id": tid,
+        "rank": (tab or {}).get("rank"), "n": (tab or {}).get("n"), "pts": (tab or {}).get("pts"),
+        "played": (tab or {}).get("played"), "w": (tab or {}).get("w"), "d": (tab or {}).get("d"),
+        "l": (tab or {}).get("l"), "gf": (tab or {}).get("gf"), "ga": (tab or {}).get("ga"),
+        "venue_rec": vrec, "venue": vlabel, "stats": [round(stats[0], 2), round(stats[1], 2)] if stats else None,
+        "form": forms.get(tid, []) if tid is not None else [], "rest": rest, "next_gap": nxt,
+        "in_cl": tid in cl_ids if tid is not None else False,
+    }
+
+
+def analyze(ev, lg, fd_match, ctx_data, slate):
+    sport, code, league_ja, _fd_code = lg
+    books, totals, updated = parse_books(ev)
+    if not books:
+        return None
+    (ph, pdraw, pa), basis = md.consensus_1x2(books)
+    tot = md.consensus_totals(totals)
+    lh, la = md.fit_lambdas(ph, pa, tot)
+    mat = md.score_matrix(lh, la)
+    fav = "h" if ph >= pa else "a"
+    dist = md.margin_dist(mat, fav)
+    k_fair = jh.fair_line(dist)
+    k_est = min(jh.MAX_K, k_fair + STRICT_BUMP)
+
+    kickoff = iso(ev["commence_time"])
+    tables, forms, cal, cl_ids = ctx_data
+    fdh = (fd_match or {}).get("homeTeam")
+    fda = (fd_match or {}).get("awayTeam")
+    home = team_block(ev["home_team"], fdh, tables, forms, cal, kickoff, "home", cl_ids)
+    away = team_block(ev["away_team"], fda, tables, forms, cal, kickoff, "away", cl_ids)
+    ft, dt = (home, away) if fav == "h" else (away, home)
+    p_fav = ph if fav == "h" else pa
+
+    chk = an.checklist(ft, dt)
+    bng = an.back_ng(ft, dt, fav == "h", code, p_fav)
+    info_low = not (ft.get("stats") and dt.get("stats"))
+
+    flags = []
+    if code == "EL":
+        flags.append("EL：CLより本命が崩れやすい")
+    if code == "CL":
+        flags.append("CL：本命がハンデをクリアしやすい傾向")
+    rests = [t["rest"] for t in (home, away) if t.get("rest") is not None]
+    intl_after = len(rests) == 2 and min(rests) >= 11
+    if intl_after:
+        flags.append("代表ウィーク明け：強豪がハンデを千切るかのブレが大きい")
+    if ft.get("next_gap") and ft["next_gap"] >= 11 and ft.get("in_cl"):
+        flags.append("代表ウィーク前：CL組の強豪は勝ってもハンデをちぎりきらない傾向")
+    for t in (home, away):
+        if t.get("rest") is not None and t["rest"] <= 4:
+            flags.append(f"{t['name_ja']}は中{t['rest'] - 1}日の連戦（市場は織り込み済み。疲労だけで割り引かない）")
+    fav_prices = [b["h"] if fav == "h" else b["a"] for b in books]
+    if len(fav_prices) >= 3 and (max(fav_prices) - min(fav_prices)) / min(fav_prices) >= 0.08:
+        flags.append(f"業者間で本命オッズの差が大きい（{min(fav_prices):.2f}〜{max(fav_prices):.2f}）")
+    if info_low:
+        flags.append("データが少ない試合（確信度を下げる）")
+    if 0.45 <= p_fav <= 0.55 and k_est >= 10:
+        flags.append("勝率5割前後で0半以上：引分けで全負けに注意")
+
+    ctx = {"c": chk["count"], "p_fav_win": round(p_fav, 4), "info_low": info_low, "league": code,
+           "intl_after": intl_after, "fav_concern": False, "dog_strong": an.dog_strong(dt),
+           "back_ng": len(bng), "ai_adj": 0, "k_est": k_est}
+    rating = an.rate(dist, k_est, ctx, is_actual=False, payout=PAYOUT_RATE)
+
+    pin = next((b for b in books if b["key"] == "pinnacle"), None)
+    avg = {k: round(sum(b[k] for b in books) / len(books), 2) for k in ("h", "d", "a")}
+    best = {k: max(b[k] for b in books) for k in ("h", "d", "a")}
+    refs = [r.get("name") for r in (fd_match or {}).get("referees", []) if r.get("type") in (None, "REFEREE")]
+
+    return {
+        "id": ev["id"], "fd_id": (fd_match or {}).get("id"), "sport": sport, "league": code, "league_ja": league_ja,
+        "slate": slate, "kickoff": kickoff.astimezone(JST).isoformat(), "kickoff_jst": fmt_jst(kickoff),
+        "home": home, "away": away, "fav": fav, "referee": refs[0] if refs else None,
+        "odds": {"pinnacle": {k: pin[k] for k in ("h", "d", "a")} if pin else None, "avg": avg, "best": best,
+                 "books": len(books), "book_names": [b["title"] for b in books][:30], "basis": basis,
+                 "totals": {"point": tot[0], "over_prob": round(tot[1], 3)} if tot else None,
+                 "updated": iso(updated).astimezone(JST).strftime("%m/%d %H:%M") if updated else None},
+        "prob": {"h": round(ph, 4), "d": round(pdraw, 4), "a": round(pa, 4)},
+        "lambda": {"h": lh, "a": la}, "xg_total": round(lh + la, 2),
+        "margin": [round(p, 5) for p in dist],
+        "scores": md.predicted_scores(mat, (ph, pdraw, pa)), "extras": md.extras(mat),
+        "line": {"fair": k_fair, "fair_label": jh.label(k_fair), "est": k_est, "est_label": jh.label(k_est)},
+        "checklist": chk, "back_ng": bng, "flags": flags, "ctx": ctx, "rating": rating, "ai": None,
+    }
+
+
+# ---------------------------------------------------------------- メイン
+
+def main():
+    odds_key = os.environ.get("ODDS_API_KEY", "").strip()
+    fd_key = os.environ.get("FOOTBALL_DATA_KEY", "").strip()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    anthropic_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    site_url = os.environ.get("SITE_URL", "").strip()
+    if not odds_key and not src.MOCK_DIR:
+        raise SystemExit("ODDS_API_KEY が未設定です（Settings → Secrets and variables → Actions）")
+
+    now = now_jst()
+    slate, start, end = slate_window(now)
+    slot = "朝6時" if now.hour < 12 else "夜18時"
+    print(f"[INFO] {now:%Y-%m-%d %H:%M} JST / 対象 {fmt_jst(start)}〜{fmt_jst(end)}")
+
+    # 1) 試合の有無（無料エンドポイント）→ 試合があるリーグだけオッズを取る
+    t_from, t_to = utc_str(max(now, start)), utc_str(end)
+    active = []
+    for lg in LEAGUES:
+        evs = src.odds_events(odds_key, lg[0], t_from, t_to)
+        if evs:
+            active.append(lg)
+    print(f"[INFO] 試合のある大会: {[lg[1] for lg in active]}")
+
+    # 2) football-data（全大会の日程を取って休養日数を出す）
+    fd_matches, fd_tables, fd_forms = {}, {}, {}
+    if fd_key or src.MOCK_DIR:
+        for lg in LEAGUES:
+            code = lg[3]
+            if not code:
+                continue
+            fd_matches[code] = (src.fd_matches(fd_key, code) or {}).get("matches", [])
+            fd_forms[code] = an.league_form(fd_matches[code])
+        for lg in active:
+            if lg[3]:
+                fd_tables[lg[3]] = an.build_tables(src.fd_standings(fd_key, lg[3]))
+    all_fd = [m for ms in fd_matches.values() for m in ms]
+    cal = an.team_calendar(all_fd)
+    cl_ids = {t for m in fd_matches.get("CL", []) for t in ((m.get("homeTeam") or {}).get("id"), (m.get("awayTeam") or {}).get("id")) if t}
+
+    # 3) オッズ → 分析
+    matches = []
+    for lg in active:
+        evs = src.odds_odds(odds_key, lg[0], t_from, t_to, ODDS_REGIONS, ODDS_MARKETS)
+        code = lg[3]
+        ctx_data = (fd_tables.get(code, {}), fd_forms.get(code, {}), cal, cl_ids)
+        for ev in evs:
+            ko = iso(ev["commence_time"])
+            if not (start <= ko < end) or ko <= now:
+                continue
+            fdm = pair_fd(ev, fd_matches.get(code, [])) if code else None
+            m = analyze(ev, lg, fdm, ctx_data, slate.isoformat())
+            if m:
+                matches.append(m)
+    matches.sort(key=lambda m: (m["kickoff"], m["league"]))
+    print(f"[INFO] 分析した試合: {len(matches)}")
+
+    # 4) AI（任意）
+    ai_status = "未使用（AIキー未設定）"
+    hours = {h.strip() for h in AI_RUN_HOURS.split(",")}
+    run_hour = "6" if now.hour < 12 else "18"
+    if (anthropic_key or gemini_key) and matches and run_hour in hours:
+        notes, ai_status = ai_notes.run(matches, anthropic_key, gemini_key, AI_MAX_MATCHES)
+        for m in matches:
+            note = notes.get(m["id"])
+            if not note:
+                continue
+            m["ai"] = note
+            m["ctx"]["fav_concern"] = bool(note.get("fav_concern"))
+            m["ctx"]["dog_strong"] = m["ctx"]["dog_strong"] or bool(note.get("dog_strong"))
+            m["ctx"]["ai_adj"] = note.get("star_adj", 0)
+            m["rating"] = an.rate(m["margin"], m["line"]["est"], m["ctx"], is_actual=False, payout=PAYOUT_RATE)
+        ai_status = f"{ai_status}（{len(notes)}試合）"
+    elif (anthropic_key or gemini_key):
+        ai_status = f"この時間は実行しない設定（AI_RUN_HOURS={AI_RUN_HOURS}）"
+
+    # 5) 振り返り
+    os.makedirs(os.path.join(DATA, "archive"), exist_ok=True)
+    hist_path = os.path.join(DATA, "history.json")
+    hist = hs.load(hist_path)
+    fd_by_id = {m["id"]: m for m in all_fd}
+    need_scores = set()
+    for rec in hs.pending(hist, now):
+        fm = fd_by_id.get(rec.get("fd_id")) if rec.get("fd_id") else None
+        if fm:
+            if fm.get("status") == "FINISHED" and an._ft(fm):
+                hs.apply_result(rec, *an._ft(fm))
+            elif fm.get("status") in ("POSTPONED", "CANCELLED"):
+                rec["status"] = "void"
+        else:
+            need_scores.add(rec["sport"])
+    for sport in sorted(need_scores):
+        scores = {s["id"]: s for s in src.odds_scores(odds_key, sport)}
+        for rec in hs.pending(hist, now):
+            s = scores.get(rec["id"])
+            if s and s.get("completed") and s.get("scores"):
+                sc = {x["name"]: int(x["score"]) for x in s["scores"]}
+                if rec["home_en"] in sc and rec["away_en"] in sc:
+                    hs.apply_result(rec, sc[rec["home_en"]], sc[rec["away_en"]])
+    for rec in hs.pending(hist, now, hours=96):
+        rec["status"] = "unknown"
+    hs.upsert(hist, matches, now)
+    hs.save(hist_path, hist, now)
+
+    # 6) 書き出し
+    payload = {
+        "generated_at": now.isoformat(timespec="minutes"), "generated_jst": f"{fmt_jst(now)}（{slot}の更新）",
+        "slate": slate.isoformat(), "slate_label": f"{slate.month}/{slate.day}({WEEK[slate.weekday()]}) 夜〜翌朝",
+        "window": [start.isoformat(), end.isoformat()],
+        "settings": {"strict_bump": STRICT_BUMP, "payout": PAYOUT_RATE, "back_heavy": BACK_HEAVY},
+        "status": {"odds": src.status["odds"], "football_data": src.status["football_data"],
+                   "odds_remaining": src.status["odds_remaining"], "ai": ai_status,
+                   "warnings": src.status["warnings"][:10]},
+        "matches": matches,
+    }
+    with open(os.path.join(DATA, "latest.json"), "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(DATA, "archive", f"{slate.isoformat()}.json"), "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    prune_archive(now)
+    print(f"[INFO] 書き出し完了: {len(matches)}試合 / オッズ残り {src.status['odds_remaining']}")
+    notify(webhook, payload, site_url)
+
+
+def prune_archive(now):
+    folder = os.path.join(DATA, "archive")
+    limit = (now - timedelta(days=ARCHIVE_DAYS)).date().isoformat()
+    dates = []
+    for fn in sorted(os.listdir(folder)):
+        if not fn.endswith(".json") or fn == "index.json":
+            continue
+        d = fn[:-5]
+        if d < limit:
+            os.remove(os.path.join(folder, fn))
+        else:
+            dates.append(d)
+    with open(os.path.join(folder, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(sorted(dates, reverse=True), f)
+
+
+def notify(webhook, payload, site_url):
+    if not webhook:
+        return
+    picks = [m for m in payload["matches"] if m["rating"]["side"] != "pass" and m["rating"]["stars"] >= 4]
+    lines = [f"⚽ 予想を更新しました（{payload['generated_jst']}）", f"{payload['slate_label']}：{len(payload['matches'])}試合"]
+    for m in picks[:8]:
+        fav = m["home"] if m["fav"] == "h" else m["away"]
+        side = "出し" if m["rating"]["side"] == "dashi" else "バック"
+        lines.append(f"・{'★' * m['rating']['stars']} {m['home']['name_ja']}×{m['away']['name_ja']} "
+                     f"{fav['name_ja']}<{m['line']['est_label']}> {side}（{m['kickoff_jst']}）")
+    if not picks:
+        lines.append("★4以上の推奨はありません（本ハンデを入れると再計算できます）")
+    if site_url:
+        lines.append(site_url)
+    req = urllib.request.Request(webhook, data=json.dumps({"content": "\n".join(lines)}).encode("utf-8"),
+                                 headers={"Content-Type": "application/json", "User-Agent": "soccer-yosou"}, method="POST")
+    try:
+        urllib.request.urlopen(req, timeout=15)
+    except Exception as e:  # noqa: BLE001
+        print(f"[WARN] Discord 通知失敗: {e}")
+
+
+if __name__ == "__main__":
+    main()
