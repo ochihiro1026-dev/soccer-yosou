@@ -80,7 +80,7 @@ def margin_index(m: int) -> int:
     return m + MARGIN_RANGE
 
 
-def metrics(margin_dist, k: int, side: str = "dashi", payout: float = 1.95) -> dict:
+def metrics(margin_dist, k: int, side: str = "dashi", payout: float = 1.90) -> dict:
     """margin_dist: 長さ21の配列（index 0 が -10点差）。side: 'dashi' か 'back'。"""
     full_win = part_win = push = part_lose = full_lose = 0.0
     win_equiv = ev = 0.0

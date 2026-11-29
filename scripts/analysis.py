@@ -177,7 +177,7 @@ def _round(x):
     return int(math.floor(x + 0.5))
 
 
-def rate(dist, k, ctx, is_actual=False, payout=1.95):
+def rate(dist, k, ctx, is_actual=False, payout=1.90):
     d = jh.metrics(dist, k, "dashi", payout)
     b = jh.metrics(dist, k, "back", payout)
     reasons = []

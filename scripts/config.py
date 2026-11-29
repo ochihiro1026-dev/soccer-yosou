@@ -36,8 +36,8 @@ LEAGUES = [
 # 朝のオッズから推定しても夜の本ハンデは出し側が高く付くことが多い → 出しのハンデを少し高めに見積もる
 STRICT_BUMP = _env_int("STRICT_BUMP", 2)
 
-# 勝ったときの払戻倍率（期待値の表示にだけ使う。★評価は手数料なしの勝ち換算で計算）
-PAYOUT_RATE = _env_float("PAYOUT_RATE", 1.95)
+# 勝ったときの払戻倍率（勝ち分から10%控除 → 1.90）。期待値の表示にだけ使い、★評価は控除なしの勝ち換算で計算
+PAYOUT_RATE = _env_float("PAYOUT_RATE", 1.90)
 
 # 逆（バック）を検討してよい「本ハンデが推定（厳しめ）より重い」幅（単位: 分）
 BACK_HEAVY = _env_int("BACK_HEAVY", 4)

@@ -50,7 +50,7 @@
   }
 
   function metrics(dist, k, side, payout) {
-    payout = payout || 1.95;
+    payout = payout || 1.90;
     const o = { full_win: 0, part_win: 0, push: 0, part_lose: 0, full_lose: 0, win_equiv: 0, ev: 0, partial: {} };
     for (let i = 0; i < dist.length; i++) {
       const p = dist[i];
