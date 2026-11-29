@@ -41,6 +41,7 @@ jobs:
           BACK_HEAVY: ${{ vars.BACK_HEAVY }}
           ODDS_REGIONS: ${{ vars.ODDS_REGIONS }}
           ODDS_MARKETS: ${{ vars.ODDS_MARKETS }}
+          ODDS_MARKETS_MORNING: ${{ vars.ODDS_MARKETS_MORNING }}
           AI_RUN_HOURS: ${{ vars.AI_RUN_HOURS }}
           AI_MAX_MATCHES: ${{ vars.AI_MAX_MATCHES }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}

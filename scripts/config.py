@@ -45,6 +45,8 @@ BACK_HEAVY = _env_int("BACK_HEAVY", 4)
 # オッズ取得設定（クレジット消費 = 市場数 × 地域数 / 試合のあるリーグごと）
 ODDS_REGIONS = os.environ.get("ODDS_REGIONS", "").strip() or "eu"
 ODDS_MARKETS = os.environ.get("ODDS_MARKETS", "").strip() or "h2h,totals"
+# 朝6時の更新は勝敗オッズだけ（1大会1クレジット）。夜18時は ODDS_MARKETS（オーバー/アンダー込み）
+ODDS_MARKETS_MORNING = os.environ.get("ODDS_MARKETS_MORNING", "").strip() or "h2h"
 
 # AI 解説（Web 検索つきのときだけ使う）
 AI_MAX_MATCHES = _env_int("AI_MAX_MATCHES", 12)

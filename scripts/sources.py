@@ -156,6 +156,14 @@ def _espn_day(slug, day=None):
     return None
 
 
+def espn_day(slug, day):
+    """その日の試合（結果確認用）。取れなければ None。"""
+    if MOCK_DIR:
+        body = _mock(f"espn_{slug}.json") or {"events": []}
+        return {"events": [e for e in body.get("events", []) if (e.get("date") or "")[:10] == day.isoformat()]}
+    return _espn_day(slug, day)
+
+
 def _calendar_days(body):
     """scoreboard の leagues[0].calendar（試合のある日付の一覧）を date の集合に。無ければ None。"""
     from datetime import date as _date

@@ -23,7 +23,7 @@ import model as md  # noqa: E402
 import sources as src  # noqa: E402
 import teams_ja  # noqa: E402
 from config import (AI_MAX_MATCHES, AI_RUN_HOURS, ARCHIVE_DAYS, BACK_HEAVY, CUPS, JST, LEAGUES, ODDS_MARKETS,  # noqa: E402
-                    ODDS_REGIONS, PAYOUT_RATE, STRICT_BUMP)
+                    ODDS_MARKETS_MORNING, ODDS_REGIONS, PAYOUT_RATE, STRICT_BUMP)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "docs", "data")
@@ -244,8 +244,10 @@ def main():
 
     # 3) オッズ → 分析
     matches = []
+    markets = ODDS_MARKETS if now.hour >= 12 else ODDS_MARKETS_MORNING
+    print(f"[INFO] オッズの市場: {markets}")
     for lg in active:
-        evs = src.odds_odds(odds_key, lg[0], t_from, t_to, ODDS_REGIONS, ODDS_MARKETS)
+        evs = src.odds_odds(odds_key, lg[0], t_from, t_to, ODDS_REGIONS, markets)
         code = lg[3]
         ctx_data = (fd_tables.get(code, {}), fd_forms.get(code, {}), cal, cl_ids)
         for ev in evs:
@@ -283,7 +285,7 @@ def main():
     hist_path = os.path.join(DATA, "history.json")
     hist = hs.load(hist_path)
     fd_by_id = {m["id"]: m for m in all_fd}
-    need_scores = set()
+    no_fd = []
     for rec in hs.pending(hist, now):
         fm = fd_by_id.get(rec.get("fd_id")) if rec.get("fd_id") else None
         if fm:
@@ -292,7 +294,9 @@ def main():
             elif fm.get("status") in ("POSTPONED", "CANCELLED"):
                 rec["status"] = "void"
         else:
-            need_scores.add(rec["sport"])
+            no_fd.append(rec)
+    # football-data に無い試合（EL など）は無料の ESPN で結果確認。ESPN が取れなかった大会だけ Odds API（2クレジット）
+    need_scores = settle_from_espn(no_fd) if no_fd else set()
     for sport in sorted(need_scores):
         scores = {s["id"]: s for s in src.odds_scores(odds_key, sport)}
         for rec in hs.pending(hist, now):
@@ -364,6 +368,57 @@ def add_cup_dates(cal, all_fd, now):
     src.status["espn"] = f"OK（{ok}/{len(CUPS)}大会・{added}試合を追加）" if ok else "取得できず（リーグ戦・CLのみで計算）"
     src.status["espn_detail"] = summary
     print(f"[INFO] カップ戦・EL: {src.status['espn']} {summary}")
+
+
+ESPN_SLUG = {
+    "soccer_uefa_europa_league": "uefa.europa", "soccer_uefa_champs_league": "uefa.champions",
+    "soccer_epl": "eng.1", "soccer_spain_la_liga": "esp.1", "soccer_italy_serie_a": "ita.1",
+    "soccer_germany_bundesliga": "ger.1", "soccer_france_ligue_one": "fra.1",
+}
+
+
+def _score(v):
+    if isinstance(v, dict):
+        v = v.get("value", v.get("displayValue"))
+    return int(float(v))
+
+
+def settle_from_espn(recs):
+    """ESPN の結果で精算。ESPN 自体が取れなかった大会の sport キーを返す。"""
+    failed, groups = set(), {}
+    for rec in recs:
+        slug = ESPN_SLUG.get(rec["sport"])
+        if not slug:
+            failed.add(rec["sport"])
+            continue
+        day = iso(rec["kickoff"]).astimezone(timezone.utc).date()
+        groups.setdefault((slug, day), []).append(rec)
+    for (slug, day), rs in groups.items():
+        body = src.espn_day(slug, day)
+        if body is None:
+            failed.update(r["sport"] for r in rs)
+            continue
+        for ev in body.get("events", []) or []:
+            comp = (ev.get("competitions") or [{}])[0]
+            st = ((comp.get("status") or ev.get("status") or {}).get("type")) or {}
+            if not st.get("completed"):
+                continue
+            sides = {}
+            for c in comp.get("competitors", []):
+                t = c.get("team") or {}
+                keys = set(team_keys(t.get("displayName"), t.get("shortDisplayName"), t.get("name"), t.get("location")))
+                sides[c.get("homeAway")] = (keys, c.get("score"))
+            if "home" not in sides or "away" not in sides:
+                continue
+            for rec in rs:
+                if rec.get("status") != "pending":
+                    continue
+                if set(team_keys(rec["home_en"])) & sides["home"][0] and set(team_keys(rec["away_en"])) & sides["away"][0]:
+                    try:
+                        hs.apply_result(rec, _score(sides["home"][1]), _score(sides["away"][1]))
+                    except (TypeError, ValueError):
+                        pass
+    return failed
 
 
 def team_keys(*names):

@@ -16,6 +16,14 @@
     keys() { try { return Object.keys(localStorage); } catch (e) { return []; } },
   };
   const hhKey = (id) => "sy:hh:" + id;
+  const BETS_KEY = "sy:bets";
+  const loadBets = () => LS.get(BETS_KEY) || {};
+  const saveBets = (b) => LS.set(BETS_KEY, b);
+  const openBet = new Set();
+  let HIST_BY_ID = {};
+  const yen = (n) => "¥" + Math.abs(Math.round(n)).toLocaleString("ja-JP");
+  const sYen = (n) => (Math.round(n) > 0 ? "+" : Math.round(n) < 0 ? "-" : "±") + yen(n);
+  const cls = (n) => (Math.round(n) > 0 ? "win" : Math.round(n) < 0 ? "lose" : "push");
   const LEAGUE_ORDER = ["PL", "PD", "SA", "BL1", "FL1", "CL", "EL"];
 
   function toast(msg) {
@@ -146,7 +154,7 @@
       '<div class="metrics">' + metricText(r.dashi) + "</div>" +
       '<div class="hh"><div class="hh-row"><input inputmode="text" autocomplete="off" placeholder="本ハンデ" value="' + (cur.actual ? esc(JH.label(cur.k)) : "") + '" data-act="hh">' +
       '<select data-act="side"><option value="h"' + (savedSel === "h" ? " selected" : "") + ">出し " + esc(m.home.name_ja) + '</option><option value="a"' + (savedSel === "a" ? " selected" : "") + ">出し " + esc(m.away.name_ja) + "</option></select>" +
-      '<button class="btn small" data-act="calc">計算</button>' + (cur.actual ? '<button class="btn small" data-act="clear">消す</button>' : "") + "</div>" + hhOut(m, cur) + "</div>" +
+      '<button class="btn small" data-act="calc">計算</button>' + (cur.actual ? '<button class="btn small" data-act="clear">消す</button>' : "") + "</div>" + hhOut(m, cur) + "</div>" + betBlock(m, cur) +
       (r.reasons.length ? '<ul class="reasons">' + r.reasons.slice(0, 5).map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "") +
       (tags ? '<div class="tags">' + tags + "</div>" : "") +
       "<details><summary>データ・大勝チェック</summary><div class=\"dbody\">" +
@@ -162,6 +170,228 @@
       "</div></details>" + aiHTML(m.ai) +
       '<div class="actions"><button class="btn small" data-act="copy">この試合をコピー（Claudeに深掘り依頼用）</button></div>' +
       "</article>";
+  }
+
+  // ------------------------------------------------------------ 買った試合の記録
+  function betPickText(b, home, away) {
+    const dashiName = b.dashi === "h" ? home : away, otherName = b.dashi === "h" ? away : home;
+    return b.pick === "dashi" ? "出し " + dashiName + "<" + JH.label(b.k) + ">" : "バック " + otherName + "（" + dashiName + "<" + JH.label(b.k) + ">）";
+  }
+
+  function betBlock(m, cur) {
+    const b = loadBets()[m.id];
+    let html = "";
+    if (b) {
+      html = '<div class="betbox on"><span>🧾 購入済み：' + esc(betPickText(b, m.home.name_ja, m.away.name_ja)) + " <b>" + yen(b.stake) + "</b></span>" +
+        '<button class="btn small" data-act="bet-open">変更</button><button class="btn small" data-act="bet-del">取消</button></div>';
+    } else if (!openBet.has(m.id)) {
+      html = '<div class="betbox"><button class="btn small" data-act="bet-open">🧾 買った（金額を記録）</button></div>';
+    }
+    if (openBet.has(m.id)) {
+      const k = b ? b.k : cur.k, dashi = b ? b.dashi : cur.side;
+      const pick = b ? b.pick : (cur.r.side === "back" ? "back" : "dashi");
+      const stake = b ? b.stake : (LS.get("sy:lastStake") || "");
+      html += '<div class="betform">' +
+        (!b && !cur.actual ? '<div class="hint">本ハンデが入っていないので推定ハンデを入れています。実際のハンデに直してください。</div>' : "") +
+        '<div class="row"><label>ハンデ</label><input data-f="k" value="' + esc(JH.label(k)) + '" autocomplete="off">' +
+        '<select data-f="dashi"><option value="h"' + (dashi === "h" ? " selected" : "") + ">出し " + esc(m.home.name_ja) + '</option><option value="a"' + (dashi === "a" ? " selected" : "") + ">出し " + esc(m.away.name_ja) + "</option></select></div>" +
+        '<div class="row"><label>買い目</label><select data-f="pick"><option value="dashi"' + (pick === "dashi" ? " selected" : "") + '>出し側を買った</option><option value="back"' + (pick === "back" ? " selected" : "") + ">バック側を買った</option></select></div>" +
+        '<div class="row"><label>金額</label><input data-f="stake" type="number" inputmode="numeric" min="1" value="' + esc(stake) + '"> 円</div>' +
+        '<div class="actions"><button class="btn primary small" data-act="bet-save">保存</button><button class="btn small" data-act="bet-cancel">やめる</button></div></div>';
+    }
+    return html;
+  }
+
+  function saveBetFromCard(card, m) {
+    const k = JH.parse(card.querySelector('[data-f="k"]').value);
+    const dashi = card.querySelector('[data-f="dashi"]').value;
+    const pick = card.querySelector('[data-f="pick"]').value;
+    const stake = Math.round(+card.querySelector('[data-f="stake"]').value);
+    if (k == null) { toast("ハンデが読めません（例: 0半6, 0/5, 1.2）"); return false; }
+    if (!(stake > 0)) { toast("金額を入れてください"); return false; }
+    const bets = loadBets();
+    bets[m.id] = {
+      id: m.id, slate: m.slate, kickoff: m.kickoff, kickoff_jst: m.kickoff_jst, league_ja: m.league_ja,
+      home: m.home.name_ja, away: m.away.name_ja, dashi: dashi, k: k, pick: pick, stake: stake,
+      payout: (DATA && DATA.settings.payout) || 1.9, created: (bets[m.id] && bets[m.id].created) || Date.now(), manual: (bets[m.id] || {}).manual || null,
+    };
+    saveBets(bets);
+    LS.set("sy:lastStake", stake);
+    saveHH(m, k, dashi);
+    toast("記録しました");
+    return true;
+  }
+
+  function betResult(b) {
+    const r = HIST_BY_ID[b.id];
+    const res = b.manual || (r && r.status === "final" ? r.result : null);
+    if (res) {
+      const mg = b.dashi === "h" ? res.h - res.a : res.a - res.h;
+      let s = JH.settle(b.k, mg);
+      if (b.pick === "back") s = -s;
+      const pnl = s > 0 ? b.stake * s * ((b.payout || 1.9) - 1) : b.stake * s;
+      return { status: "final", s: s, pnl: Math.round(pnl), res: res, manual: !!b.manual };
+    }
+    if (r && r.status === "void") return { status: "void", s: 0, pnl: 0 };
+    return { status: "pending", pnl: 0 };
+  }
+
+  // ------------------------------------------------------------ 収支タブ
+  function weekStart(d) {
+    const dt = new Date(d + "T00:00:00Z");
+    dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
+    return dt.toISOString().slice(0, 10);
+  }
+  function md(d) { const x = new Date(d + "T00:00:00Z"); return (x.getUTCMonth() + 1) + "/" + x.getUTCDate(); }
+  function mdw(d) { const x = new Date(d + "T00:00:00Z"); return md(d) + "(" + "日月火水木金土"[x.getUTCDay()] + ")"; }
+  function addDays(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function todaySlate() {
+    const now = new Date(Date.now() + 9 * 3600e3);
+    if (now.getUTCHours() < 12) now.setUTCDate(now.getUTCDate() - 1); // 正午までは「昨夜〜今朝」を今日として扱う
+    return now.toISOString().slice(0, 10);
+  }
+  function aggBets(list) {
+    const o = { n: 0, stake: 0, pnl: 0, win: 0, lose: 0, push: 0, pend: 0, pendStake: 0 };
+    list.forEach((b) => {
+      if (b.R.status === "pending") { o.pend++; o.pendStake += b.stake; return; }
+      o.n++; o.stake += b.stake; o.pnl += b.R.pnl;
+      if (b.R.pnl > 0) o.win++; else if (b.R.pnl < 0) o.lose++; else o.push++;
+    });
+    return o;
+  }
+  function sumBox(title, a) {
+    return '<div class="box"><div class="t">' + title + '</div><div class="v ' + cls(a.pnl) + '">' + (a.n ? sYen(a.pnl) : "—") + "</div>" +
+      '<div class="s">' + (a.n ? a.n + "件 投資" + yen(a.stake) + "・回収率" + pct((a.stake + a.pnl) / a.stake) : "記録なし") + (a.pend ? "<br>結果待ち " + a.pend + "件 " + yen(a.pendStake) : "") + "</div></div>";
+  }
+  function chartSVG(bets) {
+    const days = {};
+    bets.filter((b) => b.R.status !== "pending").forEach((b) => { days[b.slate] = (days[b.slate] || 0) + b.R.pnl; });
+    const ks = Object.keys(days).sort();
+    if (ks.length < 2) return "";
+    let cum = 0;
+    const pts = ks.map((k) => (cum += days[k]));
+    const lo = Math.min(0, ...pts), hi = Math.max(0, ...pts), span = hi - lo || 1;
+    const W = 320, H = 120, P = 6;
+    const x = (i) => P + (i * (W - 2 * P)) / (pts.length - 1), y = (v) => P + ((hi - v) * (H - 2 * P)) / span;
+    const line = pts.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+    const last = pts[pts.length - 1];
+    return '<div class="chart"><div class="t muted" style="font-size:11px">累計収支の推移（' + md(ks[0]) + "〜" + md(ks[ks.length - 1]) + "）</div>" +
+      '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none"><line x1="0" x2="' + W + '" y1="' + y(0).toFixed(1) + '" y2="' + y(0).toFixed(1) + '" stroke="#cfd5d0" stroke-dasharray="3 3"/>' +
+      '<path d="' + line + '" fill="none" stroke="' + (last >= 0 ? "#067647" : "#b42318") + '" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg></div>';
+  }
+  function installHint() {
+    const standalone = window.navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    return standalone ? "" : '<div class="notice">📱 ホーム画面に追加するとアプリとして使えます（Safariの共有ボタン →「ホーム画面に追加」）。記録はアプリ側に保存されるので、追加したらアイコンから開いて記録してください。</div>';
+  }
+
+  function renderMoney() {
+    const bets = Object.values(loadBets()).map((b) => Object.assign({}, b, { R: betResult(b) }));
+    const today = todaySlate(), wk = weekStart(today), mon = today.slice(0, 7);
+    let html = installHint();
+    html += '<div class="msum">' + sumBox("今日（" + mdw(today) + "の夜〜翌朝）", aggBets(bets.filter((b) => b.slate === today))) +
+      sumBox("今週（" + md(wk) + "〜" + md(addDays(wk, 6)) + "）", aggBets(bets.filter((b) => b.slate >= wk && b.slate <= addDays(wk, 6)))) +
+      sumBox("今月", aggBets(bets.filter((b) => b.slate.slice(0, 7) === mon))) + sumBox("累計", aggBets(bets)) + "</div>";
+    if (!bets.length) {
+      html += '<div class="empty">まだ記録がありません。<br>予想タブの各試合の「🧾 買った」から金額を記録すると、結果が出たあとに自動で収支を計算します（勝ちは10%控除）。</div>';
+    } else {
+      html += chartSVG(bets);
+      const weeks = {};
+      bets.forEach((b) => { (weeks[weekStart(b.slate)] = weeks[weekStart(b.slate)] || []).push(b); });
+      html += '<div class="sec-t">週ごとの収支（月〜日）</div><table class="tb"><tr><th>週</th><th>件数</th><th>投資</th><th>収支</th><th>回収率</th></tr>' +
+        Object.keys(weeks).sort().reverse().map((w) => {
+          const a = aggBets(weeks[w]);
+          return "<tr><td>" + md(w) + "〜" + md(addDays(w, 6)) + "</td><td>" + a.n + (a.pend ? '<span class="muted">+' + a.pend + "</span>" : "") + "</td><td>" + yen(a.stake) +
+            '</td><td class="' + cls(a.pnl) + '">' + (a.n ? sYen(a.pnl) : "—") + "</td><td>" + (a.n ? pct((a.stake + a.pnl) / a.stake) : "—") + "</td></tr>";
+        }).join("") + "</table>";
+      const days = {};
+      bets.forEach((b) => { (days[b.slate] = days[b.slate] || []).push(b); });
+      html += '<div class="sec-t">日ごとの記録</div>' + Object.keys(days).sort().reverse().map((d) => {
+        const a = aggBets(days[d]);
+        return '<div class="dayh"><span>' + mdw(d) + ' <span class="muted" style="font-weight:600">夜〜翌朝</span></span><span class="' + cls(a.pnl) + '">' + (a.n ? sYen(a.pnl) : "結果待ち") + "</span></div>" +
+          days[d].sort((x, y) => x.kickoff.localeCompare(y.kickoff)).map(moneyRow).join("");
+      }).join("");
+    }
+    html += '<div class="backup"><b>バックアップ</b><div class="desc">記録はこの端末（このアプリ）の中だけに保存されています。週1回くらいファイルに保存しておくと安心です（iCloud Drive などに保存できます）。</div>' +
+      '<div class="actions"><button class="btn small" data-act="bk-share">ファイルに保存</button><button class="btn small" data-act="bk-copy">テキストでコピー</button>' +
+      '<button class="btn small" data-act="bk-file">ファイルから復元</button><input type="file" id="bkFile" accept=".json,application/json,text/plain" style="display:none"></div>' +
+      '<textarea id="bkText" placeholder="コピーしたバックアップを貼り付けて「貼り付けから復元」"></textarea><div class="actions"><button class="btn small" data-act="bk-paste">貼り付けから復元</button></div></div>';
+    $("#moneyBody").innerHTML = html;
+  }
+
+  function moneyRow(b) {
+    const R = b.R;
+    let right = '<span class="muted">結果待ち</span>';
+    if (R.status === "final") right = R.res.h + "-" + R.res.a + (R.manual ? "（手入力）" : "") + ' <span class="' + cls(R.pnl) + '">' + JH.settleText(R.s) + " " + sYen(R.pnl) + "</span>";
+    else if (R.status === "void") right = '<span class="push">中止/延期 返金</span>';
+    return '<div class="mrow" data-id="' + esc(b.id) + '"><div class="top"><span><span class="muted">' + esc(b.league_ja) + "</span> " + esc(b.home) + " × " + esc(b.away) + "</span><b>" + yen(b.stake) + "</b></div>" +
+      "<div>" + esc(betPickText(b, b.home, b.away)) + "</div><div>" + right + "</div>" +
+      '<div class="acts"><button class="btn small" data-act="m-stake">金額を変更</button><button class="btn small" data-act="m-manual">' + (R.status === "pending" || R.manual ? "結果を手入力" : "結果を直す") + '</button><button class="btn small" data-act="m-del">削除</button></div></div>';
+  }
+
+  function exportData() {
+    const hh = {};
+    LS.keys().filter((k) => k.indexOf("sy:hh:") === 0).forEach((k) => { hh[k] = LS.get(k); });
+    return JSON.stringify({ app: "soccer-yosou", version: 1, exported: new Date().toISOString(), bets: loadBets(), hh: hh, lastStake: LS.get("sy:lastStake") });
+  }
+  function importData(text) {
+    let d;
+    try { d = JSON.parse(text); } catch (e) { toast("バックアップを読めませんでした"); return; }
+    if (!d || d.app !== "soccer-yosou" || typeof d.bets !== "object") { toast("このアプリのバックアップではありません"); return; }
+    const bets = loadBets(); let n = 0;
+    Object.keys(d.bets).forEach((id) => { bets[id] = d.bets[id]; n++; });
+    saveBets(bets);
+    Object.keys(d.hh || {}).forEach((k) => { if (!LS.get(k)) LS.set(k, d.hh[k]); });
+    if (d.lastStake && !LS.get("sy:lastStake")) LS.set("sy:lastStake", d.lastStake);
+    toast(n + "件の記録を復元しました");
+    renderMoney();
+    if (DATA) renderList();
+  }
+  function shareBackup() {
+    const text = exportData(), name = "yosou-backup-" + todaySlate() + ".json";
+    let file = null;
+    try { file = new File([text], name, { type: "application/json" }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: "予想ブック バックアップ" }).catch(() => {});
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function bindMoney() {
+    const body = $("#moneyBody");
+    body.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-act]"); if (!b) return;
+      const act = b.dataset.act;
+      if (act === "bk-share") return shareBackup();
+      if (act === "bk-copy") return copy(exportData());
+      if (act === "bk-file") return $("#bkFile").click();
+      if (act === "bk-paste") return importData($("#bkText").value);
+      const row = b.closest(".mrow"); if (!row) return;
+      const bets = loadBets(), bt = bets[row.dataset.id]; if (!bt) return;
+      if (act === "m-stake") {
+        const v = prompt("金額（円）", bt.stake);
+        if (v == null) return;
+        const n = Math.round(+v); if (!(n > 0)) { toast("金額が読めません"); return; }
+        bt.stake = n;
+      } else if (act === "m-manual") {
+        const v = prompt("最終スコアを「ホーム-アウェイ」で入力（例 2-1）。空欄で自動に戻す", bt.manual ? bt.manual.h + "-" + bt.manual.a : "");
+        if (v == null) return;
+        const mm = v.normalize("NFKC").match(/^\s*(\d+)\s*[-ー−–:]\s*(\d+)\s*$/);
+        if (v.trim() === "") bt.manual = null;
+        else if (mm) bt.manual = { h: +mm[1], a: +mm[2] };
+        else { toast("例のように 2-1 の形で入れてください"); return; }
+      } else if (act === "m-del") {
+        if (!confirm(bt.home + "×" + bt.away + " の記録を削除しますか？")) return;
+        delete bets[row.dataset.id];
+      }
+      saveBets(bets); renderMoney(); if (DATA) renderList();
+    });
+    body.addEventListener("change", (e) => {
+      if (e.target.id !== "bkFile" || !e.target.files[0]) return;
+      const r = new FileReader(); r.onload = () => importData(r.result); r.readAsText(e.target.files[0]);
+    });
   }
 
   function copyText(m) {
@@ -381,6 +611,8 @@
       "<h3>推定ハンデ</h3><p>その時点のブックメーカーのオッズ（Pinnacle優先）から得点差の確率を出し、出しとバックがちょうど五分になるラインを推定ハンデとしています" + (st.strict_bump ? "（そこに <b>" + st.strict_bump + "分</b> 上乗せ）" : "（上乗せなし）") + "。18時の更新が締切に一番近いオッズです。</p>" +
       "<h3>★評価</h3><ul><li>そのハンデでの出しの勝ち換算（全勝ち=+1、4割勝ち=+0.4…の期待値）が土台</li><li>大勝チェック（本命の得点力・守備、格下の攻撃不足・守備崩壊、本命の好調、休養差）に3〜4項目以上当てはまれば加点。格下の攻撃不足＋守備崩壊＋本命好調がそろえば4項目扱い</li><li>貰い確率（一部勝ち含む）が高い、0/6や0/9のように1点差勝ちで全勝ちになるラインで本命勝率が高い、も加点</li><li>データが少ない試合・ELは控えめ。代表ウィーク明けの重いハンデはブレ大として減点</li><li>★3以上を推奨、★2以下は見送り</li></ul>" +
       "<h3>逆（バック）</h3><p>当面は原則推奨しません。例外として、本ハンデが推定より <b>" + st.back_heavy + "分以上</b> 重く、逆NG条件（格下の得点力不足、ホームで点の取れる本命×アウェイで点が取れない格下、強豪の敗戦直後のホーム戦、欧州カップの上位本命×格下）に当てはまらないときだけ★を付けます。本命に確定的な不安材料（AI調査）＋格下が強いときは最大★4。</p>" +
+      "<h3>アプリとして使う（iPhone）</h3><p>Safariでこのページを開き、共有ボタン →「ホーム画面に追加」。以後はアイコンから全画面で開けます。収支の記録はアプリの中に保存されるので、記録は必ずアイコンから開いて行ってください（Safariで開いたページとは保存場所が別です）。アイコンを削除すると記録も消えるので、収支タブの「ファイルに保存」でときどきバックアップを取ってください。</p>" +
+      "<h3>収支の記録</h3><p>予想タブの各試合の「🧾 買った」から、ハンデ・出しの側・買い目（出し側/バック側）・金額を記録。結果が出ると自動で精算します（勝ちは10%控除、一部勝ち・一部負け込み）。更新は朝6時・18時なので、深夜の試合の結果は翌朝6時の更新で反映されます。結果が出ない試合は収支タブで手入力もできます。日別・週別（月〜日）・今月・累計の収支と回収率、累計の推移グラフを表示します。</p>" +
       "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
       "<h3>期待値について</h3><p>カード内の「期待値」は、勝ち分から10%控除（払戻 <b>" + st.payout + "倍</b>、4割勝ちなら+0.36）として計算しています（★評価には使っていません）。</p>" +
       "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
@@ -405,6 +637,7 @@
       document.querySelectorAll("nav.tabs button").forEach((x) => x.classList.toggle("on", x === b));
       document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === b.dataset.tab));
       if (b.dataset.tab === "review") renderReview();
+      if (b.dataset.tab === "money") renderMoney();
       window.scrollTo(0, 0);
     }));
     $("#chips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; league = c.dataset.lg; renderChips(); renderList(); });
@@ -432,6 +665,13 @@
       if (b.dataset.act === "calc") doCalc(card);
       else if (b.dataset.act === "clear") { LS.del(hhKey(m.id)); rerenderCard(m.id); }
       else if (b.dataset.act === "copy") copy(copyText(m));
+      else if (b.dataset.act === "bet-open") { openBet.add(m.id); rerenderCard(m.id); }
+      else if (b.dataset.act === "bet-cancel") { openBet.delete(m.id); rerenderCard(m.id); }
+      else if (b.dataset.act === "bet-save") { if (saveBetFromCard(card, m)) { openBet.delete(m.id); rerenderCard(m.id); } }
+      else if (b.dataset.act === "bet-del") {
+        if (!confirm("この試合の購入記録を取り消しますか？")) return;
+        const bets = loadBets(); delete bets[m.id]; saveBets(bets); openBet.delete(m.id); rerenderCard(m.id);
+      }
     });
     list.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset.act === "hh") { e.preventDefault(); doCalc(e.target.closest(".card")); } });
     list.addEventListener("change", (e) => {
@@ -446,6 +686,8 @@
       fetch("data/history.json" + t).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]).then(([d, h]) => {
       DATA = d; HIST = h;
+      HIST_BY_ID = {};
+      ((h && h.records) || []).forEach((r) => { HIST_BY_ID[r.id] = r; });
       renderMeta(); renderChips(); renderList(); renderGuide();
     }).catch(() => {
       $("#meta").textContent = "データがまだありません（初回の自動更新を待つか、Actions から手動で実行してください）";
@@ -453,5 +695,9 @@
     });
   }
   bind();
+  bindMoney();
   load();
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
 })();

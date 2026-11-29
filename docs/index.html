@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1f1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="予想ブック">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>サッカー予想ブック</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
 <style>
@@ -119,6 +125,27 @@ table.tb th{background:#f6f8f6;font-size:11.5px;color:var(--sub)}
 .guide h3{font-size:14px;margin:14px 0 4px}
 .guide p,.guide li{font-size:13px;color:#2c3a35}
 .guide ul{padding-left:18px}
+.betbox{margin-top:9px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px}
+.betbox.on{background:#eef6ff;border:1px solid #c7ddf6;border-radius:10px;padding:7px 9px}
+.betbox.on span{flex:1;min-width:0}
+.betform{margin-top:8px;background:#f6f8f6;border-radius:12px;padding:10px}
+.betform .row{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:13px}
+.betform .row label{width:52px;color:var(--sub);font-size:12px}
+.betform input,.betform select{font-size:16px;padding:6px 8px;border:1px solid #cfd5d0;border-radius:9px;background:#fff}
+.betform input[data-f="k"]{width:80px}.betform input[data-f="stake"]{width:120px}
+.betform .hint{font-size:11.5px;color:var(--warn);margin-bottom:6px}
+.msum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.msum .box .v{font-size:21px}
+.msum .box .s{font-size:11px;color:var(--sub)}
+.chart{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 8px 4px;margin-bottom:10px}
+.chart svg{width:100%;height:130px;display:block}
+.mrow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:12.5px}
+.mrow .top{display:flex;justify-content:space-between;gap:8px}
+.mrow .acts{display:flex;gap:6px;margin-top:6px}
+.dayh{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin:14px 0 6px}
+.backup{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:16px;font-size:12.5px}
+.backup textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:6px;font-size:12px;margin-top:6px}
+.backup .actions{flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.on{opacity:.95}
 </style>
@@ -129,6 +156,7 @@ table.tb th{background:#f6f8f6;font-size:11.5px;color:var(--sub)}
   <div id="meta">読み込み中…</div>
   <nav class="tabs">
     <button data-tab="picks" class="on">予想</button>
+    <button data-tab="money">収支</button>
     <button data-tab="review">振り返り</button>
     <button data-tab="guide">使い方</button>
   </nav>
@@ -150,11 +178,12 @@ table.tb th{background:#f6f8f6;font-size:11.5px;color:var(--sub)}
     </div>
     <div id="list"></div>
   </section>
+  <section id="money" class="panel"><div id="moneyBody"></div></section>
   <section id="review" class="panel"><div id="reviewBody"></div></section>
   <section id="guide" class="panel guide"><div id="guideBody"></div></section>
 </main>
 <div class="toast" id="toast"></div>
-<script src="js/handicap.js?v=20261129e"></script>
-<script src="js/app.js?v=20261129e"></script>
+<script src="js/handicap.js?v=20261130b"></script>
+<script src="js/app.js?v=20261130b"></script>
 </body>
 </html>

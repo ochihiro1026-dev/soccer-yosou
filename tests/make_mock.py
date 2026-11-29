@@ -184,7 +184,8 @@ write("fd_competitions_CL_matches.json", {"matches": []})
 write("espn_eng.league_cup.json", {"events": [{"id": "1", "date": "2026-11-26T19:45Z", "competitions": [{"status": {"type": {"name": "STATUS_FULL_TIME", "completed": True}},
       "competitors": [{"homeAway": "home", "team": {"displayName": "AFC Bournemouth", "shortDisplayName": "Bournemouth"}, "score": "2"},
                       {"homeAway": "away", "team": {"displayName": "Brentford", "shortDisplayName": "Brentford"}, "score": "1"}]}]}]})
-write("espn_uefa.europa.json", {"events": [{"id": "2", "date": "2026-11-27T20:00Z", "competitions": [{"status": {"type": {"name": "STATUS_FULL_TIME"}},
-      "competitors": [{"homeAway": "home", "team": {"displayName": "Real Betis", "shortDisplayName": "Betis"}},
-                      {"homeAway": "away", "team": {"displayName": "Celtic", "shortDisplayName": "Celtic"}}]}]}]})
+_el_events = [{"id": f"r{i}", "date": e["commence_time"].replace(":00Z", "Z"), "competitions": [{"status": {"type": {"name": "STATUS_FULL_TIME", "completed": True}},
+      "competitors": [{"homeAway": "home", "team": {"displayName": e["home_team"]}, "score": str(2 - i % 2)},
+                      {"homeAway": "away", "team": {"displayName": e["away_team"]}, "score": str(i % 3)}]}]} for i, e in enumerate(ev_el)]
+write("espn_uefa.europa.json", {"events": _el_events})
 print("mock written to", OUT)
