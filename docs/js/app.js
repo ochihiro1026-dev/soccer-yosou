@@ -20,6 +20,7 @@
   const loadBets = () => LS.get(BETS_KEY) || {};
   const saveBets = (b) => LS.set(BETS_KEY, b);
   const openBet = new Set();
+  const UNIT = 10000; // 金額は1万円単位で入力（1 = ¥10,000）
   let HIST_BY_ID = {};
   const yen = (n) => "¥" + Math.abs(Math.round(n)).toLocaleString("ja-JP");
   const sYen = (n) => (Math.round(n) > 0 ? "+" : Math.round(n) < 0 ? "-" : "±") + yen(n);
@@ -190,13 +191,14 @@
     if (openBet.has(m.id)) {
       const k = b ? b.k : cur.k, dashi = b ? b.dashi : cur.side;
       const pick = b ? b.pick : (cur.r.side === "back" ? "back" : "dashi");
-      const stake = b ? b.stake : (LS.get("sy:lastStake") || "");
+      const units = (b ? b.stake : (LS.get("sy:lastStake") || UNIT)) / UNIT;
       html += '<div class="betform">' +
         (!b && !cur.actual ? '<div class="hint">本ハンデが入っていないので推定ハンデを入れています。実際のハンデに直してください。</div>' : "") +
         '<div class="row"><label>ハンデ</label><input data-f="k" value="' + esc(JH.label(k)) + '" autocomplete="off">' +
         '<select data-f="dashi"><option value="h"' + (dashi === "h" ? " selected" : "") + ">出し " + esc(m.home.name_ja) + '</option><option value="a"' + (dashi === "a" ? " selected" : "") + ">出し " + esc(m.away.name_ja) + "</option></select></div>" +
         '<div class="row"><label>買い目</label><select data-f="pick"><option value="dashi"' + (pick === "dashi" ? " selected" : "") + '>出し側を買った</option><option value="back"' + (pick === "back" ? " selected" : "") + ">バック側を買った</option></select></div>" +
-        '<div class="row"><label>金額</label><input data-f="stake" type="number" inputmode="numeric" min="1" value="' + esc(stake) + '"> 円</div>' +
+        '<div class="row"><label>金額</label><input data-f="stake" type="number" inputmode="decimal" min="0.1" step="any" value="' + esc(units) + '"> 万円' +
+        [1, 2, 3, 5].map((n) => '<button class="btn small" data-act="bet-unit" data-n="' + n + '">' + n + "</button>").join("") + "</div>" +
         '<div class="actions"><button class="btn primary small" data-act="bet-save">保存</button><button class="btn small" data-act="bet-cancel">やめる</button></div></div>';
     }
     return html;
@@ -206,7 +208,7 @@
     const k = JH.parse(card.querySelector('[data-f="k"]').value);
     const dashi = card.querySelector('[data-f="dashi"]').value;
     const pick = card.querySelector('[data-f="pick"]').value;
-    const stake = Math.round(+card.querySelector('[data-f="stake"]').value);
+    const stake = Math.round(+String(card.querySelector('[data-f="stake"]').value).normalize("NFKC") * UNIT);
     if (k == null) { toast("ハンデが読めません（例: 0半6, 0/5, 1.2）"); return false; }
     if (!(stake > 0)) { toast("金額を入れてください"); return false; }
     const bets = loadBets();
@@ -371,9 +373,9 @@
       const row = b.closest(".mrow"); if (!row) return;
       const bets = loadBets(), bt = bets[row.dataset.id]; if (!bt) return;
       if (act === "m-stake") {
-        const v = prompt("金額（円）", bt.stake);
+        const v = prompt("金額（万円。1 = ¥10,000、3 = ¥30,000）", bt.stake / UNIT);
         if (v == null) return;
-        const n = Math.round(+v); if (!(n > 0)) { toast("金額が読めません"); return; }
+        const n = Math.round(+String(v).normalize("NFKC") * UNIT); if (!(n > 0)) { toast("金額が読めません"); return; }
         bt.stake = n;
       } else if (act === "m-manual") {
         const v = prompt("最終スコアを「ホーム-アウェイ」で入力（例 2-1）。空欄で自動に戻す", bt.manual ? bt.manual.h + "-" + bt.manual.a : "");
@@ -612,7 +614,7 @@
       "<h3>★評価</h3><ul><li>そのハンデでの出しの勝ち換算（全勝ち=+1、4割勝ち=+0.4…の期待値）が土台</li><li>大勝チェック（本命の得点力・守備、格下の攻撃不足・守備崩壊、本命の好調、休養差）に3〜4項目以上当てはまれば加点。格下の攻撃不足＋守備崩壊＋本命好調がそろえば4項目扱い</li><li>貰い確率（一部勝ち含む）が高い、0/6や0/9のように1点差勝ちで全勝ちになるラインで本命勝率が高い、も加点</li><li>データが少ない試合・ELは控えめ。代表ウィーク明けの重いハンデはブレ大として減点</li><li>★3以上を推奨、★2以下は見送り</li></ul>" +
       "<h3>逆（バック）</h3><p>当面は原則推奨しません。例外として、本ハンデが推定より <b>" + st.back_heavy + "分以上</b> 重く、逆NG条件（格下の得点力不足、ホームで点の取れる本命×アウェイで点が取れない格下、強豪の敗戦直後のホーム戦、欧州カップの上位本命×格下）に当てはまらないときだけ★を付けます。本命に確定的な不安材料（AI調査）＋格下が強いときは最大★4。</p>" +
       "<h3>アプリとして使う（iPhone）</h3><p>Safariでこのページを開き、共有ボタン →「ホーム画面に追加」。以後はアイコンから全画面で開けます。収支の記録はアプリの中に保存されるので、記録は必ずアイコンから開いて行ってください（Safariで開いたページとは保存場所が別です）。アイコンを削除すると記録も消えるので、収支タブの「ファイルに保存」でときどきバックアップを取ってください。</p>" +
-      "<h3>収支の記録</h3><p>予想タブの各試合の「🧾 買った」から、ハンデ・出しの側・買い目（出し側/バック側）・金額を記録。結果が出ると自動で精算します（勝ちは10%控除、一部勝ち・一部負け込み）。更新は朝6時・18時なので、深夜の試合の結果は翌朝6時の更新で反映されます。結果が出ない試合は収支タブで手入力もできます。日別・週別（月〜日）・今月・累計の収支と回収率、累計の推移グラフを表示します。</p>" +
+      "<h3>収支の記録</h3><p>予想タブの各試合の「🧾 買った」から、ハンデ・出しの側・買い目（出し側/バック側）・金額を記録（金額は万円単位：1なら¥10,000、3なら¥30,000）。結果が出ると自動で精算します（勝ちは10%控除、一部勝ち・一部負け込み）。更新は朝6時・18時なので、深夜の試合の結果は翌朝6時の更新で反映されます。結果が出ない試合は収支タブで手入力もできます。日別・週別（月〜日）・今月・累計の収支と回収率、累計の推移グラフを表示します。</p>" +
       "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
       "<h3>期待値について</h3><p>カード内の「期待値」は、勝ち分から10%控除（払戻 <b>" + st.payout + "倍</b>、4割勝ちなら+0.36）として計算しています（★評価には使っていません）。</p>" +
       "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
@@ -667,6 +669,7 @@
       else if (b.dataset.act === "copy") copy(copyText(m));
       else if (b.dataset.act === "bet-open") { openBet.add(m.id); rerenderCard(m.id); }
       else if (b.dataset.act === "bet-cancel") { openBet.delete(m.id); rerenderCard(m.id); }
+      else if (b.dataset.act === "bet-unit") { card.querySelector('[data-f="stake"]').value = b.dataset.n; }
       else if (b.dataset.act === "bet-save") { if (saveBetFromCard(card, m)) { openBet.delete(m.id); rerenderCard(m.id); } }
       else if (b.dataset.act === "bet-del") {
         if (!confirm("この試合の購入記録を取り消しますか？")) return;
