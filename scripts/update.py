@@ -337,14 +337,13 @@ def add_cup_dates(cal, all_fd, now):
                 continue
             for k in team_keys(t.get("name"), t.get("shortName")):
                 key2id.setdefault(k, t["id"])
-    d_from, d_to = (now - timedelta(days=14)).date(), (now + timedelta(days=14)).date()
+    d_from, d_to = (now - timedelta(days=12)).date(), (now + timedelta(days=12)).date()
     summary, ok, added = {}, 0, 0
     for slug, label in CUPS:
-        body = src.espn_scoreboard(slug, d_from, d_to)
-        if body is None:
+        events = src.espn_events(slug, d_from, d_to)
+        if events is None:
             continue
         ok += 1
-        events = body.get("events", []) or []
         dates = set()
         for ev in events:
             comp = (ev.get("competitions") or [{}])[0]

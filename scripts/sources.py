@@ -142,18 +142,55 @@ def fd_matches(key, code):
 ESPN_BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 
 
-def espn_scoreboard(slug, d_from, d_to):
-    """期間内の試合一覧。取れなければ None。"""
-    if MOCK_DIR:
-        return _mock(f"espn_{slug}.json") or {"events": []}
-    q = f"dates={d_from:%Y%m%d}-{d_to:%Y%m%d}&limit=1000"
+def _espn_day(slug, day=None):
+    q = f"?dates={day:%Y%m%d}" if day else ""
     try:
-        body, _ = _get(f"{ESPN_BASE}/{slug}/scoreboard?{q}", timeout=20)
+        body, _ = _get(f"{ESPN_BASE}/{slug}/scoreboard{q}", timeout=20)
         return body
     except urllib.error.HTTPError as e:
-        if e.code in (400, 404):
+        if e.code == 404:
             return {"events": []}
-        _warn(f"ESPN {slug}: HTTP {e.code}")
+        print(f"[WARN] ESPN {slug} {day}: HTTP {e.code}")
     except Exception as e:  # noqa: BLE001
-        _warn(f"ESPN {slug}: {e}")
+        print(f"[WARN] ESPN {slug} {day}: {e}")
     return None
+
+
+def _calendar_days(body):
+    """scoreboard の leagues[0].calendar（試合のある日付の一覧）を date の集合に。無ければ None。"""
+    from datetime import date as _date
+    try:
+        cal = (body.get("leagues") or [{}])[0].get("calendar")
+    except Exception:  # noqa: BLE001
+        return None
+    if not cal or not isinstance(cal, list):
+        return None
+    days = set()
+    for c in cal:
+        s = c if isinstance(c, str) else (c.get("startDate") if isinstance(c, dict) else None)
+        if isinstance(s, str) and len(s) >= 10:
+            try:
+                days.add(_date.fromisoformat(s[:10]))
+            except ValueError:
+                pass
+    return days or None
+
+
+def espn_events(slug, d_from, d_to):
+    """期間内の試合一覧（ESPN は期間指定ができないので1日ずつ取る）。取れなければ None。"""
+    if MOCK_DIR:
+        return (_mock(f"espn_{slug}.json") or {"events": []}).get("events", [])
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import timedelta as _td
+    first = _espn_day(slug)
+    if first is None:
+        return None
+    events = {e.get("id"): e for e in first.get("events", []) or []}
+    span = [d_from + _td(days=i) for i in range((d_to - d_from).days + 1)]
+    cal = _calendar_days(first)
+    days = [d for d in span if (cal is None or d in cal)]
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for body in ex.map(lambda d: _espn_day(slug, d), days):
+            for e in (body or {}).get("events", []) or []:
+                events[e.get("id")] = e
+    return list(events.values())
