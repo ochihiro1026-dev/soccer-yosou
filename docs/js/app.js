@@ -66,7 +66,7 @@
 
   // ------------------------------------------------------------ 予想カード
   function teamLabel(t) {
-    const rk = t.rank ? '<span class="rk">(' + t.rank + "位" + (t.pts != null ? "・勝点" + t.pts : "") + ")</span>" : "";
+    const rk = t.rank ? '<span class="rk">(' + t.rank + "位" + (t.n ? "/" + t.n : "") + (t.pts != null ? "・勝点" + t.pts : "") + ")</span>" : "";
     return esc(t.name_ja) + rk;
   }
 
@@ -166,7 +166,7 @@
 
   function copyText(m) {
     const cur = current(m), r = cur.r, favT = teamOf(m, m.fav), o = m.odds;
-    const t = (x) => x.name_ja + (x.rank ? "(" + x.rank + "位" + (x.pts != null ? "・勝点" + x.pts : "") + ")" : "");
+    const t = (x) => x.name_ja + (x.rank ? "(" + x.rank + "位" + (x.n ? "/" + x.n : "") + (x.pts != null ? "・勝点" + x.pts : "") + ")" : "");
     const fmt = (x) => x.rank ? x.name_ja + "：" + x.w + "勝" + x.d + "分" + x.l + "敗 得点" + x.gf + " 失点" + x.ga +
       (x.venue_rec ? "／" + (x === m.home ? "ホーム" : "アウェイ") + " " + x.venue_rec.w + "勝" + x.venue_rec.d + "分" + x.venue_rec.l + "敗 " + x.venue_rec.gf + "-" + x.venue_rec.ga : "") +
       (x.form && x.form.length ? "／直近" + x.form.map((f) => ({ W: "勝", D: "分", L: "負" }[f])).join("") : "") +
