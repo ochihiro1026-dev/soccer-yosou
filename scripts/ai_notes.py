@@ -40,7 +40,7 @@ def _match_block(m):
         f"[試合ID:{m['id']}] {m['league_ja']} {m['kickoff_jst']} JST",
         f"  {h['name_en']}（{h['name_ja']}）vs {a['name_en']}（{a['name_ja']}）",
         f"  本命（出し）: {fav['name_ja']} / 市場の勝率 ホーム{m['prob']['h']*100:.0f}% 引分{m['prob']['d']*100:.0f}% アウェイ{m['prob']['a']*100:.0f}%",
-        f"  推定ハンデ（厳しめ）: {m['line']['est_label']}",
+        f"  推定ハンデ（オッズから算出）: {m['line']['est_label']}",
     ]
     if m.get("referee"):
         lines.append(f"  主審（football-data）: {m['referee']}")

@@ -78,13 +78,13 @@
     backHeavy = backHeavy == null ? 4 : backHeavy;
     const d = metrics(dist, k, "dashi", payout), b = metrics(dist, k, "back", payout);
     const reasons = [];
-    let s = 2.5 + clamp(d.win_equiv * 12, -1.5, 1.5);
+    let s = 2.0 + clamp(d.win_equiv * 12, -1.5, 1.5);
     const c = ctx.c || 0;
     if (c >= 4) { s += 1.25; reasons.push("大勝チェック" + c + "項目に該当"); }
     else if (c === 3) { s += 0.75; reasons.push("大勝チェック3項目に該当"); }
-    else if (c === 2) { s += 0.25; }
+    else if (c === 2) { s += 0.25; reasons.push("大勝チェック2項目に該当"); }
     if (d.get >= 0.62) { s += 0.5; reasons.push("出しの貰い確率" + Math.round(d.get * 100) + "%（一部勝ち含む）"); }
-    else if (d.get >= 0.56) { s += 0.25; }
+    else if (d.get >= 0.56) { s += 0.25; reasons.push("出しの貰い確率" + Math.round(d.get * 100) + "%（一部勝ち含む）"); }
     if (k < 10 && (ctx.p_fav_win || 0) >= 0.55) {
       s += 0.5; reasons.push("1点差勝ちで全勝ちのライン（本命勝率" + Math.round(ctx.p_fav_win * 100) + "%）");
     }

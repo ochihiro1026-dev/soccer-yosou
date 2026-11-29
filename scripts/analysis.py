@@ -182,7 +182,7 @@ def rate(dist, k, ctx, is_actual=False, payout=1.90):
     b = jh.metrics(dist, k, "back", payout)
     reasons = []
 
-    s = 2.5 + max(-1.5, min(1.5, d["win_equiv"] * 12))
+    s = 2.0 + max(-1.5, min(1.5, d["win_equiv"] * 12))
     c = ctx.get("c", 0)
     if c >= 4:
         s += 1.25
@@ -192,11 +192,13 @@ def rate(dist, k, ctx, is_actual=False, payout=1.90):
         reasons.append("大勝チェック3項目に該当")
     elif c == 2:
         s += 0.25
+        reasons.append("大勝チェック2項目に該当")
     if d["get"] >= 0.62:
         s += 0.5
         reasons.append(f"出しの貰い確率{d['get']*100:.0f}%（一部勝ち含む）")
     elif d["get"] >= 0.56:
         s += 0.25
+        reasons.append(f"出しの貰い確率{d['get']*100:.0f}%（一部勝ち含む）")
     if k < 10 and ctx.get("p_fav_win", 0) >= 0.55:
         s += 0.5
         reasons.append(f"1点差勝ちで全勝ちのライン（本命勝率{ctx['p_fav_win']*100:.0f}%）")

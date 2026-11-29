@@ -139,7 +139,7 @@
       '<div class="bar"><div style="width:' + pct(p.h, 1) + ';background:var(--h)">' + pct(p.h) + '</div><div style="width:' + pct(p.d, 1) + ';background:var(--d)">' + pct(p.d) +
       '</div><div style="width:' + pct(p.a, 1) + ';background:var(--a)">' + pct(p.a) + "</div></div>" +
       '<div class="odds">' + ref + "平均 " + o.avg.h.toFixed(2) + " / " + o.avg.d.toFixed(2) + " / " + o.avg.a.toFixed(2) + "（" + o.books + "社" + (o.updated ? "・" + esc(o.updated) + "時点" : "") + "）</div>" +
-      '<div class="grid2"><div class="box"><div class="t">推定ハンデ（厳しめ）</div><div class="v">' + esc(favT.name_ja) + "&lt;" + esc(est.est_label) + "&gt; <small>理論 " + esc(est.fair_label) + "</small></div></div>" +
+      '<div class="grid2"><div class="box"><div class="t">推定ハンデ' + (est.est !== est.fair ? "（+" + (est.est - est.fair) + "分）" : "") + '</div><div class="v">' + esc(favT.name_ja) + "&lt;" + esc(est.est_label) + "&gt;" + (est.est !== est.fair ? " <small>オッズ上 " + esc(est.fair_label) + "</small>" : "") + "</div></div>" +
       '<div class="box"><div class="t">予想スコア</div><div class="v">' + esc(m.scores.main.score) + " <small>対抗 " + esc(m.scores.alt.score) + "</small></div></div></div>" +
       '<div class="desc">' + (cur.actual ? "本ハンデ" : "推定ハンデ") + "で出し（" + esc(dashiT.name_ja) + "）：" + esc(describe(cur.k)) + "</div>" +
       '<div class="metrics">' + metricText(r.dashi) + "</div>" +
@@ -174,7 +174,7 @@
       "【" + m.league_ja + " " + m.kickoff_jst + "】" + t(m.home) + " vs " + t(m.away),
       "・オッズ" + (o.pinnacle ? "(Pinnacle) " + o.pinnacle.h + " / " + o.pinnacle.d + " / " + o.pinnacle.a : "(平均) " + o.avg.h + " / " + o.avg.d + " / " + o.avg.a) + "（" + o.books + "社" + (o.updated ? "・" + o.updated + "時点" : "") + "）",
       "・市場の勝率 ホーム" + pct(m.prob.h) + " 引分" + pct(m.prob.d) + " アウェイ" + pct(m.prob.a),
-      "・推定ハンデ(厳しめ) " + favT.name_ja + "<" + m.line.est_label + ">（理論ライン " + m.line.fair_label + "）",
+      "・推定ハンデ " + favT.name_ja + "<" + m.line.est_label + ">" + (m.line.est !== m.line.fair ? "（オッズ上 " + m.line.fair_label + "）" : "（オッズから算出）"),
     ];
     if (cur.actual) lines.push("・本ハンデ " + teamOf(m, cur.side).name_ja + "<" + JH.label(cur.k) + ">");
     lines.push("・判定 " + (r.side === "pass" ? "見送り" : SIDE_JA[r.side] + "★" + r.stars) + "（出し 全勝ち" + pct(r.dashi.full_win) + "・貰い" + pct(r.dashi.get) + "・勝ち換算" + sgn(r.dashi.win_equiv) + "）");
@@ -344,7 +344,7 @@
       '<div class="sum"><div class="box"><div class="t">推奨（★3以上）</div><div class="v">' + all.n + '<small>件</small></div></div>' +
       '<div class="box"><div class="t">貰い率</div><div class="v">' + (all.n ? pct(all.win / all.n) : "-") + '</div></div>' +
       '<div class="box"><div class="t">勝ち換算</div><div class="v ' + (all.sum >= 0 ? "win" : "lose") + '">' + (all.sum >= 0 ? "+" : "") + all.sum.toFixed(1) + "</div></div></div>" +
-      '<div class="desc">推定ハンデ（厳しめ）で、締切前の最後の予想（18時更新）の推奨どおりに出した場合の成績。勝ち換算は全勝ち=+1、4割勝ち=+0.4…の合計（手数料なし）。</div>' +
+      '<div class="desc">推定ハンデで、締切前の最後の予想（18時更新）の推奨どおりに出した場合の成績。勝ち換算は全勝ち=+1、4割勝ち=+0.4…の合計（手数料なし）。</div>' +
       (picks.length ? '<table class="tb">' + TH + byStar + "</table>" + (bySide ? '<table class="tb">' + TH + bySide + "</table>" : "") + '<table class="tb">' + TH + byLg + "</table>" : "") +
       '<div class="sec-t">本ハンデを入力した試合（この端末の記録）</div>' +
       (la.n ? '<table class="tb">' + TH + aggRow("本ハンデ", la) + "</table>" : '<div class="desc">予想タブで本ハンデを入れると、ここに実際のハンデでの成績が出ます。</div>') +
@@ -373,11 +373,11 @@
 
   // ------------------------------------------------------------ 使い方
   function renderGuide() {
-    const st = DATA ? DATA.settings : { strict_bump: 2, payout: 1.9, back_heavy: 4 };
+    const st = DATA ? DATA.settings : { strict_bump: 0, payout: 1.9, back_heavy: 4 };
     const s = DATA ? DATA.status : {};
     $("#guideBody").innerHTML =
       "<h3>更新のタイミング</h3><p>毎日 <b>6時ごろ</b> と <b>18時ごろ</b> に自動更新。その日の昼12時〜翌日昼12時にキックオフする試合（プレミア・ラ・リーガ・セリエA・ブンデス・リーグアン・CL・EL）が対象です。18時の更新が締切前の最新オッズです。</p>" +
-      "<h3>推定ハンデ（厳しめ）</h3><p>ブックメーカーのオッズ（Pinnacle優先）から得点差の確率を出し、出しとバックがちょうど五分になる「理論ライン」を計算。夜の本ハンデは出し側が高く付きやすいので、そこに <b>" + st.strict_bump + "分</b> 上乗せしたものを推定ハンデとしています。</p>" +
+      "<h3>推定ハンデ</h3><p>その時点のブックメーカーのオッズ（Pinnacle優先）から得点差の確率を出し、出しとバックがちょうど五分になるラインを推定ハンデとしています" + (st.strict_bump ? "（そこに <b>" + st.strict_bump + "分</b> 上乗せ）" : "（上乗せなし）") + "。18時の更新が締切に一番近いオッズです。</p>" +
       "<h3>★評価</h3><ul><li>そのハンデでの出しの勝ち換算（全勝ち=+1、4割勝ち=+0.4…の期待値）が土台</li><li>大勝チェック（本命の得点力・守備、格下の攻撃不足・守備崩壊、本命の好調、休養差）に3〜4項目以上当てはまれば加点。格下の攻撃不足＋守備崩壊＋本命好調がそろえば4項目扱い</li><li>貰い確率（一部勝ち含む）が高い、0/6や0/9のように1点差勝ちで全勝ちになるラインで本命勝率が高い、も加点</li><li>データが少ない試合・ELは控えめ。代表ウィーク明けの重いハンデはブレ大として減点</li><li>★3以上を推奨、★2以下は見送り</li></ul>" +
       "<h3>逆（バック）</h3><p>当面は原則推奨しません。例外として、本ハンデが推定より <b>" + st.back_heavy + "分以上</b> 重く、逆NG条件（格下の得点力不足、ホームで点の取れる本命×アウェイで点が取れない格下、強豪の敗戦直後のホーム戦、欧州カップの上位本命×格下）に当てはまらないときだけ★を付けます。本命に確定的な不安材料（AI調査）＋格下が強いときは最大★4。</p>" +
       "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
