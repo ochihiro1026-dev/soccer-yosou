@@ -27,7 +27,7 @@ header h1{font-size:17px;letter-spacing:.02em}
 header h1 span{font-weight:400;font-size:12px;opacity:.75;margin-left:6px}
 #meta{font-size:11.5px;color:#b9c9c3;margin-top:3px}
 nav.tabs{display:flex;margin-top:10px}
-nav.tabs button{flex:1;background:none;border:0;color:#9fb4ad;font-size:14px;font-weight:700;padding:9px 0 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav.tabs button{flex:1;background:none;border:0;color:#9fb4ad;font-size:13.5px;font-weight:700;padding:9px 0 10px;border-bottom:3px solid transparent;cursor:pointer}
 nav.tabs button.on{color:#fff;border-bottom-color:#34d399}
 main{max-width:640px;margin:0 auto;padding:12px 12px 40px}
 .panel{display:none}.panel.on{display:block}
@@ -147,6 +147,25 @@ table.tb th{background:#f6f8f6;font-size:11.5px;color:var(--sub)}
 .backup{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:16px;font-size:12.5px}
 .backup textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:6px;font-size:12px;margin-top:6px}
 .backup .actions{flex-wrap:wrap}
+.pk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:7px;font-size:12.5px}
+.pk.sel{border-color:var(--accent)}
+.pk .mt{font-size:14px;font-weight:800;margin:2px 0}
+.pk .hc{color:var(--accent);font-weight:800}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 0;font-size:13px;font-weight:800;color:var(--sub)}
+.seg button.on.dashi{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg button.on.back{background:var(--back);border-color:var(--back);color:#fff}
+.seg button.on.pass{background:var(--pass);border-color:var(--pass);color:#fff}
+.pk input.cm{width:100%;margin-top:6px;font-size:16px;padding:6px 8px;border:1px solid #cfd5d0;border-radius:9px}
+.out{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.out pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:12.5px;line-height:1.65;background:#f6f8f6;border-radius:10px;padding:10px;max-height:420px;overflow:auto;margin:8px 0}
+.nset{font-size:12.5px}
+.nset label{display:block;margin:6px 0 2px;color:var(--sub);font-size:12px}
+.nset textarea,.nset input[type=text],.nset input[type=url]{width:100%;font-size:16px;padding:6px 8px;border:1px solid #cfd5d0;border-radius:9px;font-family:inherit}
+.nset textarea{min-height:64px}
+.nset select{font-size:14px;padding:5px;border:1px solid #cfd5d0;border-radius:9px;background:#fff}
+.nset .cks{display:flex;flex-wrap:wrap;gap:4px 12px}
+.nset .cks label{display:flex;align-items:center;gap:4px;margin:0;color:var(--ink);font-size:13px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.on{opacity:.95}
 </style>
@@ -158,6 +177,7 @@ table.tb th{background:#f6f8f6;font-size:11.5px;color:var(--sub)}
   <nav class="tabs">
     <button data-tab="picks" class="on">予想</button>
     <button data-tab="money">収支</button>
+    <button data-tab="note">まとめ</button>
     <button data-tab="review">振り返り</button>
     <button data-tab="guide">使い方</button>
   </nav>
@@ -180,11 +200,12 @@ table.tb th{background:#f6f8f6;font-size:11.5px;color:var(--sub)}
     <div id="list"></div>
   </section>
   <section id="money" class="panel"><div id="moneyBody"></div></section>
+  <section id="note" class="panel"><div id="noteBody"></div></section>
   <section id="review" class="panel"><div id="reviewBody"></div></section>
   <section id="guide" class="panel guide"><div id="guideBody"></div></section>
 </main>
 <div class="toast" id="toast"></div>
-<script src="js/handicap.js?v=20261130c"></script>
-<script src="js/app.js?v=20261130c"></script>
+<script src="js/handicap.js?v=20261130d"></script>
+<script src="js/app.js?v=20261130d"></script>
 </body>
 </html>

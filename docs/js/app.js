@@ -396,6 +396,161 @@
     });
   }
 
+  // ------------------------------------------------------------ まとめ（note 用のコピペ文）
+  const pickKey = (id) => "sy:pick:" + id;
+  const NOTE_KEY = "sy:note:settings";
+  const NOTE_DEFAULT = {
+    intro: "", outro: "※データは記事作成時点のオッズ・成績をもとにしています。", paywall: "intro", hc: "est", mode: "full",
+    items: { prob: true, score: true, venue: true, form: true, rest: true, ref: false },
+  };
+  const noteSettings = () => Object.assign({}, NOTE_DEFAULT, LS.get(NOTE_KEY) || {}, { items: Object.assign({}, NOTE_DEFAULT.items, (LS.get(NOTE_KEY) || {}).items || {}) });
+  const LEAGUE_FULL = { PL: "プレミアリーグ", PD: "ラ・リーガ", SA: "セリエA", BL1: "ブンデスリーガ", FL1: "リーグアン", CL: "チャンピオンズリーグ", EL: "ヨーロッパリーグ" };
+
+  function noteLine(m, st) {
+    const saved = LS.get(hhKey(m.id));
+    const useHon = st.hc === "hon" && saved && saved.k != null;
+    const k = useHon ? saved.k : m.line.est, side = useHon ? saved.side : m.fav;
+    return { k: k, side: side, label: useHon ? "ハンデ" : "推定ハンデ" };
+  }
+
+  function noteText() {
+    const st = noteSettings();
+    const picked = DATA.matches.map((m) => ({ m: m, p: LS.get(pickKey(m.id)) })).filter((x) => x.p && x.p.p);
+    const d = DATA.slate, dt = new Date(d + "T00:00:00Z");
+    const dl = (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate() + "(" + "日月火水木金土"[dt.getUTCDay()] + ")";
+    const SEP = "━━━━━━━━━━━━━━";
+    const out = ["【" + dl + "】海外サッカー 今夜の注目試合", ""];
+    if (st.intro.trim()) out.push(st.intro.trim(), "");
+    const cnt = { dashi: 0, back: 0, pass: 0 };
+    picked.forEach((x) => cnt[x.p.p]++);
+    out.push("掲載：" + picked.length + "試合" + (st.mode === "full" ? "（出し" + cnt.dashi + "・バック" + cnt.back + "・見送り" + cnt.pass + "）" : ""), "");
+    const PAY = "▼▼▼ ここから有料 ▼▼▼";
+    if (st.paywall === "intro" && picked.length) out.push(PAY, "");
+    const byLg = {};
+    picked.forEach((x) => { (byLg[x.m.league] = byLg[x.m.league] || []).push(x); });
+    let n = 0;
+    LEAGUE_ORDER.filter((l) => byLg[l]).forEach((l) => {
+      out.push(SEP, "■ " + (LEAGUE_FULL[l] || l), SEP, "");
+      byLg[l].sort((a, b) => a.m.kickoff.localeCompare(b.m.kickoff)).forEach((x) => {
+        const m = x.m, h = m.home, a = m.away, ln = noteLine(m, st);
+        const tl = (t) => t.name_ja + (t.rank ? "(" + t.rank + "位" + (t.n ? "/" + t.n : "") + (t.pts != null ? "・勝点" + t.pts : "") + ")" : "");
+        out.push("▶ " + m.kickoff_jst, tl(h) + " vs " + tl(a));
+        if (st.mode === "full") out.push("・" + ln.label + "：" + teamOf(m, ln.side).name_ja + "<" + JH.label(ln.k) + ">");
+        if (st.items.prob) out.push("・勝率：" + h.name_ja + pct(m.prob.h) + "／引分" + pct(m.prob.d) + "／" + a.name_ja + pct(m.prob.a));
+        if (st.items.score) out.push("・予想スコア：" + m.scores.main.score + "（対抗 " + m.scores.alt.score + "）");
+        if (st.items.venue) {
+          const vr = (t, v) => t.venue_rec ? t.name_ja + "（" + v + "）" + t.venue_rec.w + "勝" + t.venue_rec.d + "分" + t.venue_rec.l + "敗・" + t.venue_rec.gf + "得点" + t.venue_rec.ga + "失点" : null;
+          const parts = [vr(h, "ホーム"), vr(a, "アウェイ")].filter(Boolean);
+          if (parts.length) out.push("・ホーム/アウェイ成績：" + parts.join("／"));
+        }
+        if (st.items.form) {
+          const f = (t) => t.form && t.form.length ? t.name_ja + " " + t.form.map((z) => ({ W: "勝", D: "分", L: "負" }[z])).join("") : null;
+          const parts = [f(h), f(a)].filter(Boolean);
+          if (parts.length) out.push("・直近5試合：" + parts.join("／"));
+        }
+        if (st.items.rest) {
+          const rs = (t) => t.rest != null ? t.name_ja + " 中" + Math.max(0, t.rest - 1) + "日" + (t.prev_match ? "（" + t.prev_match.date + " " + t.prev_match.comp + "）" : "") : null;
+          const parts = [rs(h), rs(a)].filter(Boolean);
+          if (parts.length) out.push("・休養：" + parts.join("／"));
+        }
+        if (st.items.ref && m.referee) out.push("・主審：" + m.referee);
+        if (x.p.c && x.p.c.trim()) out.push("💬 " + x.p.c.trim());
+        if (st.mode === "full") {
+          const pk = x.p.p === "dashi" ? "出し（" + teamOf(m, ln.side).name_ja + "）" : x.p.p === "back" ? "バック（" + teamOf(m, other(ln.side)).name_ja + "）" : "見送り";
+          out.push("✅ 判定：" + pk);
+        }
+        out.push("");
+        n++;
+        if (st.paywall === "1" && n === 1 && picked.length > 1) out.push(PAY, "");
+        if (st.paywall === "2" && n === 2 && picked.length > 2) out.push(PAY, "");
+      });
+    });
+    if (st.outro.trim()) out.push(SEP, st.outro.trim());
+    return { text: out.join("\n").replace(/\n{3,}/g, "\n\n").trim(), count: picked.length, leagues: LEAGUE_ORDER.filter((l) => byLg[l]), label: dl };
+  }
+
+  function tweetText(url) {
+    const nt = noteText();
+    const tags = nt.leagues.map((l) => "#" + (LEAGUE_FULL[l] || l).replace(/[・ ]/g, "")).join(" ");
+    return "【" + nt.label + "】海外サッカー 今夜の注目" + nt.count + "試合のデータまとめを公開しました⚽" + (url ? "\n" + url : "") + "\n" + tags + " #サッカー予想";
+  }
+
+  function renderNote() {
+    if (!DATA) { $("#noteBody").innerHTML = '<div class="empty">データがまだありません</div>'; return; }
+    const st = noteSettings();
+    let html = '<div class="desc" style="margin-bottom:8px">掲載したい試合で「出し・バック・見送り」をタップ（もう一度タップで外す）。チェックした試合だけが下のまとめ文に入ります。</div>';
+    html += DATA.matches.map((m) => {
+      const p = LS.get(pickKey(m.id)) || {}, ln = noteLine(m, st), cur = current(m);
+      const seg = ["dashi", "back", "pass"].map((v) => '<button class="' + v + (p.p === v ? " on" : "") + '" data-pick="' + v + '">' + SIDE_JA[v] + "</button>").join("");
+      return '<div class="pk' + (p.p ? " sel" : "") + '" data-id="' + esc(m.id) + '"><div class="muted">' + esc(m.league_ja) + " " + esc(m.kickoff_jst) +
+        (cur.r.side !== "pass" ? "　サイト評価 " + SIDE_JA[cur.r.side] + "★" + cur.r.stars : "") + '</div><div class="mt">' + esc(m.home.name_ja) + " vs " + esc(m.away.name_ja) + "</div>" +
+        "<div>" + esc(ln.label) + '：<span class="hc">' + esc(teamOf(m, ln.side).name_ja) + "&lt;" + esc(JH.label(ln.k)) + "&gt;</span></div>" +
+        '<div class="seg">' + seg + "</div>" + (p.p ? '<input class="cm" data-cm="1" placeholder="ひとこと（任意。まとめ文に入ります）" value="' + esc(p.c || "") + '">' : "") + "</div>";
+    }).join("") || '<div class="empty">この時間帯の対象試合はありません</div>';
+    const ck = (k, label) => '<label><input type="checkbox" data-item="' + k + '"' + (st.items[k] ? " checked" : "") + ">" + label + "</label>";
+    html += '<details class="nset"><summary>まとめ文の設定</summary><div class="dbody">' +
+      '<label>前書き（毎回使い回し）</label><textarea data-set="intro" placeholder="例：今夜の注目カードをデータでまとめました。">' + esc(st.intro) + "</textarea>" +
+      '<label>後書き</label><textarea data-set="outro">' + esc(st.outro) + "</textarea>" +
+      '<label>有料ラインの目印</label><select data-set="paywall"><option value="none"' + (st.paywall === "none" ? " selected" : "") + '>入れない</option><option value="intro"' + (st.paywall === "intro" ? " selected" : "") +
+      '>前書きの後（全試合を有料）</option><option value="1"' + (st.paywall === "1" ? " selected" : "") + '>1試合目の後（1試合は無料で見せる）</option><option value="2"' + (st.paywall === "2" ? " selected" : "") + ">2試合目の後</option></select>" +
+      '<label>ハンデの表記</label><select data-set="hc"><option value="est"' + (st.hc === "est" ? " selected" : "") + '>推定ハンデ</option><option value="hon"' + (st.hc === "hon" ? " selected" : "") + ">本ハンデを入れた試合は本ハンデ</option></select>" +
+      '<label>形式</label><select data-set="mode"><option value="full"' + (st.mode === "full" ? " selected" : "") + '>ハンデ・判定あり</option><option value="data"' + (st.mode === "data" ? " selected" : "") + ">データのみ（ハンデ・判定を外す）</option></select>" +
+      '<label>載せる項目</label><div class="cks">' + ck("prob", "勝率") + ck("score", "予想スコア") + ck("venue", "ホーム/アウェイ成績") + ck("form", "直近5試合") + ck("rest", "休養") + ck("ref", "主審") + "</div>" +
+      "</div></details>";
+    const nt = noteText();
+    html += '<div class="out"><b>まとめ文（' + nt.count + '試合）</b><pre id="noteText">' + esc(nt.text) + "</pre>" +
+      '<div class="actions"><button class="btn primary" data-act="note-copy">まとめてコピー</button><button class="btn" data-act="note-share">共有</button></div>' +
+      '<div class="desc">noteの編集画面に貼り付け → 「▼▼▼ ここから有料 ▼▼▼」の位置に有料エリアの線を引いて、この行は消してください。</div></div>';
+    html += '<div class="out nset"><b>Xで告知</b><label>公開したnoteのURL</label><input type="url" data-set="url" placeholder="https://note.com/..." value="' + esc(LS.get("sy:note:url:" + DATA.slate) || "") + '">' +
+      '<pre id="tweetText">' + esc(tweetText(LS.get("sy:note:url:" + DATA.slate) || "")) + "</pre>" +
+      '<div class="actions"><button class="btn" data-act="tw-open">Xの投稿画面を開く</button><button class="btn" data-act="tw-copy">告知文をコピー</button></div></div>';
+    $("#noteBody").innerHTML = html;
+  }
+
+  function refreshNoteOutput() {
+    const nt = noteText();
+    const pre = $("#noteText"); if (pre) pre.textContent = nt.text;
+    const b = pre && pre.parentNode.querySelector("b"); if (b) b.textContent = "まとめ文（" + nt.count + "試合）";
+    const tw = $("#tweetText"); if (tw) tw.textContent = tweetText(LS.get("sy:note:url:" + DATA.slate) || "");
+  }
+
+  function bindNote() {
+    const body = $("#noteBody");
+    body.addEventListener("click", (e) => {
+      const pb = e.target.closest("[data-pick]");
+      if (pb) {
+        const id = pb.closest(".pk").dataset.id, cur = LS.get(pickKey(id)) || {};
+        if (cur.p === pb.dataset.pick) LS.del(pickKey(id)); else LS.set(pickKey(id), { p: pb.dataset.pick, c: cur.c || "" });
+        const y = window.scrollY; renderNote(); window.scrollTo(0, y);
+        return;
+      }
+      const b = e.target.closest("[data-act]"); if (!b) return;
+      const act = b.dataset.act;
+      if (act === "note-copy") copy(noteText().text);
+      else if (act === "note-share") {
+        const t = noteText().text;
+        if (navigator.share) navigator.share({ text: t }).catch(() => {}); else copy(t);
+      } else if (act === "tw-copy") copy(tweetText(LS.get("sy:note:url:" + DATA.slate) || ""));
+      else if (act === "tw-open") window.open("https://x.com/intent/post?text=" + encodeURIComponent(tweetText(LS.get("sy:note:url:" + DATA.slate) || "")), "_blank");
+    });
+    const onEdit = (e) => {
+      const t = e.target;
+      if (t.dataset.cm) {
+        const id = t.closest(".pk").dataset.id, cur = LS.get(pickKey(id)) || {};
+        LS.set(pickKey(id), { p: cur.p, c: t.value }); refreshNoteOutput(); return;
+      }
+      if (t.dataset.set === "url") { LS.set("sy:note:url:" + DATA.slate, t.value.trim()); refreshNoteOutput(); return; }
+      if (t.dataset.set || t.dataset.item) {
+        const st = noteSettings();
+        if (t.dataset.item) st.items[t.dataset.item] = t.checked; else st[t.dataset.set] = t.value;
+        LS.set(NOTE_KEY, st);
+        if (t.dataset.set === "hc") { const y = window.scrollY; renderNote(); window.scrollTo(0, y); } else refreshNoteOutput();
+      }
+    };
+    body.addEventListener("input", onEdit);
+    body.addEventListener("change", onEdit);
+  }
+
   function copyText(m) {
     const cur = current(m), r = cur.r, favT = teamOf(m, m.fav), o = m.odds;
     const t = (x) => x.name_ja + (x.rank ? "(" + x.rank + "位" + (x.n ? "/" + x.n : "") + (x.pts != null ? "・勝点" + x.pts : "") + ")" : "");
@@ -615,6 +770,7 @@
       "<h3>逆（バック）</h3><p>当面は原則推奨しません。例外として、本ハンデが推定より <b>" + st.back_heavy + "分以上</b> 重く、逆NG条件（格下の得点力不足、ホームで点の取れる本命×アウェイで点が取れない格下、強豪の敗戦直後のホーム戦、欧州カップの上位本命×格下）に当てはまらないときだけ★を付けます。本命に確定的な不安材料（AI調査）＋格下が強いときは最大★4。</p>" +
       "<h3>アプリとして使う（iPhone）</h3><p>Safariでこのページを開き、共有ボタン →「ホーム画面に追加」。以後はアイコンから全画面で開けます。収支の記録はアプリの中に保存されるので、記録は必ずアイコンから開いて行ってください（Safariで開いたページとは保存場所が別です）。アイコンを削除すると記録も消えるので、収支タブの「ファイルに保存」でときどきバックアップを取ってください。</p>" +
       "<h3>収支の記録</h3><p>予想タブの各試合の「🧾 買った」から、ハンデ・出しの側・買い目（出し側/バック側）・金額を記録（金額は万円単位：1なら¥10,000、3なら¥30,000）。結果が出ると自動で精算します（勝ちは10%控除、一部勝ち・一部負け込み）。更新は朝6時・18時なので、深夜の試合の結果は翌朝6時の更新で反映されます。結果が出ない試合は収支タブで手入力もできます。日別・週別（月〜日）・今月・累計の収支と回収率、累計の推移グラフを表示します。</p>" +
+      "<h3>まとめ（note用）</h3><p>まとめタブで、載せたい試合に「出し・バック・見送り」をタップ。チェックした試合だけが、リーグ別・キックオフ順の見やすい文章になります。「まとめてコピー」でnoteに貼り付け、「▼▼▼ ここから有料 ▼▼▼」の位置に有料ラインを引いてください。前書き・後書き・載せる項目・有料ラインの位置は「まとめ文の設定」で変えられます（保存されます）。公開後はnoteのURLを入れて「Xの投稿画面を開く」で告知できます（API不要・無料）。</p>" +
       "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
       "<h3>期待値について</h3><p>カード内の「期待値」は、勝ち分から10%控除（払戻 <b>" + st.payout + "倍</b>、4割勝ちなら+0.36）として計算しています（★評価には使っていません）。</p>" +
       "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
@@ -640,6 +796,7 @@
       document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === b.dataset.tab));
       if (b.dataset.tab === "review") renderReview();
       if (b.dataset.tab === "money") renderMoney();
+      if (b.dataset.tab === "note") renderNote();
       window.scrollTo(0, 0);
     }));
     $("#chips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; league = c.dataset.lg; renderChips(); renderList(); });
@@ -699,6 +856,7 @@
   }
   bind();
   bindMoney();
+  bindNote();
   load();
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
