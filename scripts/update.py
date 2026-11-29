@@ -22,7 +22,7 @@ import jp_handicap as jh  # noqa: E402
 import model as md  # noqa: E402
 import sources as src  # noqa: E402
 import teams_ja  # noqa: E402
-from config import (AI_MAX_MATCHES, AI_RUN_HOURS, ARCHIVE_DAYS, BACK_HEAVY, JST, LEAGUES, ODDS_MARKETS,  # noqa: E402
+from config import (AI_MAX_MATCHES, AI_RUN_HOURS, ARCHIVE_DAYS, BACK_HEAVY, CUPS, JST, LEAGUES, ODDS_MARKETS,  # noqa: E402
                     ODDS_REGIONS, PAYOUT_RATE, STRICT_BUMP)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -103,7 +103,7 @@ def team_block(name_en, fd_team, tables, forms, cal, kickoff, venue, cl_ids):
     tid = fd_team.get("id")
     tab = tables.get(tid) if tid is not None else None
     stats, vlabel = an.venue_pg(tab, venue)
-    rest, nxt = an.rest_days(cal, tid, kickoff) if tid is not None else (None, None)
+    rest, nxt, prev_info, next_info = an.rest_days(cal, tid, kickoff) if tid is not None else (None, None, None, None)
     vrec = (tab or {}).get(venue)
     return {
         "name_ja": ja, "name_en": name_en, "aliases": aliases, "fd_id": tid,
@@ -112,6 +112,7 @@ def team_block(name_en, fd_team, tables, forms, cal, kickoff, venue, cl_ids):
         "l": (tab or {}).get("l"), "gf": (tab or {}).get("gf"), "ga": (tab or {}).get("ga"),
         "venue_rec": vrec, "venue": vlabel, "stats": [round(stats[0], 2), round(stats[1], 2)] if stats else None,
         "form": forms.get(tid, []) if tid is not None else [], "rest": rest, "next_gap": nxt,
+        "prev_match": prev_info, "next_match": next_info,
         "in_cl": tid in cl_ids if tid is not None else False,
     }
 
@@ -229,9 +230,16 @@ def main():
             fd_forms[code] = an.league_form(fd_matches[code])
         for lg in active:
             if lg[3]:
-                fd_tables[lg[3]] = an.build_tables(src.fd_standings(fd_key, lg[3]))
+                tab = an.build_tables(src.fd_standings(fd_key, lg[3]))
+                for tid, v in an.venue_tables(fd_matches.get(lg[3], [])).items():
+                    t = tab.setdefault(tid, {})
+                    for ven in ("home", "away"):
+                        if ven not in t and ven in v:
+                            t[ven] = v[ven]
+                fd_tables[lg[3]] = tab
     all_fd = [m for ms in fd_matches.values() for m in ms]
-    cal = an.team_calendar(all_fd)
+    cal = an.team_calendar(fd_matches, {lg[3]: lg[2] for lg in LEAGUES if lg[3]})
+    add_cup_dates(cal, all_fd, now)
     cl_ids = {t for m in fd_matches.get("CL", []) for t in ((m.get("homeTeam") or {}).get("id"), (m.get("awayTeam") or {}).get("id")) if t}
 
     # 3) オッズ → 分析
@@ -305,7 +313,8 @@ def main():
         "window": [start.isoformat(), end.isoformat()],
         "settings": {"strict_bump": STRICT_BUMP, "payout": PAYOUT_RATE, "back_heavy": BACK_HEAVY},
         "status": {"odds": src.status["odds"], "football_data": src.status["football_data"],
-                   "odds_remaining": src.status["odds_remaining"], "ai": ai_status,
+                   "odds_remaining": src.status["odds_remaining"], "ai": ai_status, "espn": src.status["espn"],
+                   "espn_detail": src.status.get("espn_detail"),
                    "warnings": src.status["warnings"][:10]},
         "matches": matches,
     }
@@ -316,6 +325,56 @@ def main():
     prune_archive(now)
     print(f"[INFO] 書き出し完了: {len(matches)}試合 / オッズ残り {src.status['odds_remaining']}")
     notify(webhook, payload, site_url)
+
+
+def add_cup_dates(cal, all_fd, now):
+    """国内カップ戦・EL・ECL の日程を ESPN から取り、休養日数のカレンダーに足す。"""
+    key2id = {}
+    for m in all_fd:
+        for side in ("homeTeam", "awayTeam"):
+            t = m.get(side) or {}
+            if t.get("id") is None:
+                continue
+            for k in team_keys(t.get("name"), t.get("shortName")):
+                key2id.setdefault(k, t["id"])
+    d_from, d_to = (now - timedelta(days=14)).date(), (now + timedelta(days=14)).date()
+    summary, ok, added = {}, 0, 0
+    for slug, label in CUPS:
+        body = src.espn_scoreboard(slug, d_from, d_to)
+        if body is None:
+            continue
+        ok += 1
+        events = body.get("events", []) or []
+        dates = set()
+        for ev in events:
+            comp = (ev.get("competitions") or [{}])[0]
+            st = (((comp.get("status") or ev.get("status") or {}).get("type")) or {}).get("name", "")
+            if "POSTPONED" in st or "CANCELED" in st or "CANCELLED" in st:
+                continue
+            try:
+                when = iso(ev.get("date") or comp.get("date"))
+            except Exception:  # noqa: BLE001
+                continue
+            dates.add(when.date().isoformat())
+            for c in comp.get("competitors", []):
+                t = c.get("team") or {}
+                tid = next((key2id[k] for k in team_keys(t.get("displayName"), t.get("shortDisplayName"), t.get("name"), t.get("location")) if k in key2id), None)
+                if tid is not None and an.add_to_calendar(cal, tid, when, label):
+                    added += 1
+        summary[slug] = [len(events), min(dates) if dates else None, max(dates) if dates else None]
+    src.status["espn"] = f"OK（{ok}/{len(CUPS)}大会・{added}試合を追加）" if ok else "取得できず（リーグ戦・CLのみで計算）"
+    src.status["espn_detail"] = summary
+    print(f"[INFO] カップ戦・EL: {src.status['espn']} {summary}")
+
+
+def team_keys(*names):
+    keys = []
+    for n in names:
+        if not n:
+            continue
+        t = teams_ja.resolve(n)
+        keys.append(("t", t.idx) if t else ("n", teams_ja.norm(n)))
+    return keys
 
 
 def prune_archive(now):

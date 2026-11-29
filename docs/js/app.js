@@ -88,8 +88,8 @@
     }
     if (t.stats) rows.push(["平均得点/失点" + (t.venue && t.venue !== venueName ? "(" + t.venue + ")" : ""), t.stats[0].toFixed(2) + " / " + t.stats[1].toFixed(2)]);
     rows.push(["直近5試合", formHTML(t.form)]);
-    if (t.rest != null) rows.push(["休養", "中" + Math.max(0, t.rest - 1) + "日"]);
-    if (t.next_gap != null) rows.push(["次の試合まで", t.next_gap + "日"]);
+    if (t.rest != null) rows.push(["休養", "中" + Math.max(0, t.rest - 1) + "日" + (t.prev_match ? "（" + esc(t.prev_match.date) + " " + esc(t.prev_match.comp) + "）" : "")]);
+    if (t.next_gap != null) rows.push(["次の試合", t.next_gap + "日後" + (t.next_match ? "（" + esc(t.next_match.date) + " " + esc(t.next_match.comp) + "）" : "")]);
     if (!t.rank && !t.stats) rows.push(["データ", '<span class="muted">取得できず</span>']);
     return "<div><h5>" + esc(t.name_ja) + "</h5>" + rows.map((r) => '<div class="kv"><span>' + r[0] + "</span><span>" + r[1] + "</span></div>").join("") + "</div>";
   }
@@ -170,7 +170,7 @@
     const fmt = (x) => x.rank ? x.name_ja + "：" + x.w + "勝" + x.d + "分" + x.l + "敗 得点" + x.gf + " 失点" + x.ga +
       (x.venue_rec ? "／" + (x === m.home ? "ホーム" : "アウェイ") + " " + x.venue_rec.w + "勝" + x.venue_rec.d + "分" + x.venue_rec.l + "敗 " + x.venue_rec.gf + "-" + x.venue_rec.ga : "") +
       (x.form && x.form.length ? "／直近" + x.form.map((f) => ({ W: "勝", D: "分", L: "負" }[f])).join("") : "") +
-      (x.rest != null ? "／中" + Math.max(0, x.rest - 1) + "日" : "") : x.name_ja + "：データなし";
+      (x.rest != null ? "／中" + Math.max(0, x.rest - 1) + "日" + (x.prev_match ? "(前の試合 " + x.prev_match.date + " " + x.prev_match.comp + ")" : "") : "") : x.name_ja + "：データなし";
     const lines = [
       "【" + m.league_ja + " " + m.kickoff_jst + "】" + t(m.home) + " vs " + t(m.away),
       "・オッズ" + (o.pinnacle ? "(Pinnacle) " + o.pinnacle.h + " / " + o.pinnacle.d + " / " + o.pinnacle.a : "(平均) " + o.avg.h + " / " + o.avg.d + " / " + o.avg.a) + "（" + o.books + "社" + (o.updated ? "・" + o.updated + "時点" : "") + "）",
@@ -383,7 +383,7 @@
       "<h3>逆（バック）</h3><p>当面は原則推奨しません。例外として、本ハンデが推定より <b>" + st.back_heavy + "分以上</b> 重く、逆NG条件（格下の得点力不足、ホームで点の取れる本命×アウェイで点が取れない格下、強豪の敗戦直後のホーム戦、欧州カップの上位本命×格下）に当てはまらないときだけ★を付けます。本命に確定的な不安材料（AI調査）＋格下が強いときは最大★4。</p>" +
       "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
       "<h3>期待値について</h3><p>カード内の「期待値」は、勝ち分から10%控除（払戻 <b>" + st.payout + "倍</b>、4割勝ちなら+0.36）として計算しています（★評価には使っていません）。</p>" +
-      "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
+      "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
       "<h3>注意</h3><p>個人のミス・退場など予測できない出来事は織り込めません。欠場やターンオーバーはオッズに反映されますが、細かい情報はカードの「コピー」からClaudeに深掘りを頼むと確実です。</p>";
   }
 

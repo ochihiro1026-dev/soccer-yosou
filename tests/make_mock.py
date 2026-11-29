@@ -180,4 +180,11 @@ write("events_soccer_uefa_europa_league.json", ev_el)
 write("odds_soccer_uefa_europa_league.json", odds_el)
 write("scores_soccer_uefa_europa_league.json", scores_el)
 write("fd_competitions_CL_matches.json", {"matches": []})
+# ESPN 形式（カップ戦）: 11/26 にボーンマスとブレントフォードがカラバオ杯
+write("espn_eng.league_cup.json", {"events": [{"id": "1", "date": "2026-11-26T19:45Z", "competitions": [{"status": {"type": {"name": "STATUS_FULL_TIME", "completed": True}},
+      "competitors": [{"homeAway": "home", "team": {"displayName": "AFC Bournemouth", "shortDisplayName": "Bournemouth"}, "score": "2"},
+                      {"homeAway": "away", "team": {"displayName": "Brentford", "shortDisplayName": "Brentford"}, "score": "1"}]}]}]})
+write("espn_uefa.europa.json", {"events": [{"id": "2", "date": "2026-11-27T20:00Z", "competitions": [{"status": {"type": {"name": "STATUS_FULL_TIME"}},
+      "competitors": [{"homeAway": "home", "team": {"displayName": "Real Betis", "shortDisplayName": "Betis"}},
+                      {"homeAway": "away", "team": {"displayName": "Celtic", "shortDisplayName": "Celtic"}}]}]}]})
 print("mock written to", OUT)

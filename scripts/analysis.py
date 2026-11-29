@@ -1,7 +1,7 @@
 """チームデータの整理・大勝チェック・逆NG条件・注意タグ・★評価。
 ★評価のロジックは docs/js/handicap.js の rate() と同じ（サイトで本ハンデを入れたときに同じ計算をする）。
 """
-from datetime import datetime
+from datetime import datetime, timezone
 
 import jp_handicap as jh
 from config import BACK_HEAVY
@@ -51,20 +51,46 @@ def _ft(m):
     return None
 
 
-def team_calendar(all_matches):
-    """全大会の試合日（休養日数・代表ウィーク判定用）{team_id: [datetime,...]}"""
-    cal = {}
-    for m in all_matches:
-        if m.get("status") in ("POSTPONED", "CANCELLED", "SUSPENDED"):
+def venue_tables(matches):
+    """終了した試合から会場別（ホーム/アウェイ）の成績を集計（無料枠では順位表に HOME/AWAY が無いため）。"""
+    out = {}
+    for m in matches:
+        if m.get("status") != "FINISHED" or not _ft(m):
             continue
-        d = _iso(m["utcDate"])
-        for side in ("homeTeam", "awayTeam"):
-            tid = (m.get(side) or {}).get("id")
-            if tid is not None:
-                cal.setdefault(tid, []).append(d)
+        hg, ag = _ft(m)
+        for tid, gf, ga, ven in ((m["homeTeam"]["id"], hg, ag, "home"), (m["awayTeam"]["id"], ag, hg, "away")):
+            rec = out.setdefault(tid, {}).setdefault(ven, {"played": 0, "w": 0, "d": 0, "l": 0, "gf": 0, "ga": 0})
+            rec["played"] += 1
+            rec["gf"] += gf
+            rec["ga"] += ga
+            rec["w" if gf > ga else "d" if gf == ga else "l"] += 1
+    return out
+
+
+def team_calendar(fd_by_code, labels):
+    """全大会の試合日 {team_id: [(datetime, 大会名), ...]}（休養日数・代表ウィーク判定用）"""
+    cal = {}
+    for code, matches in fd_by_code.items():
+        for m in matches:
+            if m.get("status") in ("POSTPONED", "CANCELLED", "SUSPENDED"):
+                continue
+            d = _iso(m["utcDate"])
+            for side in ("homeTeam", "awayTeam"):
+                tid = (m.get(side) or {}).get("id")
+                if tid is not None:
+                    cal.setdefault(tid, []).append((d, labels.get(code, code)))
     for v in cal.values():
-        v.sort()
+        v.sort(key=lambda x: x[0])
     return cal
+
+
+def add_to_calendar(cal, tid, when, label):
+    days = cal.setdefault(tid, [])
+    if any(abs((d - when).total_seconds()) < 6 * 3600 for d, _ in days):
+        return False
+    days.append((when, label))
+    days.sort(key=lambda x: x[0])
+    return True
 
 
 def league_form(matches):
@@ -83,18 +109,21 @@ def league_form(matches):
 
 def _day(d):
     # 欧州の現地日付に近い UTC の日付で数える（日本時間だと深夜キックオフで1日ずれる）
-    from datetime import timezone
     return d.astimezone(timezone.utc).date()
 
 
 def rest_days(cal, tid, kickoff):
     """前の試合・次の試合との日数差（現地日付ベース。中N日 = 日数差 - 1）。"""
     days = cal.get(tid) or []
-    prev = [d for d in days if d < kickoff and (kickoff - d).total_seconds() > 3 * 3600]
-    nxt = [d for d in days if d > kickoff and (d - kickoff).total_seconds() > 3 * 3600]
-    r = (_day(kickoff) - _day(prev[-1])).days if prev else None
-    n = (_day(nxt[0]) - _day(kickoff)).days if nxt else None
-    return r, n
+    prev = [x for x in days if x[0] < kickoff and (kickoff - x[0]).total_seconds() > 3 * 3600]
+    nxt = [x for x in days if x[0] > kickoff and (x[0] - kickoff).total_seconds() > 3 * 3600]
+    r = (_day(kickoff) - _day(prev[-1][0])).days if prev else None
+    n = (_day(nxt[0][0]) - _day(kickoff)).days if nxt else None
+
+    def info(x):
+        j = x[0].astimezone(timezone.utc)
+        return {"date": f"{j.month}/{j.day}", "comp": x[1]}
+    return r, n, (info(prev[-1]) if prev else None), (info(nxt[0]) if nxt else None)
 
 
 # ---------------------------------------------------------------- 大勝チェック・逆NG・注意タグ

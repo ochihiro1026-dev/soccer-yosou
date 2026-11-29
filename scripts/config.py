@@ -55,5 +55,12 @@ ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "").strip() or "claude-sonne
 # Dixon-Coles の低スコア補正（負の値ほど引分けが増える）
 DC_RHO = -0.06
 
+# 休養日数用に日程だけ取る大会（ESPN の公開データ。キー不要）
+CUPS = [
+    ("eng.league_cup", "カラバオ杯"), ("eng.fa", "FA杯"), ("esp.copa_del_rey", "国王杯"),
+    ("ita.coppa_italia", "コッパ・イタリア"), ("ger.dfb_pokal", "DFBポカール"), ("fra.coupe_de_france", "フランス杯"),
+    ("uefa.europa", "EL"), ("uefa.europa.conf", "ECL"), ("esp.super_cup", "スーペルコパ"), ("ita.super_cup", "スーペルコッパ"),
+]
+
 HISTORY_DAYS = 120
 ARCHIVE_DAYS = 45

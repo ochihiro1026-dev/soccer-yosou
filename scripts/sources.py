@@ -14,7 +14,7 @@ UA = {"User-Agent": "soccer-yosou/1.0"}
 ODDS_BASE = "https://api.the-odds-api.com/v4"
 FD_BASE = "https://api.football-data.org/v4"
 
-status = {"odds": "未取得", "football_data": "未取得", "odds_remaining": None, "odds_used": None, "warnings": []}
+status = {"odds": "未取得", "football_data": "未取得", "odds_remaining": None, "odds_used": None, "espn": "未取得", "warnings": []}
 
 
 def _warn(msg):
@@ -135,3 +135,25 @@ def fd_standings(key, code):
 
 def fd_matches(key, code):
     return _fd(f"/competitions/{code}/matches", key) or {}
+
+
+# ---------------- ESPN（カップ戦・EL の日程。キー不要）
+
+ESPN_BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
+
+
+def espn_scoreboard(slug, d_from, d_to):
+    """期間内の試合一覧。取れなければ None。"""
+    if MOCK_DIR:
+        return _mock(f"espn_{slug}.json") or {"events": []}
+    q = f"dates={d_from:%Y%m%d}-{d_to:%Y%m%d}&limit=1000"
+    try:
+        body, _ = _get(f"{ESPN_BASE}/{slug}/scoreboard?{q}", timeout=20)
+        return body
+    except urllib.error.HTTPError as e:
+        if e.code in (400, 404):
+            return {"events": []}
+        _warn(f"ESPN {slug}: HTTP {e.code}")
+    except Exception as e:  # noqa: BLE001
+        _warn(f"ESPN {slug}: {e}")
+    return None
