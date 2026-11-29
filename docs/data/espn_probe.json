@@ -1,0 +1,400 @@
+{
+ "uefa.europa?dates=20261115-20261129": {
+  "keys": [
+   "_error"
+  ],
+  "error": "HTTP Error 400: Bad Request",
+  "n": 0,
+  "sample": [],
+  "day": null
+ },
+ "uefa.europa?dates=20261126": {
+  "keys": [
+   "leagues",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 18,
+  "sample": [
+   [
+    "2026-11-26T17:45Z",
+    [
+     [
+      "Besiktas",
+      "Besiktas"
+     ],
+     [
+      "Hapoel Be'er",
+      "Hapoel Be'er"
+     ]
+    ],
+    "STATUS_FULL_TIME"
+   ],
+   [
+    "2026-11-26T17:45Z",
+    [
+     [
+      "Celta Vigo",
+      "Celta Vigo"
+     ],
+     [
+      "AFC Bournemouth",
+      "Bournemouth"
+     ]
+    ],
+    "STATUS_FULL_TIME"
+   ],
+   [
+    "2026-11-26T17:45Z",
+    [
+     [
+      "Dinamo Zagreb",
+      "Dinamo Zagreb"
+     ],
+     [
+      "Bayer Leverkusen",
+      "Leverkusen"
+     ]
+    ],
+    "STATUS_FULL_TIME"
+   ],
+   [
+    "2026-11-26T17:45Z",
+    [
+     [
+      "Marseille",
+      "Marseille"
+     ],
+     [
+      "Levski Sofia",
+      "Levski Sofia"
+     ]
+    ],
+    "STATUS_FULL_TIME"
+   ]
+  ],
+  "day": null
+ },
+ "uefa.europa?dates=20261127": {
+  "keys": [
+   "leagues",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 0,
+  "sample": [],
+  "day": null
+ },
+ "uefa.europa?dates=20261125": {
+  "keys": [
+   "leagues",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 0,
+  "sample": [],
+  "day": null
+ },
+ "uefa.europa?": {
+  "keys": [
+   "leagues",
+   "season",
+   "day",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 18,
+  "sample": [
+   [
+    "2026-11-26T17:45Z",
+    [
+     [
+      "Besiktas",
+      "Besiktas"
+     ],
+     [
+      "Hapoel Be'er",
+      "Hapoel Be'er"
+     ]
+    ],
+    "STATUS_FULL_TIME"
+   ],
+   [
+    "2026-11-26T17:45Z",
+    [
+     [
+      "Celta Vigo",
+      "Celta Vigo"
+     ],
+     [
+      "AFC Bournemouth",
+      "Bournemouth"
+     ]
+    ],
+    "STATUS_FULL_TIME"
+   ],
+   [
+    "2026-11-26T17:45Z",
+    [
+     [
+      "Dinamo Zagreb",
+      "Dinamo Zagreb"
+     ],
+     [
+      "Bayer Leverkusen",
+      "Leverkusen"
+     ]
+    ],
+    "STATUS_FULL_TIME"
+   ],
+   [
+    "2026-11-26T17:45Z",
+    [
+     [
+      "Marseille",
+      "Marseille"
+     ],
+     [
+      "Levski Sofia",
+      "Levski Sofia"
+     ]
+    ],
+    "STATUS_FULL_TIME"
+   ]
+  ],
+  "day": {
+   "date": "2026-11-26"
+  }
+ },
+ "eng.league_cup?dates=20261115-20261129": {
+  "keys": [
+   "_error"
+  ],
+  "error": "HTTP Error 400: Bad Request",
+  "n": 0,
+  "sample": [],
+  "day": null
+ },
+ "eng.league_cup?dates=20261126": {
+  "keys": [
+   "leagues",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 0,
+  "sample": [],
+  "day": null
+ },
+ "eng.league_cup?dates=20261127": {
+  "keys": [
+   "leagues",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 0,
+  "sample": [],
+  "day": null
+ },
+ "eng.league_cup?dates=20261125": {
+  "keys": [
+   "leagues",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 0,
+  "sample": [],
+  "day": null
+ },
+ "eng.league_cup?": {
+  "keys": [
+   "leagues",
+   "season",
+   "day",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 1,
+  "sample": [
+   [
+    "2026-12-15T20:00Z",
+    [
+     [
+      "Manchester City",
+      "Man City"
+     ],
+     [
+      "Bradford City",
+      "Bradford"
+     ]
+    ],
+    "STATUS_SCHEDULED"
+   ]
+  ],
+  "day": {
+   "date": "2026-12-15"
+  }
+ },
+ "esp.copa_del_rey?dates=20261115-20261129": {
+  "keys": [
+   "_error"
+  ],
+  "error": "HTTP Error 400: Bad Request",
+  "n": 0,
+  "sample": [],
+  "day": null
+ },
+ "esp.copa_del_rey?dates=20261126": {
+  "keys": [
+   "leagues",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 0,
+  "sample": [],
+  "day": null
+ },
+ "esp.copa_del_rey?dates=20261127": {
+  "keys": [
+   "leagues",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 0,
+  "sample": [],
+  "day": null
+ },
+ "esp.copa_del_rey?dates=20261125": {
+  "keys": [
+   "leagues",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 0,
+  "sample": [],
+  "day": null
+ },
+ "esp.copa_del_rey?": {
+  "keys": [
+   "leagues",
+   "season",
+   "day",
+   "events",
+   "provider"
+  ],
+  "error": null,
+  "n": 10,
+  "sample": [
+   [
+    "2026-12-01T18:00Z",
+    [
+     [
+      "Antequera CF",
+      "Antequera CF"
+     ],
+     [
+      "Levante",
+      "Levante"
+     ]
+    ],
+    "STATUS_SCHEDULED"
+   ],
+   [
+    "2026-12-01T18:00Z",
+    [
+     [
+      "Reus FC Reddis",
+      "Reus FCR"
+     ],
+     [
+      "Racing Santander",
+      "Racing"
+     ]
+    ],
+    "STATUS_SCHEDULED"
+   ],
+   [
+    "2026-12-01T18:30Z",
+    [
+     [
+      "Huesca",
+      "Huesca"
+     ],
+     [
+      "Girona",
+      "Girona"
+     ]
+    ],
+    "STATUS_SCHEDULED"
+   ],
+   [
+    "2026-12-01T19:00Z",
+    [
+     [
+      "Albacete",
+      "Albacete"
+     ],
+     [
+      "Las Palmas",
+      "Las Palmas"
+     ]
+    ],
+    "STATUS_SCHEDULED"
+   ]
+  ],
+  "day": {
+   "date": "2026-12-01"
+  }
+ },
+ "team_schedule_keys": [
+  "timestamp",
+  "status",
+  "season",
+  "team",
+  "events",
+  "requestedSeason"
+ ],
+ "team_schedule_n": 11,
+ "team_schedule_sample": [
+  [
+   "2026-10-10T14:00Z",
+   "Premier League",
+   "AFC Bournemouth at Chelsea"
+  ],
+  [
+   "2026-09-20T13:00Z",
+   "Premier League",
+   "Liverpool at AFC Bournemouth"
+  ],
+  [
+   "2026-09-12T14:00Z",
+   "Premier League",
+   "Brentford at AFC Bournemouth"
+  ],
+  [
+   "2026-09-05T11:30Z",
+   "Premier League",
+   "AFC Bournemouth at Newcastle United"
+  ],
+  [
+   "2026-08-29T14:00Z",
+   "Premier League",
+   "Everton at AFC Bournemouth"
+  ],
+  [
+   "2026-08-23T13:00Z",
+   "Premier League",
+   "AFC Bournemouth at Manchester City"
+  ]
+ ]
+}
