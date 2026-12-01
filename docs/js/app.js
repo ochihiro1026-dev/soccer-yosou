@@ -25,7 +25,7 @@
   const yen = (n) => "¥" + Math.abs(Math.round(n)).toLocaleString("ja-JP");
   const sYen = (n) => (Math.round(n) > 0 ? "+" : Math.round(n) < 0 ? "-" : "±") + yen(n);
   const cls = (n) => (Math.round(n) > 0 ? "win" : Math.round(n) < 0 ? "lose" : "push");
-  const LEAGUE_ORDER = ["PL", "PD", "SA", "BL1", "FL1", "CL", "EL"];
+  const LEAGUE_ORDER = ["PL", "PD", "SA", "BL1", "FL1", "CL", "EL", "FAC", "EFLC", "CDR", "CI", "DFB"];
 
   function toast(msg) {
     const t = $("#toast"); t.textContent = msg; t.classList.add("on");
@@ -404,7 +404,8 @@
     items: { prob: true, score: true, venue: true, form: true, rest: true, ref: false },
   };
   const noteSettings = () => Object.assign({}, NOTE_DEFAULT, LS.get(NOTE_KEY) || {}, { items: Object.assign({}, NOTE_DEFAULT.items, (LS.get(NOTE_KEY) || {}).items || {}) });
-  const LEAGUE_FULL = { PL: "プレミアリーグ", PD: "ラ・リーガ", SA: "セリエA", BL1: "ブンデスリーガ", FL1: "リーグアン", CL: "チャンピオンズリーグ", EL: "ヨーロッパリーグ" };
+  const LEAGUE_FULL = { PL: "プレミアリーグ", PD: "ラ・リーガ", SA: "セリエA", BL1: "ブンデスリーガ", FL1: "リーグアン", CL: "チャンピオンズリーグ", EL: "ヨーロッパリーグ",
+    FAC: "FA杯", EFLC: "カラバオ杯", CDR: "国王杯", CI: "コッパ・イタリア", DFB: "DFBポカール" };
 
   function noteLine(m, st) {
     const saved = LS.get(hhKey(m.id));
@@ -748,7 +749,7 @@
     if (r.status === "final") {
       const s = r.side === "pass" ? r.settle_dashi : r.settle;
       const cls = r.side === "pass" ? "muted" : s > 1e-9 ? "win" : s < -1e-9 ? "lose" : "push";
-      right = r.result.h + "-" + r.result.a + '<br><span class="' + cls + '">' + (r.side === "pass" ? "出しなら" : "") + JH.settleText(s) + "</span>";
+      right = r.result.h + "-" + r.result.a + (r.et ? '<span class="muted">(延長前)</span>' : "") + '<br><span class="' + cls + '">' + (r.side === "pass" ? "出しなら" : "") + JH.settleText(s) + "</span>";
     }
     const e = localEntry(r);
     let loc = "";

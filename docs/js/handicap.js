@@ -90,7 +90,7 @@
     }
     let cap = 5;
     if (ctx.info_low) { s -= 0.5; cap = Math.min(cap, 3); reasons.push("データが少ないので確信度を下げた"); }
-    if (ctx.league === "EL") { s -= 0.25; cap = Math.min(cap, 4); }
+    if (ctx.league === "EL" || ctx.cup) { s -= 0.25; cap = Math.min(cap, 4); }
     if (ctx.intl_after && k >= 20) { s -= 0.25; reasons.push("代表ウィーク明けで重いハンデはブレ大"); }
     if (ctx.fav_concern) { s -= 1.0; reasons.push("本命に確定的な不安材料（AI調査）"); }
     s += clamp(ctx.ai_adj || 0, -1, 1);

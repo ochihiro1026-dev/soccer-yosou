@@ -22,7 +22,7 @@ import jp_handicap as jh  # noqa: E402
 import model as md  # noqa: E402
 import sources as src  # noqa: E402
 import teams_ja  # noqa: E402
-from config import (AI_MAX_MATCHES, AI_RUN_HOURS, ARCHIVE_DAYS, BACK_HEAVY, CUPS, JST, LEAGUES, ODDS_MARKETS,  # noqa: E402
+from config import (AI_MAX_MATCHES, AI_RUN_HOURS, ARCHIVE_DAYS, BACK_HEAVY, CUP_LEAGUES, CUPS, JST, LEAGUES, ODDS_MARKETS,  # noqa: E402
                     ODDS_MARKETS_MORNING, ODDS_REGIONS, PAYOUT_RATE, STRICT_BUMP)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -149,6 +149,12 @@ def analyze(ev, lg, fd_match, ctx_data, slate):
         flags.append("EL：CLより本命が崩れやすい")
     if code == "CL":
         flags.append("CL：本命がハンデをクリアしやすい傾向")
+    is_cup = code in {c[1] for c in CUP_LEAGUES}
+    if is_cup:
+        flags.append("カップ戦：主力の温存（ターンオーバー）に注意。スタメン発表後のオッズを確認")
+        for t in (home, away):
+            if not t.get("rank"):
+                flags.append(f"{t['name_ja']}は1部以外（リーグのデータなし）")
     rests = [t["rest"] for t in (home, away) if t.get("rest") is not None]
     intl_after = len(rests) == 2 and min(rests) >= 11
     if intl_after:
@@ -168,7 +174,7 @@ def analyze(ev, lg, fd_match, ctx_data, slate):
 
     ctx = {"c": chk["count"], "p_fav_win": round(p_fav, 4), "info_low": info_low, "league": code,
            "intl_after": intl_after, "fav_concern": False, "dog_strong": an.dog_strong(dt),
-           "back_ng": len(bng), "ai_adj": 0, "k_est": k_est}
+           "back_ng": len(bng), "ai_adj": 0, "k_est": k_est, "cup": is_cup}
     rating = an.rate(dist, k_est, ctx, is_actual=False, payout=PAYOUT_RATE)
 
     pin = next((b for b in books if b["key"] == "pinnacle"), None)
@@ -217,10 +223,15 @@ def main():
         evs = src.odds_events(odds_key, lg[0], t_from, t_to)
         if evs:
             active.append(lg)
-    print(f"[INFO] 試合のある大会: {[lg[1] for lg in active]}")
+    cup_events = {}
+    for cup in CUP_LEAGUES:
+        evs = src.odds_events(odds_key, cup[0], t_from, t_to)
+        if evs:
+            cup_events[cup[0]] = evs
+    print(f"[INFO] 試合のある大会: {[lg[1] for lg in active]} / カップ戦: {[c[1] for c in CUP_LEAGUES if c[0] in cup_events]}")
 
     # 2) football-data（全大会の日程を取って休養日数を出す）
-    fd_matches, fd_tables, fd_forms = {}, {}, {}
+    fd_matches, fd_tables, fd_forms, active_cups, top_key2team = {}, {}, {}, [], {}
     if fd_key or src.MOCK_DIR:
         for lg in LEAGUES:
             code = lg[3]
@@ -228,15 +239,31 @@ def main():
                 continue
             fd_matches[code] = (src.fd_matches(fd_key, code) or {}).get("matches", [])
             fd_forms[code] = an.league_form(fd_matches[code])
-        for lg in active:
-            if lg[3]:
-                tab = an.build_tables(src.fd_standings(fd_key, lg[3]))
-                for tid, v in an.venue_tables(fd_matches.get(lg[3], [])).items():
+        top_key2team = {}
+        for code, ms in fd_matches.items():
+            if code == "CL":
+                continue
+            for m in ms:
+                for side in ("homeTeam", "awayTeam"):
+                    t = m.get(side) or {}
+                    for k in team_keys(t.get("name"), t.get("shortName")):
+                        top_key2team.setdefault(code, {}).setdefault(k, t)
+        for cup in CUP_LEAGUES:
+            evs = cup_events.get(cup[0]) or []
+            top = top_key2team.get(cup[3], {})
+            keep = [ev for ev in evs if cup_team(ev["home_team"], top) or cup_team(ev["away_team"], top)]
+            if keep:
+                active_cups.append(cup)
+        need_tables = {lg[3] for lg in active if lg[3]} | {c[3] for c in active_cups}
+        for code in sorted(need_tables):
+            if code:
+                tab = an.build_tables(src.fd_standings(fd_key, code))
+                for tid, v in an.venue_tables(fd_matches.get(code, [])).items():
                     t = tab.setdefault(tid, {})
                     for ven in ("home", "away"):
                         if ven not in t and ven in v:
                             t[ven] = v[ven]
-                fd_tables[lg[3]] = tab
+                fd_tables[code] = tab
     all_fd = [m for ms in fd_matches.values() for m in ms]
     cal = an.team_calendar(fd_matches, {lg[3]: lg[2] for lg in LEAGUES if lg[3]})
     add_cup_dates(cal, all_fd, now)
@@ -256,6 +283,21 @@ def main():
                 continue
             fdm = pair_fd(ev, fd_matches.get(code, [])) if code else None
             m = analyze(ev, lg, fdm, ctx_data, slate.isoformat())
+            if m:
+                matches.append(m)
+    for cup in active_cups:
+        sport, code, ja, top_code = cup
+        top = top_key2team.get(top_code, {})
+        evs = src.odds_odds(odds_key, sport, t_from, t_to, ODDS_REGIONS, markets)
+        ctx_data = (fd_tables.get(top_code, {}), fd_forms.get(top_code, {}), cal, cl_ids)
+        for ev in evs:
+            ko = iso(ev["commence_time"])
+            if not (start <= ko < end) or ko <= now:
+                continue
+            ht, at = cup_team(ev["home_team"], top), cup_team(ev["away_team"], top)
+            if not (ht or at):
+                continue  # 1部のチームが出ない試合は対象外
+            m = analyze(ev, (sport, code, ja, None), {"homeTeam": ht, "awayTeam": at}, ctx_data, slate.isoformat())
             if m:
                 matches.append(m)
     matches.sort(key=lambda m: (m["kickoff"], m["league"]))
@@ -374,7 +416,20 @@ ESPN_SLUG = {
     "soccer_uefa_europa_league": "uefa.europa", "soccer_uefa_champs_league": "uefa.champions",
     "soccer_epl": "eng.1", "soccer_spain_la_liga": "esp.1", "soccer_italy_serie_a": "ita.1",
     "soccer_germany_bundesliga": "ger.1", "soccer_france_ligue_one": "fra.1",
+    "soccer_spain_copa_del_rey": "esp.copa_del_rey", "soccer_germany_dfb_pokal": "ger.dfb_pokal",
+    "soccer_italy_coppa_italia": "ita.coppa_italia", "soccer_fa_cup": "eng.fa", "soccer_england_efl_cup": "eng.league_cup",
 }
+
+
+def _regular_time(c):
+    """前後半（90分）の得点。linescores が無ければ None。"""
+    ls = c.get("linescores") or []
+    try:
+        if len(ls) >= 2:
+            return int(float(ls[0].get("value", 0))) + int(float(ls[1].get("value", 0)))
+    except (TypeError, ValueError, AttributeError):
+        pass
+    return None
 
 
 def _score(v):
@@ -404,10 +459,11 @@ def settle_from_espn(recs):
             if not st.get("completed"):
                 continue
             sides = {}
+            extra = any(x in (st.get("name") or "") for x in ("AET", "PEN", "EXTRA"))
             for c in comp.get("competitors", []):
                 t = c.get("team") or {}
                 keys = set(team_keys(t.get("displayName"), t.get("shortDisplayName"), t.get("name"), t.get("location")))
-                sides[c.get("homeAway")] = (keys, c.get("score"))
+                sides[c.get("homeAway")] = (keys, c.get("score"), _regular_time(c))
             if "home" not in sides or "away" not in sides:
                 continue
             for rec in rs:
@@ -415,10 +471,25 @@ def settle_from_espn(recs):
                     continue
                 if set(team_keys(rec["home_en"])) & sides["home"][0] and set(team_keys(rec["away_en"])) & sides["away"][0]:
                     try:
-                        hs.apply_result(rec, _score(sides["home"][1]), _score(sides["away"][1]))
+                        hg, ag = _score(sides["home"][1]), _score(sides["away"][1])
+                        if extra:
+                            # 延長・PK戦は90分の結果で判定（90分は必ず同点）
+                            rh, ra = sides["home"][2], sides["away"][2]
+                            hg, ag = (rh, ra) if (rh is not None and ra is not None and rh == ra) else (min(hg, ag), min(hg, ag))
+                        hs.apply_result(rec, hg, ag)
+                        if extra:
+                            rec["et"] = True
                     except (TypeError, ValueError):
                         pass
     return failed
+
+
+def cup_team(name, top):
+    """カップ戦のチーム名が1部リーグのチームなら football-data のチーム情報を返す。"""
+    for k in team_keys(name):
+        if k in top:
+            return top[k]
+    return None
 
 
 def team_keys(*names):

@@ -180,6 +180,14 @@ write("events_soccer_uefa_europa_league.json", ev_el)
 write("odds_soccer_uefa_europa_league.json", odds_el)
 write("scores_soccer_uefa_europa_league.json", scores_el)
 write("fd_competitions_CL_matches.json", {"matches": []})
+# 国王杯：1部（レアル・マドリード）× 下部、下部同士（対象外）。11/28 の夜〜翌朝
+cdr = [("evCDR0", "2026-11-28T18:00:00Z", "Antequera CF", "Real Madrid", 0.4, 2.2), ("evCDR1", "2026-11-28T18:00:00Z", "SD Ponferradina", "Andorra CF", 1.0, 1.0)]
+ev_cdr = [{"id": i, "sport_key": "soccer_spain_copa_del_rey", "commence_time": t, "home_team": h, "away_team": a} for i, t, h, a, _, _ in cdr]
+write("events_soccer_spain_copa_del_rey.json", ev_cdr)
+write("odds_soccer_spain_copa_del_rey.json", [{**e, "bookmakers": books_for(e["home_team"], e["away_team"], c[4], c[5])} for e, c in zip(ev_cdr, cdr)])
+write("espn_esp.copa_del_rey.json", {"events": [{"id": "c1", "date": "2026-11-28T18:00Z", "competitions": [{"status": {"type": {"name": "STATUS_FINAL_AET", "completed": True}},
+      "competitors": [{"homeAway": "home", "team": {"displayName": "Antequera"}, "score": "1", "linescores": [{"value": 0}, {"value": 1}, {"value": 0}, {"value": 0}]},
+                      {"homeAway": "away", "team": {"displayName": "Real Madrid"}, "score": "2", "linescores": [{"value": 1}, {"value": 0}, {"value": 1}, {"value": 0}]}]}]}]})
 # ESPN 形式（カップ戦）: 11/26 にボーンマスとブレントフォードがカラバオ杯
 write("espn_eng.league_cup.json", {"events": [{"id": "1", "date": "2026-11-26T19:45Z", "competitions": [{"status": {"type": {"name": "STATUS_FULL_TIME", "completed": True}},
       "competitors": [{"homeAway": "home", "team": {"displayName": "AFC Bournemouth", "shortDisplayName": "Bournemouth"}, "score": "2"},

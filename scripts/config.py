@@ -32,6 +32,16 @@ LEAGUES = [
     ("soccer_uefa_europa_league", "EL", "EL", None),  # football-data 無料枠に EL は無い
 ]
 
+# 国内カップ戦（1部リーグのチームが出る試合だけ予想する）
+# (The Odds API の sport key, 表示コード, 表示名, そのチームが1部かを判定するリーグの football-data コード)
+CUP_LEAGUES = [
+    ("soccer_spain_copa_del_rey", "CDR", "国王杯", "PD"),
+    ("soccer_germany_dfb_pokal", "DFB", "DFBポカール", "BL1"),
+    ("soccer_italy_coppa_italia", "CI", "コッパ・イタリア", "SA"),
+    ("soccer_fa_cup", "FAC", "FA杯", "PL"),
+    ("soccer_england_efl_cup", "EFLC", "カラバオ杯", "PL"),
+]
+
 # 推定ハンデへの上乗せ（単位: 分。1分 = 0.05点）。0 = その時のオッズから出したラインをそのまま使う
 # 朝のオッズから推定しても夜の本ハンデは出し側が高く付くことが多い → 出しのハンデを少し高めに見積もる
 STRICT_BUMP = _env_int("STRICT_BUMP", 0)

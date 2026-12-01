@@ -236,7 +236,7 @@ def rate(dist, k, ctx, is_actual=False, payout=1.90):
         s -= 0.5
         cap = min(cap, 3)
         reasons.append("データが少ないので確信度を下げた")
-    if ctx.get("league") == "EL":
+    if ctx.get("league") == "EL" or ctx.get("cup"):
         s -= 0.25
         cap = min(cap, 4)
     if ctx.get("intl_after") and k >= 20:
