@@ -64,7 +64,7 @@ The Odds API は「試合のある大会ごとに 市場数×地域数」クレ�
 ## 仕組み
 
 ```
-GitHub Actions（毎日 5:50 / 17:50 起動）
+GitHub Actions（毎日 3:10 / 15:10 に起動 → 6:00 / 18:00 まで待って更新。予備の起動つき）
   └ scripts/update.py
       ├ The Odds API … 試合一覧（無料）→ 試合のある大会だけ 1X2 とオーバー/アンダーのオッズ
       ├ football-data.org … 順位（全体/ホーム/アウェイ）・全大会の日程・結果・主審
