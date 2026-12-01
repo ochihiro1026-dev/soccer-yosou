@@ -16,6 +16,8 @@
     keys() { try { return Object.keys(localStorage); } catch (e) { return []; } },
   };
   const hhKey = (id) => "sy:hh:" + id;
+  const favKey = (id) => "sy:fav:" + id;
+  const isFav = (id) => !!LS.get(favKey(id));
   const BETS_KEY = "sy:bets";
   const loadBets = () => LS.get(BETS_KEY) || {};
   const saveBets = (b) => LS.set(BETS_KEY, b);
@@ -144,7 +146,8 @@
       (chk.combo ? '<div class="desc">格下の攻撃不足＋守備崩壊＋本命の好調がそろっているので4項目扱い</div>' : "") : '<div class="muted">データ不足で判定できず</div>';
     const savedSel = cur.side;
     return '<article class="card" data-id="' + esc(m.id) + '">' +
-      '<div class="c-top"><span><span class="lg">' + esc(m.league_ja) + "</span>" + esc(m.kickoff_jst) + "</span>" + pill + "</div>" +
+      '<div class="c-top"><span><span class="lg">' + esc(m.league_ja) + "</span>" + esc(m.kickoff_jst) + '</span><span class="ctr">' +
+      '<button class="fav' + (isFav(m.id) ? " on" : "") + '" data-act="fav" aria-label="お気に入り">' + (isFav(m.id) ? "♥" : "♡") + "</button>" + pill + "</span></div>" +
       '<div class="matchline">' + teamLabel(m.home) + hcH + '<span class="x">×</span>' + teamLabel(m.away) + hcA + "</div>" +
       '<div class="bar"><div style="width:' + pct(p.h, 1) + ';background:var(--h)">' + pct(p.h) + '</div><div style="width:' + pct(p.d, 1) + ';background:var(--d)">' + pct(p.d) +
       '</div><div style="width:' + pct(p.a, 1) + ';background:var(--a)">' + pct(p.a) + "</div></div>" +
@@ -616,10 +619,19 @@
       '<div class="empty">' + (DATA.matches.length ? "条件に合う試合はありません" : "この時間帯の対象試合はありません。<br>毎日6時・18時ごろに自動更新されます。") + "</div>";
   }
 
+  function renderFav() {
+    if (!DATA) { $("#favList").innerHTML = '<div class="empty">データがまだありません</div>'; $("#favHead").innerHTML = ""; return; }
+    const ms = DATA.matches.filter((m) => isFav(m.id)).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+    $("#favHead").innerHTML = ms.length ? '<div class="toolbar"><b>お気に入り ' + ms.length + "試合</b>" +
+      '<button class="btn small" data-act="fav-clear" style="margin-left:auto">すべて外す</button></div>' : "";
+    $("#favList").innerHTML = ms.length ? ms.map(cardHTML).join("") :
+      '<div class="empty">お気に入りはまだありません。<br>予想タブの各試合の右上にある「♡」を押すと、ここに集まります。</div>';
+  }
+
   function rerenderCard(id) {
     const m = DATA.matches.find((x) => x.id === id);
-    const el = document.querySelector('.card[data-id="' + CSS.escape(id) + '"]');
-    if (m && el) el.outerHTML = cardHTML(m);
+    if (!m) return;
+    document.querySelectorAll('.card[data-id="' + CSS.escape(id) + '"]').forEach((el) => { el.outerHTML = cardHTML(m); });
   }
 
   function saveHH(m, k, side) {
@@ -772,6 +784,7 @@
       "<h3>アプリとして使う（iPhone）</h3><p>Safariでこのページを開き、共有ボタン →「ホーム画面に追加」。以後はアイコンから全画面で開けます。収支の記録はアプリの中に保存されるので、記録は必ずアイコンから開いて行ってください（Safariで開いたページとは保存場所が別です）。アイコンを削除すると記録も消えるので、収支タブの「ファイルに保存」でときどきバックアップを取ってください。</p>" +
       "<h3>収支の記録</h3><p>予想タブの各試合の「🧾 買った」から、ハンデ・出しの側・買い目（出し側/バック側）・金額を記録（金額は万円単位：1なら¥10,000、3なら¥30,000）。結果が出ると自動で精算します（勝ちは10%控除、一部勝ち・一部負け込み）。更新は朝6時・18時なので、深夜の試合の結果は翌朝6時の更新で反映されます。結果が出ない試合は収支タブで手入力もできます。日別・週別（月〜日）・今月・累計の収支と回収率、累計の推移グラフを表示します。</p>" +
       "<h3>まとめ（note用）</h3><p>まとめタブで、載せたい試合に「出し・バック・見送り」をタップ。チェックした試合だけが、リーグ別・キックオフ順の見やすい文章になります。「まとめてコピー」でnoteに貼り付け、「▼▼▼ ここから有料 ▼▼▼」の位置に有料ラインを引いてください。前書き・後書き・載せる項目・有料ラインの位置は「まとめ文の設定」で変えられます（保存されます）。公開後はnoteのURLを入れて「Xの投稿画面を開く」で告知できます（API不要・無料）。</p>" +
+      "<h3>お気に入り</h3><p>予想タブの各試合の右上にある「♡」を押すと「♥」になり、お気に入りタブにその試合だけが集まります。お気に入りタブでも本ハンデの入力や「買った」の記録ができます。もう一度押すと外れます。</p>" +
       "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
       "<h3>期待値について</h3><p>カード内の「期待値」は、勝ち分から10%控除（払戻 <b>" + st.payout + "倍</b>、4割勝ちなら+0.36）として計算しています（★評価には使っていません）。</p>" +
       "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
@@ -797,6 +810,7 @@
       document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === b.dataset.tab));
       if (b.dataset.tab === "review") renderReview();
       if (b.dataset.tab === "money") renderMoney();
+      if (b.dataset.tab === "fav") renderFav();
       if (b.dataset.tab === "note") renderNote();
       window.scrollTo(0, 0);
     }));
@@ -811,7 +825,6 @@
     });
     $("#reviewBody").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; reviewDays = +c.dataset.days; renderReview(); });
     $("#reviewBody").addEventListener("change", (e) => { if (e.target.id === "reviewAll") { reviewAll = e.target.checked; renderReview(); } });
-    const list = $("#list");
     const doCalc = (card) => {
       const m = DATA.matches.find((x) => x.id === card.dataset.id);
       const inp = card.querySelector('[data-act="hh"]'), sel = card.querySelector('[data-act="side"]');
@@ -819,10 +832,21 @@
       if (k == null) { if (inp.value.trim()) toast("ハンデが読めません（例: 0半6, 0/5, 1.2）"); return; }
       saveHH(m, k, sel.value); rerenderCard(m.id);
     };
-    list.addEventListener("click", (e) => {
+    const onClick = (e) => {
       const b = e.target.closest("[data-act]"); if (!b) return;
-      const card = b.closest(".card"); const m = DATA.matches.find((x) => x.id === card.dataset.id);
-      if (b.dataset.act === "calc") doCalc(card);
+      if (b.dataset.act === "fav-clear") {
+        if (!confirm("お気に入りをすべて外しますか？")) return;
+        DATA.matches.forEach((x) => LS.del(favKey(x.id))); renderFav(); renderList(); return;
+      }
+      const card = b.closest(".card"); if (!card) return;
+      const m = DATA.matches.find((x) => x.id === card.dataset.id);
+      if (b.dataset.act === "fav") {
+        if (isFav(m.id)) LS.del(favKey(m.id)); else LS.set(favKey(m.id), 1);
+        rerenderCard(m.id);
+        if ($("#fav").classList.contains("on")) renderFav();
+        toast(isFav(m.id) ? "お気に入りに追加しました" : "お気に入りから外しました");
+      }
+      else if (b.dataset.act === "calc") doCalc(card);
       else if (b.dataset.act === "clear") { LS.del(hhKey(m.id)); rerenderCard(m.id); }
       else if (b.dataset.act === "copy") copy(copyText(m));
       else if (b.dataset.act === "bet-open") { openBet.add(m.id); rerenderCard(m.id); }
@@ -833,10 +857,14 @@
         if (!confirm("この試合の購入記録を取り消しますか？")) return;
         const bets = loadBets(); delete bets[m.id]; saveBets(bets); openBet.delete(m.id); rerenderCard(m.id);
       }
-    });
-    list.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset.act === "hh") { e.preventDefault(); doCalc(e.target.closest(".card")); } });
-    list.addEventListener("change", (e) => {
+    };
+    const onKey = (e) => { if (e.key === "Enter" && e.target.dataset.act === "hh") { e.preventDefault(); doCalc(e.target.closest(".card")); } };
+    const onChange = (e) => {
       if (e.target.dataset.act === "side") { const card = e.target.closest(".card"); if (card.querySelector('[data-act="hh"]').value.trim()) doCalc(card); }
+    };
+    ["#list", "#fav"].forEach((sel) => {
+      const el = $(sel);
+      el.addEventListener("click", onClick); el.addEventListener("keydown", onKey); el.addEventListener("change", onChange);
     });
   }
 
