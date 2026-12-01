@@ -242,11 +242,14 @@
   }
 
   // ------------------------------------------------------------ 収支タブ
+  // 1週間 = 日曜の夜〜翌週日曜の朝（日曜〜土曜の「夜〜翌朝」7回分）
   function weekStart(d) {
     const dt = new Date(d + "T00:00:00Z");
-    dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
+    dt.setUTCDate(dt.getUTCDate() - dt.getUTCDay());
     return dt.toISOString().slice(0, 10);
   }
+  const weekLabel = (w) => md(w) + "(日)夜〜" + md(addDays(w, 7)) + "(日)朝";
+  const inWeek = (b, w) => b.slate >= w && b.slate <= addDays(w, 6);
   function md(d) { const x = new Date(d + "T00:00:00Z"); return (x.getUTCMonth() + 1) + "/" + x.getUTCDate(); }
   function mdw(d) { const x = new Date(d + "T00:00:00Z"); return md(d) + "(" + "日月火水木金土"[x.getUTCDay()] + ")"; }
   function addDays(d, n) { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
@@ -291,21 +294,21 @@
 
   function renderMoney() {
     const bets = Object.values(loadBets()).map((b) => Object.assign({}, b, { R: betResult(b) }));
-    const today = todaySlate(), wk = weekStart(today), mon = today.slice(0, 7);
+    const wk = weekStart(todaySlate()), w1 = addDays(wk, -7), w2 = addDays(wk, -14);
     let html = installHint();
-    html += '<div class="msum">' + sumBox("今日（" + mdw(today) + "の夜〜翌朝）", aggBets(bets.filter((b) => b.slate === today))) +
-      sumBox("今週（" + md(wk) + "〜" + md(addDays(wk, 6)) + "）", aggBets(bets.filter((b) => b.slate >= wk && b.slate <= addDays(wk, 6)))) +
-      sumBox("今月", aggBets(bets.filter((b) => b.slate.slice(0, 7) === mon))) + sumBox("累計", aggBets(bets)) + "</div>";
+    html += '<div class="msum">' + sumBox("今週<br>" + weekLabel(wk), aggBets(bets.filter((b) => inWeek(b, wk)))) +
+      sumBox("前週<br>" + weekLabel(w1), aggBets(bets.filter((b) => inWeek(b, w1)))) +
+      sumBox("前々週<br>" + weekLabel(w2), aggBets(bets.filter((b) => inWeek(b, w2)))) + sumBox("累計<br>全期間", aggBets(bets)) + "</div>";
     if (!bets.length) {
       html += '<div class="empty">まだ記録がありません。<br>予想タブの各試合の「🧾 買った」から金額を記録すると、結果が出たあとに自動で収支を計算します（勝ちは10%控除）。</div>';
     } else {
       html += chartSVG(bets);
       const weeks = {};
       bets.forEach((b) => { (weeks[weekStart(b.slate)] = weeks[weekStart(b.slate)] || []).push(b); });
-      html += '<div class="sec-t">週ごとの収支（月〜日）</div><table class="tb"><tr><th>週</th><th>件数</th><th>投資</th><th>収支</th><th>回収率</th></tr>' +
+      html += '<div class="sec-t">週ごとの収支（日曜夜〜翌週日曜朝）</div><table class="tb"><tr><th>週</th><th>件数</th><th>投資</th><th>収支</th><th>回収率</th></tr>' +
         Object.keys(weeks).sort().reverse().map((w) => {
           const a = aggBets(weeks[w]);
-          return "<tr><td>" + md(w) + "〜" + md(addDays(w, 6)) + "</td><td>" + a.n + (a.pend ? '<span class="muted">+' + a.pend + "</span>" : "") + "</td><td>" + yen(a.stake) +
+          return "<tr><td>" + md(w) + "夜〜" + md(addDays(w, 7)) + "朝</td><td>" + a.n + (a.pend ? '<span class="muted">+' + a.pend + "</span>" : "") + "</td><td>" + yen(a.stake) +
             '</td><td class="' + cls(a.pnl) + '">' + (a.n ? sYen(a.pnl) : "—") + "</td><td>" + (a.n ? pct((a.stake + a.pnl) / a.stake) : "—") + "</td></tr>";
         }).join("") + "</table>";
       const days = {};
@@ -782,7 +785,7 @@
       "<h3>★評価</h3><ul><li>そのハンデでの出しの勝ち換算（全勝ち=+1、4割勝ち=+0.4…の期待値）が土台</li><li>大勝チェック（本命の得点力・守備、格下の攻撃不足・守備崩壊、本命の好調、休養差）に3〜4項目以上当てはまれば加点。格下の攻撃不足＋守備崩壊＋本命好調がそろえば4項目扱い</li><li>貰い確率（一部勝ち含む）が高い、0/6や0/9のように1点差勝ちで全勝ちになるラインで本命勝率が高い、も加点</li><li>データが少ない試合・ELは控えめ。代表ウィーク明けの重いハンデはブレ大として減点</li><li>★3以上を推奨、★2以下は見送り</li></ul>" +
       "<h3>逆（バック）</h3><p>当面は原則推奨しません。例外として、本ハンデが推定より <b>" + st.back_heavy + "分以上</b> 重く、逆NG条件（格下の得点力不足、ホームで点の取れる本命×アウェイで点が取れない格下、強豪の敗戦直後のホーム戦、欧州カップの上位本命×格下）に当てはまらないときだけ★を付けます。本命に確定的な不安材料（AI調査）＋格下が強いときは最大★4。</p>" +
       "<h3>アプリとして使う（iPhone）</h3><p>Safariでこのページを開き、共有ボタン →「ホーム画面に追加」。以後はアイコンから全画面で開けます。収支の記録はアプリの中に保存されるので、記録は必ずアイコンから開いて行ってください（Safariで開いたページとは保存場所が別です）。アイコンを削除すると記録も消えるので、収支タブの「ファイルに保存」でときどきバックアップを取ってください。</p>" +
-      "<h3>収支の記録</h3><p>予想タブの各試合の「🧾 買った」から、ハンデ・出しの側・買い目（出し側/バック側）・金額を記録（金額は万円単位：1なら¥10,000、3なら¥30,000）。結果が出ると自動で精算します（勝ちは10%控除、一部勝ち・一部負け込み）。更新は朝6時・18時なので、深夜の試合の結果は翌朝6時の更新で反映されます。結果が出ない試合は収支タブで手入力もできます。日別・週別（月〜日）・今月・累計の収支と回収率、累計の推移グラフを表示します。</p>" +
+      "<h3>収支の記録</h3><p>予想タブの各試合の「🧾 買った」から、ハンデ・出しの側・買い目（出し側/バック側）・金額を記録（金額は万円単位：1なら¥10,000、3なら¥30,000）。結果が出ると自動で精算します（勝ちは10%控除、一部勝ち・一部負け込み）。更新は朝6時・18時なので、深夜の試合の結果は翌朝6時の更新で反映されます。結果が出ない試合は収支タブで手入力もできます。今週・前週・前々週（1週間＝日曜の夜〜翌週日曜の朝）と累計の収支・回収率、週ごとの表、日ごとの記録、累計の推移グラフを表示します。</p>" +
       "<h3>まとめ（note用）</h3><p>まとめタブで、載せたい試合に「出し・バック・見送り」をタップ。チェックした試合だけが、リーグ別・キックオフ順の見やすい文章になります。「まとめてコピー」でnoteに貼り付け、「▼▼▼ ここから有料 ▼▼▼」の位置に有料ラインを引いてください。前書き・後書き・載せる項目・有料ラインの位置は「まとめ文の設定」で変えられます（保存されます）。公開後はnoteのURLを入れて「Xの投稿画面を開く」で告知できます（API不要・無料）。</p>" +
       "<h3>お気に入り</h3><p>予想タブの各試合の右上にある「♡」を押すと「♥」になり、お気に入りタブにその試合だけが集まります。お気に入りタブでも本ハンデの入力や「買った」の記録ができます。もう一度押すと外れます。</p>" +
       "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
