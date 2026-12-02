@@ -326,29 +326,7 @@ def main():
     os.makedirs(os.path.join(DATA, "archive"), exist_ok=True)
     hist_path = os.path.join(DATA, "history.json")
     hist = hs.load(hist_path)
-    fd_by_id = {m["id"]: m for m in all_fd}
-    no_fd = []
-    for rec in hs.pending(hist, now):
-        fm = fd_by_id.get(rec.get("fd_id")) if rec.get("fd_id") else None
-        if fm:
-            if fm.get("status") == "FINISHED" and an._ft(fm):
-                hs.apply_result(rec, *an._ft(fm))
-            elif fm.get("status") in ("POSTPONED", "CANCELLED"):
-                rec["status"] = "void"
-        else:
-            no_fd.append(rec)
-    # football-data に無い試合（EL など）は無料の ESPN で結果確認。ESPN が取れなかった大会だけ Odds API（2クレジット）
-    need_scores = settle_from_espn(no_fd) if no_fd else set()
-    for sport in sorted(need_scores):
-        scores = {s["id"]: s for s in src.odds_scores(odds_key, sport)}
-        for rec in hs.pending(hist, now):
-            s = scores.get(rec["id"])
-            if s and s.get("completed") and s.get("scores"):
-                sc = {x["name"]: int(x["score"]) for x in s["scores"]}
-                if rec["home_en"] in sc and rec["away_en"] in sc:
-                    hs.apply_result(rec, sc[rec["home_en"]], sc[rec["away_en"]])
-    for rec in hs.pending(hist, now, hours=96):
-        rec["status"] = "unknown"
+    settle_history(hist, now, all_fd, odds_key)
     hs.upsert(hist, matches, now)
     hs.save(hist_path, hist, now)
 
@@ -502,6 +480,57 @@ def team_keys(*names):
     return keys
 
 
+def settle_history(hist, now, all_fd, odds_key="", allow_odds=True):
+    """結果待ちの試合を精算。football-data → ESPN（どちらも無料）→ 取れない大会だけ Odds API（allow_odds の時のみ）。"""
+    fd_by_id = {m["id"]: m for m in all_fd}
+    no_fd, done = [], 0
+    for rec in hs.pending(hist, now):
+        fm = fd_by_id.get(rec.get("fd_id")) if rec.get("fd_id") else None
+        if fm:
+            if fm.get("status") == "FINISHED" and an._ft(fm):
+                hs.apply_result(rec, *an._ft(fm))
+                done += 1
+            elif fm.get("status") in ("POSTPONED", "CANCELLED"):
+                rec["status"] = "void"
+        else:
+            no_fd.append(rec)
+    need_scores = settle_from_espn(no_fd) if no_fd else set()
+    if allow_odds and odds_key:
+        for sport in sorted(need_scores):
+            scores = {s["id"]: s for s in src.odds_scores(odds_key, sport)}
+            for rec in hs.pending(hist, now):
+                s = scores.get(rec["id"])
+                if s and s.get("completed") and s.get("scores"):
+                    sc = {x["name"]: int(x["score"]) for x in s["scores"]}
+                    if rec["home_en"] in sc and rec["away_en"] in sc:
+                        hs.apply_result(rec, sc[rec["home_en"]], sc[rec["away_en"]])
+    for rec in hs.pending(hist, now, hours=96):
+        rec["status"] = "unknown"
+    left = len(hs.pending(hist, now))
+    print(f"[INFO] 結果待ち（キックオフから1.7時間以上）: 残り {left} 試合")
+    return left
+
+
+def results_only():
+    """朝の「結果だけ更新」。Odds API は使わない（クレジット消費なし）。"""
+    fd_key = os.environ.get("FOOTBALL_DATA_KEY", "").strip()
+    now = now_jst()
+    hist_path = os.path.join(DATA, "history.json")
+    hist = hs.load(hist_path)
+    pend = hs.pending(hist, now)
+    print(f"[INFO] {now:%Y-%m-%d %H:%M} JST 結果だけ更新 / 結果待ち {len(pend)} 試合")
+    fd_codes = {lg[1]: lg[3] for lg in LEAGUES if lg[3]}
+    all_fd = []
+    if fd_key or src.MOCK_DIR:
+        for code in sorted({fd_codes[r["league"]] for r in pend if r.get("fd_id") and r.get("league") in fd_codes}):
+            all_fd += (src.fd_matches(fd_key, code) or {}).get("matches", [])
+    if pend:
+        settle_history(hist, now, all_fd, allow_odds=False)
+    hist["results_checked"] = now.isoformat(timespec="minutes")
+    hs.save(hist_path, hist, now)
+    print(f"[INFO] 結果の確認完了: {sum(1 for r in pend if r.get('status') != 'pending')} 試合を更新")
+
+
 def prune_archive(now):
     folder = os.path.join(DATA, "archive")
     limit = (now - timedelta(days=ARCHIVE_DAYS)).date().isoformat()
@@ -541,4 +570,7 @@ def notify(webhook, payload, site_url):
 
 
 if __name__ == "__main__":
-    main()
+    if os.environ.get("RESULTS_ONLY", "").strip() == "1":
+        results_only()
+    else:
+        main()

@@ -54,6 +54,7 @@ def apply_result(rec, hg, ag):
     rec["settle"] = -s if rec["side"] == "back" else s
 
 
-def pending(hist, now, hours=2.5):
+def pending(hist, now, hours=1.7):
+    """キックオフから hours 時間たっても結果待ちの試合（終了の判定は各データ元の「試合終了」で行う）。"""
     lim = now - timedelta(hours=hours)
     return [r for r in hist["records"] if r.get("status") == "pending" and datetime.fromisoformat(r["kickoff"]) < lim]

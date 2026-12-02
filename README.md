@@ -27,6 +27,10 @@
 - 記録は端末内（アプリ側）だけに保存。収支タブの「ファイルに保存」でバックアップ、「復元」で戻せます
 - 予想と同じデータを読むだけなので、API の消費は増えません
 
+## 結果だけの更新（毎朝 7:15）
+
+深夜〜早朝の試合の結果を、毎朝 7:15 ごろに football-data と ESPN（どちらも無料）で確認して、振り返り・収支に反映します。Odds API は使わないのでクレジットは消費しません（`.github/workflows/results.yml`）。
+
 ## 初期設定
 
 1. **Secrets の登録**（Settings → Secrets and variables → Actions → New repository secret）

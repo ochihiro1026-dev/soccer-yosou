@@ -1,0 +1,78 @@
+name: 結果だけ更新
+
+on:
+  schedule:
+    # 深夜〜早朝の試合の結果を朝 7:15（日本時間）に確認する。Odds API は使わない（クレジット消費なし）。
+    # GitHub の定時実行は遅れやすいので早めに起動して 7:15 まで待つ。2本目は予備（確認済みなら何もしない）。
+    - cron: "20 20 * * *"   # 日本時間 5:20 起動 → 7:15 に確認
+    - cron: "50 21 * * *"   # 日本時間 6:50 起動（予備）
+  workflow_dispatch:         # Actions 画面から手動で「今すぐ結果だけ更新」
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-predictions
+  cancel-in-progress: false
+
+jobs:
+  results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: 7:15 まで待つ
+        if: github.event_name == 'schedule'
+        run: |
+          now=$(date +%s)
+          target=$(TZ=Asia/Tokyo date -d "today 07:15" +%s)
+          echo "TARGET=$target" >> "$GITHUB_ENV"
+          wait=$(( target - now ))
+          echo "確認予定 $(TZ=Asia/Tokyo date -d @$target '+%m/%d %H:%M') JST（あと ${wait} 秒）"
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+
+      - uses: actions/checkout@v5
+
+      - name: すでに確認済みか
+        id: guard
+        if: github.event_name == 'schedule'
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime
+          target = int(os.environ["TARGET"])
+          skip = False
+          try:
+              c = json.load(open("docs/data/history.json", encoding="utf-8")).get("results_checked")
+              skip = bool(c) and datetime.fromisoformat(c).timestamp() >= target - 10 * 60
+          except Exception:
+              pass
+          print("確認済みなのでスキップ" if skip else "結果を確認します")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"skip={'true' if skip else 'false'}\n")
+          PY
+
+      - uses: actions/setup-python@v6
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          python-version: "3.12"
+
+      - name: 結果を確認
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+          RESULTS_ONLY: "1"
+        run: python scripts/update.py
+
+      - name: 保存
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if git diff --staged --quiet; then
+            echo "変更なし"
+            exit 0
+          fi
+          git commit -m "結果を更新 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST') [skip ci]"
+          git pull --rebase origin main
+          git push
