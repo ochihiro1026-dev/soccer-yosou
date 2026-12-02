@@ -7,7 +7,14 @@
   const sgn = (x) => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
   const starStr = (n) => "★".repeat(n) + "☆".repeat(5 - n);
   const SIDE_JA = { dashi: "出し", back: "バック", pass: "見送り" };
-  let DATA = null, HIST = null, league = "ALL", reviewDays = 30, reviewAll = false;
+  let DATA = null, HIST = null, reviewDays = 30, reviewAll = false;
+  // 表示するリーグ（複数選択。空 = すべて）。選んだ組み合わせは端末に保存して次回も使う
+  let selLeagues = new Set();
+  function activeLeagues() {
+    const present = new Set(DATA.matches.map((m) => m.league));
+    const eff = [...selLeagues].filter((l) => present.has(l));
+    return eff.length ? new Set(eff) : null; // null = すべて
+  }
 
   const LS = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
@@ -597,7 +604,8 @@
 
   function filtered() {
     let ms = DATA.matches.slice();
-    if (league !== "ALL") ms = ms.filter((m) => m.league === league);
+    const act = activeLeagues();
+    if (act) ms = ms.filter((m) => act.has(m.league));
     const withCur = ms.map((m) => ({ m: m, cur: current(m) }));
     let out = $("#onlyRec").checked ? withCur.filter((x) => x.cur.r.side !== "pass") : withCur;
     if ($("#sort").value === "star") {
@@ -612,8 +620,9 @@
     const names = {};
     DATA.matches.forEach((m) => { names[m.league] = m.league_ja; });
     const ls = LEAGUE_ORDER.filter((l) => counts[l]);
-    $("#chips").innerHTML = ['<button class="chip' + (league === "ALL" ? " on" : "") + '" data-lg="ALL">すべて ' + DATA.matches.length + "</button>"]
-      .concat(ls.map((l) => '<button class="chip' + (league === l ? " on" : "") + '" data-lg="' + l + '">' + esc(names[l]) + " " + counts[l] + "</button>")).join("");
+    const act = activeLeagues();
+    $("#chips").innerHTML = ['<button class="chip' + (!act ? " on" : "") + '" data-lg="ALL">すべて ' + DATA.matches.length + "</button>"]
+      .concat(ls.map((l) => '<button class="chip' + (act && act.has(l) ? " on" : "") + '" data-lg="' + l + '">' + (act && act.has(l) ? "✓ " : "") + esc(names[l]) + " " + counts[l] + "</button>")).join("");
   }
 
   function renderList() {
@@ -787,6 +796,7 @@
       "<h3>アプリとして使う（iPhone）</h3><p>Safariでこのページを開き、共有ボタン →「ホーム画面に追加」。以後はアイコンから全画面で開けます。収支の記録はアプリの中に保存されるので、記録は必ずアイコンから開いて行ってください（Safariで開いたページとは保存場所が別です）。アイコンを削除すると記録も消えるので、収支タブの「ファイルに保存」でときどきバックアップを取ってください。</p>" +
       "<h3>収支の記録</h3><p>予想タブの各試合の「🧾 買った」から、ハンデ・出しの側・買い目（出し側/バック側）・金額を記録（金額は万円単位：1なら¥10,000、3なら¥30,000）。結果が出ると自動で精算します（勝ちは10%控除、一部勝ち・一部負け込み）。更新は朝6時・18時なので、深夜の試合の結果は翌朝6時の更新で反映されます。結果が出ない試合は収支タブで手入力もできます。今週・前週・前々週（1週間＝日曜の夜〜翌週日曜の朝）と累計の収支・回収率、週ごとの表、日ごとの記録、累計の推移グラフを表示します。</p>" +
       "<h3>まとめ（note用）</h3><p>まとめタブで、載せたい試合に「出し・バック・見送り」をタップ。チェックした試合だけが、リーグ別・キックオフ順の見やすい文章になります。「まとめてコピー」でnoteに貼り付け、「▼▼▼ ここから有料 ▼▼▼」の位置に有料ラインを引いてください。前書き・後書き・載せる項目・有料ラインの位置は「まとめ文の設定」で変えられます（保存されます）。公開後はnoteのURLを入れて「Xの投稿画面を開く」で告知できます（API不要・無料）。</p>" +
+      "<h3>リーグの絞り込み</h3><p>予想タブ上のリーグのボタンは複数選べます（例：ラ・リーガとプレミアを押すとその2つだけ表示）。もう一度押すと外れ、「すべて」で全リーグに戻ります。選んだ組み合わせは次に開いたときも残ります（その日に試合がないリーグは自動で無視）。</p>" +
       "<h3>お気に入り</h3><p>予想タブの各試合の右上にある「♡」を押すと「♥」になり、お気に入りタブにその試合だけが集まります。お気に入りタブでも本ハンデの入力や「買った」の記録ができます。もう一度押すと外れます。</p>" +
       "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
       "<h3>期待値について</h3><p>カード内の「期待値」は、勝ち分から10%控除（払戻 <b>" + st.payout + "倍</b>、4割勝ちなら+0.36）として計算しています（★評価には使っていません）。</p>" +
@@ -817,7 +827,19 @@
       if (b.dataset.tab === "note") renderNote();
       window.scrollTo(0, 0);
     }));
-    $("#chips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; league = c.dataset.lg; renderChips(); renderList(); });
+    $("#chips").addEventListener("click", (e) => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      const l = c.dataset.lg;
+      if (l === "ALL") selLeagues = new Set();
+      else {
+        // 今日の試合にないリーグの保存分は外してから切り替える
+        const act = activeLeagues();
+        selLeagues = act ? new Set(act) : new Set();
+        if (selLeagues.has(l)) selLeagues.delete(l); else selLeagues.add(l);
+      }
+      LS.set("sy:leagues", [...selLeagues]);
+      renderChips(); renderList();
+    });
     $("#onlyRec").addEventListener("change", renderList);
     $("#sort").addEventListener("change", renderList);
     $("#pasteBtn").addEventListener("click", () => $("#paste").classList.toggle("on"));
@@ -878,6 +900,7 @@
       fetch("data/history.json" + t).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]).then(([d, h]) => {
       DATA = d; HIST = h;
+      selLeagues = new Set(LS.get("sy:leagues") || []);
       HIST_BY_ID = {};
       ((h && h.records) || []).forEach((r) => { HIST_BY_ID[r.id] = r; });
       renderMeta(); renderChips(); renderList(); renderGuide();
