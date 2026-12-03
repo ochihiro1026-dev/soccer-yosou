@@ -117,7 +117,96 @@
 
   function flip(dist) { return dist.slice().reverse(); }
 
-  const api = { label, parse, settle, settleText, metrics, rate, flip };
+  // ---------------------------------------------------------- ハンデ表の読み取り
+  // 書き方に頼らず「今夜のチーム名」と「ハンデ」を文章から探し、ハンデの直前に書かれたチームを出しとみなす。
+  // 例: 「パレス×ニューカッスル<0/3>」「リヴァプール<0/7>×ブライトン」「05:00 トッテナム(0半4)-フラム」
+  //     「トッテナム 0半4 フラム」、チーム名とハンデが別の行でも可。
+  function normT(s) {
+    s = String(s == null ? "" : s).normalize("NFKC").toLowerCase();
+    s = s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+    s = s.replace(/ヴァ/g, "バ").replace(/ヴィ/g, "ビ").replace(/ヴェ/g, "ベ").replace(/ヴォ/g, "ボ").replace(/ヴ/g, "ブ");
+    return s.replace(/[\s・･ー_'’]/g, "");
+  }
+
+  function parseTable(text, matches) {
+    const team = (m, side) => (side === "h" ? m.home : m.away);
+    const aliasMap = new Map();
+    matches.forEach((m) => ["h", "a"].forEach((side) => {
+      const t = team(m, side);
+      [t.name_ja].concat(t.aliases || [], [t.name_en]).forEach((n) => {
+        const k = normT(n);
+        if (k.length < 2) return;
+        const arr = aliasMap.get(k) || [];
+        if (!arr.some((x) => x.m === m && x.side === side)) arr.push({ m: m, side: side });
+        aliasMap.set(k, arr);
+      });
+    }));
+    const keys = Array.from(aliasMap.keys()).sort((a, b) => b.length - a.length);
+    const lines = String(text || "").split(/\n|、|，/).map((raw) => {
+      const s = normT(raw);
+      const used = new Uint8Array(s.length), teams = [], hcs = [];
+      keys.forEach((k) => {
+        let i = s.indexOf(k);
+        while (i >= 0) {
+          let free = true;
+          for (let j = i; j < i + k.length; j++) if (used[j]) { free = false; break; }
+          if (free) { for (let j = i; j < i + k.length; j++) used[j] = 1; teams.push({ pos: i, end: i + k.length, cands: aliasMap.get(k) }); }
+          i = s.indexOf(k, i + 1);
+        }
+      });
+      teams.sort((a, b) => a.pos - b.pos);
+      let mm;
+      const reB = /[<(\[【〈《]([0-5](?:半\d?|[./]\d)?)[>)\]】〉》]/g;
+      while ((mm = reB.exec(s))) { if (!used[mm.index]) { const k = parse(mm[1]); if (k != null) hcs.push({ pos: mm.index, k: k }); } }
+      if (!hcs.length) {
+        const reU = /(^|[^\d])([0-5](?:半\d?|[./]\d))(?!\d)/g;
+        while ((mm = reU.exec(s))) {
+          const pos = mm.index + mm[1].length;
+          if (used[pos]) continue;
+          const k = parse(mm[2]); if (k != null) hcs.push({ pos: pos, k: k });
+        }
+      }
+      return { raw: raw.trim(), teams: teams, hcs: hcs };
+    }).filter((L) => L.raw);
+
+    const found = new Map(), ng = [], later = [];
+    const assign = (c, h, L) => found.set(c.m.id, { m: c.m, side: c.side, k: h.k, line: L.raw });
+    const opp = (list, c, self) => list.some((o) => o !== self && o.cands.some((oc) => oc.m === c.m && oc.side !== c.side));
+    let last = [];
+    lines.forEach((L, li) => {
+      L.hcs.forEach((h) => {
+        const before = L.teams.filter((t) => t.end <= h.pos), after = L.teams.filter((t) => t.pos >= h.pos);
+        const ment = before.length ? before[before.length - 1] : after.length ? after[0] : last.length ? last[last.length - 1] : null;
+        if (!ment) { ng.push({ line: L.raw, why: "今夜の試合のチーム名が見つかりません" }); return; }
+        let cands = ment.cands;
+        if (cands.length > 1) {
+          // 同じ行の相手チーム → なければ前後の行（チーム名とハンデが別の行の形）で絞る
+          const sameLine = L.teams.filter((t) => t !== ment);
+          // ハンデと同じ行にチーム名がある時はその行だけで判断（相手が読めない下部チームでも前の行に引っ張られない）
+          const near = L.teams.length ? sameLine : last.concat((lines[li + 1] || {}).teams || []);
+          const f = cands.filter((c) => opp(near, c, ment));
+          if (f.length === 1) cands = f;
+          else { later.push({ L: L, h: h, cands: cands }); return; }
+        }
+        assign(cands[0], h, L);
+      });
+      if (L.teams.length) last = L.teams;
+    });
+    // 同じチームが複数の試合に出ていて相手が読めなかった行は、他の行で決まった試合を除いて判断
+    later.forEach((x) => {
+      const rest = x.cands.filter((c) => !found.has(c.m.id));
+      if (rest.length === 1) assign(rest[0], x.h, x.L);
+      else ng.push({ line: x.L.raw, why: "同じチームの試合が複数あり、どの試合か分かりません（相手チーム名も書いてください）" });
+    });
+    lines.forEach((L) => {
+      if (L.hcs.length || !L.teams.length) return;
+      if (L.teams.some((t) => t.cands.some((c) => found.has(c.m.id)))) return;
+      ng.push({ line: L.raw, why: "ハンデが見つかりません" });
+    });
+    return { results: Array.from(found.values()), ng: ng };
+  }
+
+  const api = { label, parse, settle, settleText, metrics, rate, flip, parseTable, normT };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.JH = api;
 })(this);

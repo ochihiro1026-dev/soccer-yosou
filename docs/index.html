@@ -197,7 +197,7 @@ table.tb th{background:#f6f8f6;font-size:11.5px;color:var(--sub)}
       <button class="btn small" id="pasteBtn" style="margin-left:auto">ハンデ表を貼り付け</button>
     </div>
     <div class="paste" id="paste">
-      <p>例：<b>パレス×ニューカッスル&lt;0/3&gt;</b>、<b>リヴァプール&lt;0/7&gt;×ブライトン</b>（ハンデを付けた側が出し）。1行1試合、または「、」区切りでOK。</p>
+      <p>ハンデ表をそのまま貼り付けてOK。チーム名のすぐ後ろ（または前）に書かれたハンデをその試合の出しとして読み取ります。例：<b>パレス×ニューカッスル&lt;0/3&gt;</b>、<b>トッテナム(0半4)フラム</b>、<b>トッテナム 0半4 フラム</b>。チーム名とハンデが別の行でも読めます。</p>
       <textarea id="pasteText" placeholder="ハンデ表をそのまま貼り付け"></textarea>
       <div class="actions"><button class="btn primary" id="pasteApply">反映して再計算</button><button class="btn" id="pasteClear">本ハンデを全部消す</button></div>
       <div class="res" id="pasteRes"></div>
@@ -211,7 +211,7 @@ table.tb th{background:#f6f8f6;font-size:11.5px;color:var(--sub)}
   <section id="guide" class="panel guide"><div id="guideBody"></div></section>
 </main>
 <div class="toast" id="toast"></div>
-<script src="js/handicap.js?v=20261203a"></script>
-<script src="js/app.js?v=20261203a"></script>
+<script src="js/handicap.js?v=20261203b"></script>
+<script src="js/app.js?v=20261203b"></script>
 </body>
 </html>

@@ -652,62 +652,15 @@
   }
 
   // ------------------------------------------------------------ ハンデ表の貼り付け
-  function normJa(s) {
-    s = String(s || "").normalize("NFKC").toLowerCase();
-    s = s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
-    s = s.replace(/ヴァ/g, "バ").replace(/ヴィ/g, "ビ").replace(/ヴェ/g, "ベ").replace(/ヴォ/g, "ボ").replace(/ヴ/g, "ブ");
-    return s.replace(/[\s・･.\-‐ー_'’]/g, "");
-  }
-  function nameScore(input, t) {
-    const x = normJa(input);
-    if (x.length < 1) return 0;
-    let best = 0;
-    [t.name_ja].concat(t.aliases || [], [t.name_en]).forEach((n0) => {
-      const n = normJa(n0);
-      if (!n) return;
-      if (n === x) best = Math.max(best, 3);
-      else if (Math.min(n.length, x.length) >= 2 && (n.startsWith(x) || x.startsWith(n))) best = Math.max(best, 2);
-      else if (Math.min(n.length, x.length) >= 2 && (n.includes(x) || x.includes(n))) best = Math.max(best, 1);
-    });
-    return best;
-  }
-  const SEP = /\s*(?:×|✕|✖|ｘ|\s[xX]\s|\svs\.?\s)\s*/;
-  function parseSeg(seg) {
-    let s = seg.normalize("NFKC").trim().replace(/^[・\-*●◯○]\s*/, "");
-    s = s.replace(/^[^<>×✕]*?[:：]\s*(?=\S)/, (pre) => (/\d[:：]\d/.test(pre) ? pre : ""));
-    s = s.replace(/[(（]\s*\d{1,2}[:：]\d{2}\s*[)）]/g, "").trim();
-    const parts = s.split(SEP);
-    if (parts.length !== 2) return null;
-    const grab = (p) => {
-      const mm = p.match(/^(.*?)\s*[<＜]\s*([^>＞]+?)\s*[>＞]\s*(.*)$/);
-      if (!mm) return { name: p.trim(), k: null };
-      return { name: (mm[1] + mm[3]).trim(), k: JH.parse(mm[2]) };
-    };
-    const A = grab(parts[0]), B = grab(parts[1]);
-    if ((A.k == null) === (B.k == null)) return null;
-    return { A: A.name, B: B.name, k: A.k != null ? A.k : B.k, dashi: A.k != null ? "A" : "B" };
-  }
   function applyPaste() {
-    const text = $("#pasteText").value;
-    const segs = text.split(/[\n、，,]+/).map((x) => x.trim()).filter(Boolean);
-    let ok = 0; const ng = [], done = [];
-    segs.forEach((seg) => {
-      const p = parseSeg(seg);
-      if (!p) { if (/[<＜]/.test(seg)) ng.push(seg); return; }
-      let best = null, bestS = 0;
-      DATA.matches.forEach((m) => {
-        const a1 = nameScore(p.A, m.home), b1 = nameScore(p.B, m.away);
-        const a2 = nameScore(p.A, m.away), b2 = nameScore(p.B, m.home);
-        if (a1 && b1 && a1 + b1 > bestS) { bestS = a1 + b1; best = { m: m, swap: false }; }
-        if (a2 && b2 && a2 + b2 > bestS) { bestS = a2 + b2; best = { m: m, swap: true }; }
-      });
-      if (!best || bestS < 3) { ng.push(seg); return; }
-      const aSide = best.swap ? "a" : "h";
-      const side = p.dashi === "A" ? aSide : other(aSide);
-      saveHH(best.m, p.k, side);
-      ok++; done.push(teamOf(best.m, side).name_ja + "<" + JH.label(p.k) + ">");
-    });
-    $("#pasteRes").textContent = ok + "試合に反映しました" + (done.length ? "：" + done.join("、") : "") + (ng.length ? "\n読めなかった行：\n" + ng.join("\n") : "");
+    const res = JH.parseTable($("#pasteText").value, DATA.matches);
+    const done = res.results.map((r) => { saveHH(r.m, r.k, r.side); return teamOf(r.m, r.side).name_ja + "<" + JH.label(r.k) + ">"; });
+    const got = new Set(res.results.map((r) => r.m.id));
+    const missing = DATA.matches.filter((m) => !got.has(m.id) && !LS.get(hhKey(m.id))).map((m) => m.home.name_ja + "×" + m.away.name_ja);
+    let msg = done.length + "試合に反映しました" + (done.length ? "：\n" + done.join("、") : "");
+    if (res.ng.length) msg += "\n\n読めなかった行：\n" + res.ng.map((x) => "・" + x.line + "（" + x.why + "）").join("\n");
+    if (missing.length) msg += "\n\n本ハンデが未入力の試合：\n" + missing.join("、");
+    $("#pasteRes").textContent = msg;
     renderList();
   }
 
