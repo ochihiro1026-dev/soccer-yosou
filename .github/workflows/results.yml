@@ -7,6 +7,9 @@ on:
     - cron: "20 20 * * *"   # 日本時間 5:20 起動 → 7:15 に確認
     - cron: "50 21 * * *"   # 日本時間 6:50 起動（予備）
   workflow_dispatch:         # Actions 画面から手動で「今すぐ結果だけ更新」
+  push:                      # この設定ファイルを変えたときも結果だけ更新（クレジット消費なし）
+    branches: [main]
+    paths: [".github/workflows/results.yml"]
 
 permissions:
   contents: write
