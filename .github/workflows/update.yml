@@ -12,7 +12,7 @@ on:
   workflow_dispatch:         # Actions 画面の「Run workflow」で手動実行（待たずにすぐ更新）
   push:
     branches: [main]
-    paths: ["scripts/**", ".github/workflows/**"]
+    paths: ["scripts/**", ".github/workflows/**", "!.github/workflows/results.yml"]
 
 permissions:
   contents: write

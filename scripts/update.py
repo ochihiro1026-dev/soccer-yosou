@@ -440,19 +440,32 @@ def settle_from_espn(recs):
             extra = any(x in (st.get("name") or "") for x in ("AET", "PEN", "EXTRA"))
             for c in comp.get("competitors", []):
                 t = c.get("team") or {}
-                keys = set(team_keys(t.get("displayName"), t.get("shortDisplayName"), t.get("name"), t.get("location")))
-                sides[c.get("homeAway")] = (keys, c.get("score"), _regular_time(c))
+                names = [t.get("displayName"), t.get("shortDisplayName"), t.get("name"), t.get("location")]
+                keys = set(team_keys(*names))
+                sides[c.get("homeAway")] = (keys, c.get("score"), _regular_time(c), [n for n in names if n])
             if "home" not in sides or "away" not in sides:
                 continue
+
+            def same(name, side):
+                if set(team_keys(name)) & side[0]:
+                    return True
+                return max((teams_ja.similarity(name, n) for n in side[3]), default=0) >= 0.8
+
             for rec in rs:
                 if rec.get("status") != "pending":
                     continue
-                if set(team_keys(rec["home_en"])) & sides["home"][0] and set(team_keys(rec["away_en"])) & sides["away"][0]:
+                if same(rec["home_en"], sides["home"]) and same(rec["away_en"], sides["away"]):
+                    h_side, a_side = sides["home"], sides["away"]
+                elif same(rec["home_en"], sides["away"]) and same(rec["away_en"], sides["home"]):
+                    h_side, a_side = sides["away"], sides["home"]  # データ元でホーム/アウェイが逆
+                else:
+                    continue
+                if True:
                     try:
-                        hg, ag = _score(sides["home"][1]), _score(sides["away"][1])
+                        hg, ag = _score(h_side[1]), _score(a_side[1])
                         if extra:
                             # 延長・PK戦は90分の結果で判定（90分は必ず同点）
-                            rh, ra = sides["home"][2], sides["away"][2]
+                            rh, ra = h_side[2], a_side[2]
                             hg, ag = (rh, ra) if (rh is not None and ra is not None and rh == ra) else (min(hg, ag), min(hg, ag))
                         hs.apply_result(rec, hg, ag)
                         if extra:
@@ -492,6 +505,8 @@ def settle_history(hist, now, all_fd, odds_key="", allow_odds=True):
                 done += 1
             elif fm.get("status") in ("POSTPONED", "CANCELLED"):
                 rec["status"] = "void"
+            else:
+                no_fd.append(rec)  # football-data の反映待ち → ESPN で確認
         else:
             no_fd.append(rec)
     need_scores = settle_from_espn(no_fd) if no_fd else set()
