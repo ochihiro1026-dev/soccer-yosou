@@ -34,6 +34,8 @@ jobs:
           if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
 
       - uses: actions/checkout@v5
+        with:
+          ref: main   # 定時実行は起動した時点のコミットを取ってくるため、待機後の最新を取り直す（更新済みの判定を正しくする）
 
       - name: すでに確認済みか
         id: guard
@@ -77,5 +79,5 @@ jobs:
             exit 0
           fi
           git commit -m "結果を更新 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST') [skip ci]"
-          git pull --rebase origin main
+          git pull --rebase -X theirs origin main
           git push
