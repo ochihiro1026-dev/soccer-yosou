@@ -48,8 +48,8 @@
 
   function evaluate(m, k, dashiSide, isActual) {
     let ctx = m.ctx;
-    if (dashiSide !== m.fav) ctx = Object.assign({}, m.ctx, { c: 0, p_fav_win: m.prob[dashiSide], k_est: k, back_ng: 0 });
-    return JH.rate(distFor(m, dashiSide), k, ctx, isActual, DATA.settings.payout, DATA.settings.back_heavy);
+    if (dashiSide !== m.fav) ctx = Object.assign({}, m.ctx, { c: 0, p_fav_win: m.prob[dashiSide], k_est: k, back_ng: 0, dog_strong: false, fav_w: m.ctx.dog_w, dog_w: m.ctx.fav_w });
+    return JH.rate(distFor(m, dashiSide), k, ctx, isActual, DATA.settings.payout);
   }
 
   function current(m) {
@@ -129,9 +129,9 @@
     const r = cur.r, dt = teamOf(m, cur.side), bt = teamOf(m, other(cur.side));
     const recD = r.side === "dashi" ? " pick" : "", recB = r.side === "back" ? " pick b" : "";
     return '<div class="hh-out"><div>判定：<b>' + (r.side === "pass" ? "見送り" : SIDE_JA[r.side] + " " + starStr(r.stars)) + "</b>　" + esc(describe(cur.k)) + "</div>" +
-      '<div class="sides"><div class="side' + recD + '"><h4>出し ' + esc(dt.name_ja) + " " + starStr(r.dashi_stars) + "</h4>" +
+      '<div class="sides"><div class="side' + recD + '"><h4>出し ' + esc(dt.name_ja) + (r.side === "dashi" ? " " + starStr(r.stars) : "") + "</h4>" +
       "全勝ち " + pct(r.dashi.full_win) + " / 貰い " + pct(r.dashi.get) + "<br>勝ち換算 " + sgn(r.dashi.win_equiv) + " / 期待値 " + sgn(r.dashi.ev) + "</div>" +
-      '<div class="side' + recB + '"><h4>バック ' + esc(bt.name_ja) + " " + (r.back_stars ? starStr(r.back_stars) : "—") + "</h4>" +
+      '<div class="side' + recB + '"><h4>バック ' + esc(bt.name_ja) + (r.side === "back" ? " " + starStr(r.stars) : "") + "</h4>" +
       "全勝ち " + pct(r.back.full_win) + " / 貰い " + pct(r.back.get) + "<br>勝ち換算 " + sgn(r.back.win_equiv) + " / 期待値 " + sgn(r.back.ev) + "</div></div></div>";
   }
 
@@ -497,7 +497,7 @@
       const p = LS.get(pickKey(m.id)) || {}, ln = noteLine(m, st), cur = current(m);
       const seg = ["dashi", "back", "pass"].map((v) => '<button class="' + v + (p.p === v ? " on" : "") + '" data-pick="' + v + '">' + SIDE_JA[v] + "</button>").join("");
       return '<div class="pk' + (p.p ? " sel" : "") + '" data-id="' + esc(m.id) + '"><div class="muted">' + esc(m.league_ja) + " " + esc(m.kickoff_jst) +
-        (cur.r.side !== "pass" ? "　サイト評価 " + SIDE_JA[cur.r.side] + "★" + cur.r.stars : "") + '</div><div class="mt">' + esc(m.home.name_ja) + " vs " + esc(m.away.name_ja) + "</div>" +
+        "　サイト評価 " + SIDE_JA[cur.r.side] + "★" + cur.r.stars + '</div><div class="mt">' + esc(m.home.name_ja) + " vs " + esc(m.away.name_ja) + "</div>" +
         "<div>" + esc(ln.label) + '：<span class="hc">' + esc(teamOf(m, ln.side).name_ja) + "&lt;" + esc(JH.label(ln.k)) + "&gt;</span></div>" +
         '<div class="seg">' + seg + "</div>" + (p.p ? '<input class="cm" data-cm="1" placeholder="ひとこと（任意。まとめ文に入ります）" value="' + esc(p.c || "") + '">' : "") + "</div>";
     }).join("") || '<div class="empty">この時間帯の対象試合はありません</div>';
@@ -607,9 +607,9 @@
     const act = activeLeagues();
     if (act) ms = ms.filter((m) => act.has(m.league));
     const withCur = ms.map((m) => ({ m: m, cur: current(m) }));
-    let out = $("#onlyRec").checked ? withCur.filter((x) => x.cur.r.side !== "pass") : withCur;
+    let out = $("#onlyRec").checked ? withCur.filter((x) => x.cur.r.stars >= 3) : withCur;
     if ($("#sort").value === "star") {
-      out.sort((a, b) => (b.cur.r.side !== "pass") - (a.cur.r.side !== "pass") || b.cur.r.stars - a.cur.r.stars || a.m.kickoff.localeCompare(b.m.kickoff));
+      out.sort((a, b) => b.cur.r.stars - a.cur.r.stars || a.m.kickoff.localeCompare(b.m.kickoff));
     }
     return out.map((x) => x.m);
   }
@@ -691,8 +691,10 @@
     const recs = HIST.records.filter((r) => r.slate >= lim);
     const fin = recs.filter((r) => r.status === "final");
     const picks = fin.filter((r) => r.side !== "pass");
-    const all = aggregate(picks.map((r) => r.settle));
-    const byStar = [5, 4, 3].map((s) => aggRow("★" + s, aggregate(picks.filter((r) => r.stars === s).map((r) => r.settle)))).join("");
+    const strong = picks.filter((r) => r.stars >= 3);
+    const all = aggregate(strong.map((r) => r.settle));
+    const byStar = [5, 4, 3, 2, 1].map((s) => aggRow("★" + s, aggregate(picks.filter((r) => r.stars === s).map((r) => r.settle)))).join("") +
+      aggRow("★3以上", all) + aggRow("全試合", aggregate(picks.map((r) => r.settle)));
     const lgs = LEAGUE_ORDER.filter((l) => picks.some((r) => r.league === l));
     const byLg = lgs.map((l) => aggRow(esc((picks.find((r) => r.league === l) || {}).league_ja || l), aggregate(picks.filter((r) => r.league === l).map((r) => r.settle)))).join("");
     const bySide = ["dashi", "back"].filter((s) => picks.some((r) => r.side === s)).map((s) => aggRow(SIDE_JA[s], aggregate(picks.filter((r) => r.side === s).map((r) => r.settle)))).join("");
@@ -707,14 +709,14 @@
     }).join("");
     $("#reviewBody").innerHTML =
       '<div class="chips">' + [[7, "直近7日"], [30, "直近30日"], [0, "全期間"]].map((x) => '<button class="chip' + (reviewDays === x[0] ? " on" : "") + '" data-days="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" +
-      '<div class="sum"><div class="box"><div class="t">推奨（★3以上）</div><div class="v">' + all.n + '<small>件</small></div></div>' +
+      '<div class="sum"><div class="box"><div class="t">★3以上</div><div class="v">' + all.n + '<small>件</small></div></div>' +
       '<div class="box"><div class="t">貰い率</div><div class="v">' + (all.n ? pct(all.win / all.n) : "-") + '</div></div>' +
       '<div class="box"><div class="t">勝ち換算</div><div class="v ' + (all.sum >= 0 ? "win" : "lose") + '">' + (all.sum >= 0 ? "+" : "") + all.sum.toFixed(1) + "</div></div></div>" +
-      '<div class="desc">推定ハンデで、締切前の最後の予想（18時更新）の推奨どおりに出した場合の成績。勝ち換算は全勝ち=+1、4割勝ち=+0.4…の合計（手数料なし）。</div>' +
+      '<div class="desc">推定ハンデで、締切前の最後の予想（18時更新）の判定（出し/バック）どおりにした場合の成績。勝ち換算は全勝ち=+1、4割勝ち=+0.4…の合計（手数料なし）。※12/5より前は「見送り」があった時期の記録です。</div>' +
       (picks.length ? '<table class="tb">' + TH + byStar + "</table>" + (bySide ? '<table class="tb">' + TH + bySide + "</table>" : "") + '<table class="tb">' + TH + byLg + "</table>" : "") +
       '<div class="sec-t">本ハンデを入力した試合（この端末の記録）</div>' +
       (la.n ? '<table class="tb">' + TH + aggRow("本ハンデ", la) + "</table>" : '<div class="desc">予想タブで本ハンデを入れると、ここに実際のハンデでの成績が出ます。</div>') +
-      '<div class="toolbar"><label><input type="checkbox" id="reviewAll"' + (reviewAll ? " checked" : "") + '> 見送りの試合も表示</label></div>' +
+      '<div class="toolbar"><label><input type="checkbox" id="reviewAll"' + (reviewAll ? " checked" : "") + '> 12/5より前の「見送り」も表示</label></div>' +
       (dayHTML || '<div class="empty">まだ記録はありません</div>');
   }
 
@@ -744,8 +746,8 @@
     $("#guideBody").innerHTML =
       "<h3>更新のタイミング</h3><p>毎日 <b>6時ごろ</b> と <b>18時ごろ</b> に自動更新。その日の昼12時〜翌日昼12時にキックオフする試合（プレミア・ラ・リーガ・セリエA・ブンデス・リーグアン・CL・EL）が対象です。18時の更新が締切前の最新オッズです。</p>" +
       "<h3>推定ハンデ</h3><p>その時点のブックメーカーのオッズ（Pinnacle優先）から得点差の確率を出し、出しとバックがちょうど五分になるラインを推定ハンデとしています" + (st.strict_bump ? "（そこに <b>" + st.strict_bump + "分</b> 上乗せ）" : "（上乗せなし）") + "。18時の更新が締切に一番近いオッズです。</p>" +
-      "<h3>★評価</h3><ul><li>そのハンデでの出しの勝ち換算（全勝ち=+1、4割勝ち=+0.4…の期待値）が土台</li><li>大勝チェック（本命の得点力・守備、格下の攻撃不足・守備崩壊、本命の好調、休養差）に3〜4項目以上当てはまれば加点。格下の攻撃不足＋守備崩壊＋本命好調がそろえば4項目扱い</li><li>貰い確率（一部勝ち含む）が高い、0/6や0/9のように1点差勝ちで全勝ちになるラインで本命勝率が高い、も加点</li><li>データが少ない試合・ELは控えめ。代表ウィーク明けの重いハンデはブレ大として減点</li><li>★3以上を推奨、★2以下は見送り</li></ul>" +
-      "<h3>逆（バック）</h3><p>当面は原則推奨しません。例外として、本ハンデが推定より <b>" + st.back_heavy + "分以上</b> 重く、逆NG条件（格下の得点力不足、ホームで点の取れる本命×アウェイで点が取れない格下、強豪の敗戦直後のホーム戦、欧州カップの上位本命×格下）に当てはまらないときだけ★を付けます。本命に確定的な不安材料（AI調査）＋格下が強いときは最大★4。</p>" +
+      "<h3>判定（出し/バック）と★</h3><p>本ハンデは推定ラインから大きく動かない前提で、推定ハンデそのもので必ず「出し」か「バック」のどちらかに決めます（見送り・「○段下がったら」のような条件付きはなし）。★はその判定の自信度です。</p><ul><li>出し寄り：そのラインでの出しの勝ち換算、大勝チェック（本命の得点力・守備、格下の攻撃不足・守備崩壊、本命の好調、休養差）、出しの貰い確率、1点差勝ちで全勝ちになるライン（0/6・0/9など）、逆NG条件</li><li>バック寄り：格下にも力がある、本命の不調、格下の好調、バックの貰い確率、EL・カップ戦、代表ウィーク明けの重いハンデ</li><li>データが少ない試合は★3まで、EL・カップ戦は★4まで</li></ul>" +
+
       "<h3>アプリとして使う（iPhone）</h3><p>Safariでこのページを開き、共有ボタン →「ホーム画面に追加」。以後はアイコンから全画面で開けます。収支の記録はアプリの中に保存されるので、記録は必ずアイコンから開いて行ってください（Safariで開いたページとは保存場所が別です）。アイコンを削除すると記録も消えるので、収支タブの「ファイルに保存」でときどきバックアップを取ってください。</p>" +
       "<h3>収支の記録</h3><p>予想タブの各試合の「🧾 買った」から、ハンデ・出しの側・買い目（出し側/バック側）・金額を記録（金額は万円単位：1なら¥10,000、3なら¥30,000）。結果が出ると自動で精算します（勝ちは10%控除、一部勝ち・一部負け込み）。結果は朝6時・18時の更新に加えて、毎朝7:15ごろに「結果だけ更新」で反映されます（早朝キックオフの試合も含めて、ほぼすべてこの時点で反映）。結果が出ない試合は収支タブで手入力もできます。今週・前週・前々週（1週間＝日曜の夜〜翌週日曜の朝）と累計の収支・回収率、週ごとの表、日ごとの記録、累計の推移グラフを表示します。</p>" +
       "<h3>まとめ（note用）</h3><p>まとめタブで、載せたい試合に「出し・バック・見送り」をタップ。チェックした試合だけが、リーグ別・キックオフ順の見やすい文章になります。「まとめてコピー」でnoteに貼り付け、「▼▼▼ ここから有料 ▼▼▼」の位置に有料ラインを引いてください。前書き・後書き・載せる項目・有料ラインの位置は「まとめ文の設定」で変えられます（保存されます）。公開後はnoteのURLを入れて「Xの投稿画面を開く」で告知できます（API不要・無料）。</p>" +

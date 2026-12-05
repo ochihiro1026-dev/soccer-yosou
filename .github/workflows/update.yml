@@ -12,7 +12,7 @@ on:
   workflow_dispatch:         # Actions 画面の「Run workflow」で手動実行（待たずにすぐ更新）
   push:
     branches: [main]
-    paths: ["scripts/**", ".github/workflows/**", "!.github/workflows/results.yml"]
+    paths: ["scripts/**", ".github/workflows/**", "!.github/workflows/results.yml", "!.github/workflows/probe.yml"]
 
 permissions:
   contents: write
@@ -75,6 +75,7 @@ jobs:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           STRICT_BUMP: ${{ vars.STRICT_BUMP }}

@@ -73,46 +73,39 @@
   function round(x) { return Math.floor(x + 0.5); }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
 
-  // analysis.rate() と同じ
-  function rate(dist, k, ctx, isActual, payout, backHeavy) {
-    backHeavy = backHeavy == null ? 4 : backHeavy;
+  // analysis.rate() と同じ：そのハンデで「出し」か「バック」かを必ず決める（見送り・条件付きの判定はしない）
+  function starsOf(conf) { return conf < 0.35 ? 1 : conf < 0.8 ? 2 : conf < 1.3 ? 3 : conf < 1.8 ? 4 : 5; }
+  function rate(dist, k, ctx, isActual, payout) {
     const d = metrics(dist, k, "dashi", payout), b = metrics(dist, k, "back", payout);
-    const reasons = [];
-    let s = 2.0 + clamp(d.win_equiv * 12, -1.5, 1.5);
+    const pro = [], con = [];
+    let L = 0.3;
+    L += clamp(d.win_equiv * 12, -1.5, 1.5);
+    if (d.win_equiv > 0.02) pro.push("このラインは出し有利（勝ち換算" + (d.win_equiv * 100 >= 0 ? "+" : "") + (d.win_equiv * 100).toFixed(1) + "%）");
+    else if (d.win_equiv < -0.02) con.push("このラインは出しに厳しい（勝ち換算" + (d.win_equiv * 100).toFixed(1) + "%）");
     const c = ctx.c || 0;
-    if (c >= 4) { s += 1.25; reasons.push("大勝チェック" + c + "項目に該当"); }
-    else if (c === 3) { s += 0.75; reasons.push("大勝チェック3項目に該当"); }
-    else if (c === 2) { s += 0.25; reasons.push("大勝チェック2項目に該当"); }
-    if (d.get >= 0.62) { s += 0.5; reasons.push("出しの貰い確率" + Math.round(d.get * 100) + "%（一部勝ち含む）"); }
-    else if (d.get >= 0.56) { s += 0.25; reasons.push("出しの貰い確率" + Math.round(d.get * 100) + "%（一部勝ち含む）"); }
-    if (k < 10 && (ctx.p_fav_win || 0) >= 0.55) {
-      s += 0.5; reasons.push("1点差勝ちで全勝ちのライン（本命勝率" + Math.round(ctx.p_fav_win * 100) + "%）");
-    }
+    if (c >= 4) { L += 1.25; pro.push("大勝チェック" + c + "項目に該当"); }
+    else if (c === 3) { L += 0.75; pro.push("大勝チェック3項目に該当"); }
+    else if (c === 2) { L += 0.25; pro.push("大勝チェック2項目に該当"); }
+    if (d.get >= 0.62) { L += 0.3; pro.push("出しの貰い確率" + Math.round(d.get * 100) + "%（一部勝ち含む）"); }
+    if (b.get >= 0.62) { L -= 0.3; con.push("バックの貰い確率" + Math.round(b.get * 100) + "%（一部勝ち含む）"); }
+    if (k < 10 && (ctx.p_fav_win || 0) >= 0.55) { L += 0.4; pro.push("1点差勝ちで全勝ちのライン（本命勝率" + Math.round(ctx.p_fav_win * 100) + "%）"); }
+    const ng = ctx.back_ng || 0;
+    if (ng) { L += 0.2 * ng; pro.push("逆NG条件に" + ng + "つ該当"); }
+    if (ctx.dog_strong) { L -= 0.4; con.push("格下にも力がある（上位・得点力あり）"); }
+    const fw = ctx.fav_w, dw = ctx.dog_w;
+    if (fw != null && fw <= 1) { L -= 0.4; con.push("本命が不調（直近5試合" + fw + "勝）"); }
+    if (dw != null && dw >= 3) { L -= 0.3; con.push("格下が好調（直近5試合" + dw + "勝）"); }
     let cap = 5;
-    if (ctx.info_low) { s -= 0.5; cap = Math.min(cap, 3); reasons.push("データが少ないので確信度を下げた"); }
-    if (ctx.league === "EL" || ctx.cup) { s -= 0.25; cap = Math.min(cap, 4); }
-    if (ctx.intl_after && k >= 20) { s -= 0.25; reasons.push("代表ウィーク明けで重いハンデはブレ大"); }
-    if (ctx.fav_concern) { s -= 1.0; reasons.push("本命に確定的な不安材料（AI調査）"); }
-    s += clamp(ctx.ai_adj || 0, -1, 1);
-    const dashiStars = clamp(round(s), 1, cap);
-
-    let backStars = 0;
-    const heavy = k - (ctx.k_est == null ? k : ctx.k_est);
-    if (isActual && heavy >= backHeavy && (ctx.back_ng || 0) === 0) {
-      let sb = 2.0 + clamp(b.win_equiv * 12, -1.0, 1.5);
-      if (ctx.dog_strong) sb += 0.5;
-      if (ctx.fav_concern) sb += 1.0;
-      const bcap = ctx.fav_concern && ctx.dog_strong ? 4 : 3;
-      backStars = clamp(round(sb), 1, bcap);
-    }
-    let side, stars;
-    if (backStars >= 3 && backStars > dashiStars) {
-      side = "back"; stars = backStars; reasons.unshift("本ハンデが推定より" + heavy + "分重い（逆の例外条件）");
-    } else if (dashiStars >= 3) { side = "dashi"; stars = dashiStars; }
-    else { side = "pass"; stars = dashiStars; }
-    if (d.win_equiv > 0.03) reasons.push("このラインは出し有利（勝ち換算" + (d.win_equiv * 100 >= 0 ? "+" : "") + (d.win_equiv * 100).toFixed(1) + "%）");
-    else if (d.win_equiv < -0.03) reasons.push("このラインは出しに厳しい（勝ち換算" + (d.win_equiv * 100).toFixed(1) + "%）");
-    return { side: side, stars: stars, dashi_stars: dashiStars, back_stars: backStars, reasons: reasons, dashi: d, back: b };
+    if (ctx.league === "EL" || ctx.cup) { L -= 0.3; cap = 4; con.push("ELやカップ戦は本命が崩れやすい"); }
+    if (ctx.intl_after && k >= 20) { L -= 0.25; con.push("代表ウィーク明けで重いハンデはブレ大"); }
+    if (ctx.fav_concern) { L -= 1.0; con.push("本命に確定的な不安材料（AI調査）"); }
+    L += clamp(ctx.ai_adj || 0, -1, 1);
+    if (ctx.info_low) cap = Math.min(cap, 3);
+    const side = L >= 0 ? "dashi" : "back";
+    const stars = clamp(starsOf(Math.abs(L)), 1, cap);
+    const reasons = side === "dashi" ? pro.concat(con) : con.concat(pro);
+    if (ctx.info_low) reasons.push("データが少ないので★は3まで");
+    return { side: side, stars: stars, lean: Math.round(L * 1000) / 1000, dashi_stars: side === "dashi" ? stars : 1, back_stars: side === "back" ? stars : 0, reasons: reasons, dashi: d, back: b };
   }
 
   function flip(dist) { return dist.slice().reverse(); }

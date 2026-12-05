@@ -137,6 +137,13 @@ def fd_matches(key, code):
     return _fd(f"/competitions/{code}/matches", key) or {}
 
 
+def fd_scorers(key, code):
+    """得点ランキング（得点源の欠場チェック用）。"""
+    if MOCK_DIR:
+        return _mock(f"fd_competitions_{code}_scorers.json") or {}
+    return _fd(f"/competitions/{code}/scorers?limit=60", key) or {}
+
+
 # ---------------- ESPN（カップ戦・EL の日程。キー不要）
 
 ESPN_BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"

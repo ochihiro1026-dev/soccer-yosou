@@ -4,7 +4,6 @@
 from datetime import datetime, timezone
 
 import jp_handicap as jh
-from config import BACK_HEAVY
 
 # ---------------------------------------------------------------- football-data の整理
 
@@ -206,71 +205,77 @@ def _round(x):
     return int(math.floor(x + 0.5))
 
 
+def _stars(conf):
+    return 1 if conf < 0.35 else 2 if conf < 0.8 else 3 if conf < 1.3 else 4 if conf < 1.8 else 5
+
+
 def rate(dist, k, ctx, is_actual=False, payout=1.90):
+    """そのハンデで「出し」か「バック」かを必ず決める（見送り・条件付きの判定はしない）。
+    傾き L > 0 なら出し、L < 0 ならバック。|L| を★（自信度）にする。handicap.js の rate() と同じ計算。"""
     d = jh.metrics(dist, k, "dashi", payout)
     b = jh.metrics(dist, k, "back", payout)
-    reasons = []
-
-    s = 2.0 + max(-1.5, min(1.5, d["win_equiv"] * 12))
+    pro, con = [], []  # 出し寄りの理由 / バック寄りの理由
+    L = 0.3  # 振り返りで本命がハンデを越えることが多かった分のわずかな出し寄り
+    we = max(-1.5, min(1.5, d["win_equiv"] * 12))
+    L += we
+    if d["win_equiv"] > 0.02:
+        pro.append(f"このラインは出し有利（勝ち換算{d['win_equiv']*100:+.1f}%）")
+    elif d["win_equiv"] < -0.02:
+        con.append(f"このラインは出しに厳しい（勝ち換算{d['win_equiv']*100:+.1f}%）")
     c = ctx.get("c", 0)
     if c >= 4:
-        s += 1.25
-        reasons.append(f"大勝チェック{c}項目に該当")
+        L += 1.25
+        pro.append(f"大勝チェック{c}項目に該当")
     elif c == 3:
-        s += 0.75
-        reasons.append("大勝チェック3項目に該当")
+        L += 0.75
+        pro.append("大勝チェック3項目に該当")
     elif c == 2:
-        s += 0.25
-        reasons.append("大勝チェック2項目に該当")
+        L += 0.25
+        pro.append("大勝チェック2項目に該当")
     if d["get"] >= 0.62:
-        s += 0.5
-        reasons.append(f"出しの貰い確率{d['get']*100:.0f}%（一部勝ち含む）")
-    elif d["get"] >= 0.56:
-        s += 0.25
-        reasons.append(f"出しの貰い確率{d['get']*100:.0f}%（一部勝ち含む）")
+        L += 0.3
+        pro.append(f"出しの貰い確率{d['get']*100:.0f}%（一部勝ち含む）")
+    if b["get"] >= 0.62:
+        L -= 0.3
+        con.append(f"バックの貰い確率{b['get']*100:.0f}%（一部勝ち含む）")
     if k < 10 and ctx.get("p_fav_win", 0) >= 0.55:
-        s += 0.5
-        reasons.append(f"1点差勝ちで全勝ちのライン（本命勝率{ctx['p_fav_win']*100:.0f}%）")
+        L += 0.4
+        pro.append(f"1点差勝ちで全勝ちのライン（本命勝率{ctx['p_fav_win']*100:.0f}%）")
+    ng = ctx.get("back_ng", 0)
+    if ng:
+        L += 0.2 * ng
+        pro.append(f"逆NG条件に{ng}つ該当")
+    if ctx.get("dog_strong"):
+        L -= 0.4
+        con.append("格下にも力がある（上位・得点力あり）")
+    fw, dw = ctx.get("fav_w"), ctx.get("dog_w")
+    if fw is not None and fw <= 1:
+        L -= 0.4
+        con.append(f"本命が不調（直近5試合{fw}勝）")
+    if dw is not None and dw >= 3:
+        L -= 0.3
+        con.append(f"格下が好調（直近5試合{dw}勝）")
     cap = 5
-    if ctx.get("info_low"):
-        s -= 0.5
-        cap = min(cap, 3)
-        reasons.append("データが少ないので確信度を下げた")
     if ctx.get("league") == "EL" or ctx.get("cup"):
-        s -= 0.25
-        cap = min(cap, 4)
+        L -= 0.3
+        cap = 4
+        con.append("ELやカップ戦は本命が崩れやすい")
     if ctx.get("intl_after") and k >= 20:
-        s -= 0.25
-        reasons.append("代表ウィーク明けで重いハンデはブレ大")
+        L -= 0.25
+        con.append("代表ウィーク明けで重いハンデはブレ大")
     if ctx.get("fav_concern"):
-        s -= 1.0
-        reasons.append("本命に確定的な不安材料（AI調査）")
-    s += max(-1, min(1, ctx.get("ai_adj", 0)))
-    dashi_stars = max(1, min(cap, _round(s)))
-
-    back_stars = 0
-    heavy = k - ctx.get("k_est", k)
-    if is_actual and heavy >= BACK_HEAVY and ctx.get("back_ng", 0) == 0:
-        sb = 2.0 + max(-1.0, min(1.5, b["win_equiv"] * 12))
-        if ctx.get("dog_strong"):
-            sb += 0.5
-        if ctx.get("fav_concern"):
-            sb += 1.0
-        bcap = 4 if (ctx.get("fav_concern") and ctx.get("dog_strong")) else 3
-        back_stars = max(1, min(bcap, _round(sb)))
-
-    if back_stars >= 3 and back_stars > dashi_stars:
-        side, stars = "back", back_stars
-        reasons.insert(0, f"本ハンデが推定より{heavy}分重い（逆の例外条件）")
-    elif dashi_stars >= 3:
-        side, stars = "dashi", dashi_stars
-    else:
-        side, stars = "pass", dashi_stars
-    if d["win_equiv"] > 0.03:
-        reasons.append(f"このラインは出し有利（勝ち換算{d['win_equiv']*100:+.1f}%）")
-    elif d["win_equiv"] < -0.03:
-        reasons.append(f"このラインは出しに厳しい（勝ち換算{d['win_equiv']*100:+.1f}%）")
-    return {"side": side, "stars": stars, "dashi_stars": dashi_stars, "back_stars": back_stars,
+        L -= 1.0
+        con.append("本命に確定的な不安材料（AI調査）")
+    L += max(-1, min(1, ctx.get("ai_adj", 0)))
+    if ctx.get("info_low"):
+        cap = min(cap, 3)
+    side = "dashi" if L >= 0 else "back"
+    stars = max(1, min(cap, _stars(abs(L))))
+    reasons = (pro + con) if side == "dashi" else (con + pro)
+    if ctx.get("info_low"):
+        reasons.append("データが少ないので★は3まで")
+    return {"side": side, "stars": stars, "lean": round(L, 3),
+            "dashi_stars": stars if side == "dashi" else 1, "back_stars": stars if side == "back" else 0,
             "reasons": reasons, "dashi": _slim(d), "back": _slim(b)}
 
 

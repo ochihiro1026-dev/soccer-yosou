@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import ai_notes  # noqa: E402
+import injuries  # noqa: E402
 import analysis as an  # noqa: E402
 import history as hs  # noqa: E402
 import jp_handicap as jh  # noqa: E402
@@ -106,7 +107,7 @@ def team_block(name_en, fd_team, tables, forms, cal, kickoff, venue, cl_ids):
     rest, nxt, prev_info, next_info = an.rest_days(cal, tid, kickoff) if tid is not None else (None, None, None, None)
     vrec = (tab or {}).get(venue)
     return {
-        "name_ja": ja, "name_en": name_en, "aliases": aliases, "fd_id": tid,
+        "name_ja": ja, "name_en": name_en, "aliases": aliases, "fd_id": tid, "fd_name": fd_team.get("name"),
         "rank": (tab or {}).get("rank"), "n": (tab or {}).get("n"), "pts": (tab or {}).get("pts"),
         "played": (tab or {}).get("played"), "w": (tab or {}).get("w"), "d": (tab or {}).get("d"),
         "l": (tab or {}).get("l"), "gf": (tab or {}).get("gf"), "ga": (tab or {}).get("ga"),
@@ -174,7 +175,9 @@ def analyze(ev, lg, fd_match, ctx_data, slate):
 
     ctx = {"c": chk["count"], "p_fav_win": round(p_fav, 4), "info_low": info_low, "league": code,
            "intl_after": intl_after, "fav_concern": False, "dog_strong": an.dog_strong(dt),
-           "back_ng": len(bng), "ai_adj": 0, "k_est": k_est, "cup": is_cup}
+           "back_ng": len(bng), "ai_adj": 0, "k_est": k_est, "cup": is_cup,
+           "fav_w": ft["form"].count("W") if ft.get("form") else None,
+           "dog_w": dt["form"].count("W") if dt.get("form") else None}
     rating = an.rate(dist, k_est, ctx, is_actual=False, payout=PAYOUT_RATE)
 
     pin = next((b for b in books if b["key"] == "pinnacle"), None)
@@ -206,6 +209,7 @@ def main():
     fd_key = os.environ.get("FOOTBALL_DATA_KEY", "").strip()
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     anthropic_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    af_key = os.environ.get("API_FOOTBALL_KEY", "").strip()
     webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     site_url = os.environ.get("SITE_URL", "").strip()
     if not odds_key and not src.MOCK_DIR:
@@ -303,6 +307,26 @@ def main():
     matches.sort(key=lambda m: (m["kickoff"], m["league"]))
     print(f"[INFO] 分析した試合: {len(matches)}")
 
+    # 3.5) 欠場・出場停止・出場微妙・復帰見込み（API-Football）＋得点源（football-data の得点ランキング）
+    if (af_key or src.MOCK_DIR) and matches:
+        scorers = {}
+        if fd_key or src.MOCK_DIR:
+            codes = sorted({lg[3] for lg in active if lg[3]} | {c[3] for c in active_cups})
+            for code in codes:
+                for s_ in (src.fd_scorers(fd_key, code) or {}).get("scorers", []):
+                    tid, g = (s_.get("team") or {}).get("id"), s_.get("goals") or 0
+                    if tid is not None and g >= 2:
+                        scorers.setdefault(tid, {})[(s_.get("player") or {}).get("name", "")] = g
+        injuries.build(matches, slate, now, af_key, os.path.join(DATA, "injury_cache.json"), scorers, now.hour < 12)
+        for m in matches:
+            ab = m.get("absences") or {}
+            for side, team in (("home", m["home"]), ("away", m["away"])):
+                role = "本命" if (side == "home") == (m["fav"] == "h") else "格下"
+                for p in ab.get(side, []):
+                    if p["kind"] in ("out", "susp") and (p.get("goals") or 0) >= 3:
+                        m["flags"].append(f"{role}（{team['name_ja']}）の得点源 {p['name']}（{p['goals']}点）が欠場")
+        print(f"[INFO] 欠場情報: {injuries.status['state']} / API-Football 使用 {injuries.status['calls']}回・残り {injuries.status['remaining']}")
+
     # 4) AI（任意）
     ai_status = "未使用（AIキー未設定）"
     hours = {h.strip() for h in AI_RUN_HOURS.split(",")}
@@ -339,6 +363,7 @@ def main():
         "status": {"odds": src.status["odds"], "football_data": src.status["football_data"],
                    "odds_remaining": src.status["odds_remaining"], "ai": ai_status, "espn": src.status["espn"],
                    "espn_detail": src.status.get("espn_detail"),
+                   "injuries": injuries.status["state"], "af_remaining": injuries.status["remaining"],
                    "warnings": src.status["warnings"][:10]},
         "matches": matches,
     }
@@ -565,7 +590,7 @@ def prune_archive(now):
 def notify(webhook, payload, site_url):
     if not webhook:
         return
-    picks = [m for m in payload["matches"] if m["rating"]["side"] != "pass" and m["rating"]["stars"] >= 4]
+    picks = [m for m in payload["matches"] if m["rating"]["stars"] >= 4]
     lines = [f"⚽ 予想を更新しました（{payload['generated_jst']}）", f"{payload['slate_label']}：{len(payload['matches'])}試合"]
     for m in picks[:8]:
         fav = m["home"] if m["fav"] == "h" else m["away"]
@@ -573,7 +598,7 @@ def notify(webhook, payload, site_url):
         lines.append(f"・{'★' * m['rating']['stars']} {m['home']['name_ja']}×{m['away']['name_ja']} "
                      f"{fav['name_ja']}<{m['line']['est_label']}> {side}（{m['kickoff_jst']}）")
     if not picks:
-        lines.append("★4以上の推奨はありません（本ハンデを入れると再計算できます）")
+        lines.append("★4以上の試合はありません")
     if site_url:
         lines.append(site_url)
     req = urllib.request.Request(webhook, data=json.dumps({"content": "\n".join(lines)}).encode("utf-8"),

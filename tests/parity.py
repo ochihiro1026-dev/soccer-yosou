@@ -8,7 +8,7 @@ cases = []
 for m in d["matches"]:
     for k in sorted({m["line"]["est"], m["line"]["est"] + 4, m["line"]["est"] + 8, max(0, m["line"]["est"] - 3), random.randint(0, 60)}):
         for actual in (False, True):
-            ctx = dict(m["ctx"]); ctx["fav_concern"] = random.random() < 0.3; ctx["dog_strong"] = random.random() < 0.5; ctx["back_ng"] = random.choice([0, 0, 1])
+            ctx = dict(m["ctx"]); ctx["fav_concern"] = random.random() < 0.3; ctx["dog_strong"] = random.random() < 0.5; ctx["back_ng"] = random.choice([0, 0, 1]); ctx["fav_w"] = random.choice([None, 0, 1, 2, 3, 4]); ctx["dog_w"] = random.choice([None, 0, 1, 2, 3])
             r = an.rate(m["margin"], k, ctx, actual, 1.90)
             cases.append({"dist": m["margin"], "k": k, "ctx": ctx, "actual": actual,
                           "py": {"side": r["side"], "stars": r["stars"], "ds": r["dashi_stars"], "bs": r["back_stars"], "reasons": r["reasons"],
@@ -16,7 +16,7 @@ for m in d["matches"]:
 js = r"""
 const JH = require('./docs/js/handicap.js'); const cases = JSON.parse(require('fs').readFileSync(0,'utf8'));
 let bad = 0;
-for (const c of cases) { const r = JH.rate(c.dist, c.k, c.ctx, c.actual, 1.90, 4);
+for (const c of cases) { const r = JH.rate(c.dist, c.k, c.ctx, c.actual, 1.90);
   const js = {side:r.side, stars:r.stars, ds:r.dashi_stars, bs:r.back_stars, reasons:r.reasons, we:+r.dashi.win_equiv.toFixed(6), get:+r.dashi.get.toFixed(6), label: JH.label(c.k)};
   for (const key of Object.keys(js)) { if (JSON.stringify(js[key]) !== JSON.stringify(c.py[key]) && !(typeof js[key]==='number' && Math.abs(js[key]-c.py[key])<1e-4)) { bad++; if (bad<5) console.log('MISMATCH', key, JSON.stringify(js[key]), JSON.stringify(c.py[key])); } }
   if (JH.parse(JH.label(c.k)) !== c.k) bad++;

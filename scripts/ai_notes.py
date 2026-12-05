@@ -109,7 +109,7 @@ def run(matches, anthropic_key="", gemini_key="", max_matches=12):
     """matches を優先度順に並べた上位だけ調べる。{match_id: note} を返す。"""
     if not (anthropic_key or gemini_key):
         return {}, "AIキー未設定"
-    targets = sorted(matches, key=lambda m: (-m["rating"]["dashi_stars"], m["kickoff"]))[:max_matches]
+    targets = sorted(matches, key=lambda m: (-m["rating"]["stars"], m["kickoff"]))[:max_matches]
     notes, status = {}, "OK"
     for i in range(0, len(targets), BATCH):
         batch = targets[i:i + BATCH]
