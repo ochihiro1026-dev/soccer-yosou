@@ -9,6 +9,10 @@ for m in d["matches"]:
     for k in sorted({m["line"]["est"], m["line"]["est"] + 4, m["line"]["est"] + 8, max(0, m["line"]["est"] - 3), random.randint(0, 60)}):
         for actual in (False, True):
             ctx = dict(m["ctx"]); ctx["fav_concern"] = random.random() < 0.3; ctx["dog_strong"] = random.random() < 0.5; ctx["back_ng"] = random.choice([0, 0, 1]); ctx["fav_w"] = random.choice([None, 0, 1, 2, 3, 4]); ctx["dog_w"] = random.choice([None, 0, 1, 2, 3])
+            ctx["fav_home"] = random.random() < 0.6; ctx["fav_rest"] = random.choice([None, 2, 3, 4, 7, 14]); ctx["dog_rest"] = random.choice([None, 3, 4, 7, 14])
+            ctx["fav_euro_gap"] = random.choice([None, None, 3, 4, 5]); ctx["fav_euro_comp"] = random.choice(["CL", "EL"]); ctx["cup"] = random.random() < 0.15
+            ctx["k_fair"] = m["line"]["fair"]; ctx["intl_after"] = random.random() < 0.15
+            ctx["league"] = random.choice([ctx.get("league"), "PL", "EL", "CDR"])
             r = an.rate(m["margin"], k, ctx, actual, 1.90)
             cases.append({"dist": m["margin"], "k": k, "ctx": ctx, "actual": actual,
                           "py": {"side": r["side"], "stars": r["stars"], "ds": r["dashi_stars"], "bs": r["back_stars"], "reasons": r["reasons"],

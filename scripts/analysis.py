@@ -209,13 +209,69 @@ def _stars(conf):
     return 1 if conf < 0.35 else 2 if conf < 0.8 else 3 if conf < 1.3 else 4 if conf < 1.8 else 5
 
 
+BIG5 = {"PL", "PD", "SA", "BL1", "FL1"}
+EURO = {"CL", "EL", "ECL"}
+HEAVY = 4  # 本ハンデが公正ラインより 2段（4分）以上重い
+
+
+def back_conditions(k, ctx, is_actual=False):
+    """逆（バック）条件。ホームの本命だけが対象（11/17〜12/4の154試合の振り返りから）。
+    ①ラインが1〜1.9または2以上（1半〜1半9は単独では数えず、他と重なれば数える）
+    ②本命が中2日以内 ③本命が中3日以内に欧州戦を控える ④国内カップ戦
+    （本ハンデ入力時のみ）⑤本ハンデが公正ラインより2段以上重い"""
+    if not ctx.get("fav_home"):
+        return {"target": False, "n": 0, "items": []}
+    others = []
+    fr = ctx.get("fav_rest")
+    if fr is not None and fr <= 3:
+        others.append(f"②本命が中{max(0, fr - 1)}日")
+    eg = ctx.get("fav_euro_gap")
+    if eg is not None and eg <= 4:
+        others.append(f"③本命が中{max(0, eg - 1)}日で{ctx.get('fav_euro_comp') or '欧州戦'}")
+    if ctx.get("cup"):
+        others.append("④国内カップ戦")
+    kf = ctx.get("k_fair", ctx.get("k_est"))
+    if is_actual and kf is not None and k - kf >= HEAVY:
+        others.append("⑤本ハンデが公正より2段以上重い")
+    items = []
+    if 20 <= k <= 29 or k >= 40:
+        items.append(f"①ライン{jh.label(k)}")
+    elif 30 <= k <= 39 and others:
+        items.append(f"①ライン{jh.label(k)}（他と重なるので数える）")
+    items += others
+    return {"target": True, "n": len(items), "items": items}
+
+
 def rate(dist, k, ctx, is_actual=False, payout=1.90):
     """そのハンデで「出し」か「バック」かを必ず決める（見送り・条件付きの判定はしない）。
-    傾き L > 0 なら出し、L < 0 ならバック。|L| を★（自信度）にする。handicap.js の rate() と同じ計算。"""
+    ホームの本命で逆条件に1個以上当てはまれば逆（バック）をはっきり推奨し、★は件数と逆の期待値で決める。
+    それ以外は出しで、★は出し寄り・バック寄りの材料の差（L）で決める。handicap.js の rate() と同じ計算。"""
     d = jh.metrics(dist, k, "dashi", payout)
     b = jh.metrics(dist, k, "back", payout)
-    pro, con = [], []  # 出し寄りの理由 / バック寄りの理由
-    L = 0.3  # 振り返りで本命がハンデを越えることが多かった分のわずかな出し寄り
+    bc = back_conditions(k, ctx, is_actual)
+    info_low = bool(ctx.get("info_low"))
+    if bc["n"] >= 1:
+        n = bc["n"]
+        if n >= 2:
+            stars = 4 if b["ev"] > 0 else 3
+        else:
+            stars = 3 if b["ev"] >= 0.03 else 2
+        if info_low:
+            stars = min(stars, 3)
+        reasons = [f"逆条件に{n}個該当：" + "・".join(bc["items"]),
+                   "振り返り（11/17〜12/4）：逆条件1個以上で逆37勝17敗、2個以上で逆14勝3敗",
+                   f"逆の期待値{b['ev'] * 100:+.1f}%（払戻{payout:.2f}）"]
+        if info_low:
+            reasons.append("データが少ないので★は3まで")
+        return {"side": "back", "stars": stars, "lean": -float(n), "bc": bc,
+                "dashi_stars": 1, "back_stars": stars, "reasons": reasons, "dashi": _slim(d), "back": _slim(b)}
+
+    pro, con = [], []
+    if bc["target"]:
+        pro.append("逆条件0個のホームの本命（振り返りで出し24勝16敗）")
+        if 30 <= k <= 39:
+            pro.append("1半台のラインは単独では逆条件にしない（単独だと出しが5試合中4勝）")
+    L = 0.3 if bc["target"] else 0.0
     we = max(-1.5, min(1.5, d["win_equiv"] * 12))
     L += we
     if d["win_equiv"] > 0.02:
@@ -235,12 +291,20 @@ def rate(dist, k, ctx, is_actual=False, payout=1.90):
     if d["get"] >= 0.62:
         L += 0.3
         pro.append(f"出しの貰い確率{d['get']*100:.0f}%（一部勝ち含む）")
-    if b["get"] >= 0.62:
-        L -= 0.3
-        con.append(f"バックの貰い確率{b['get']*100:.0f}%（一部勝ち含む）")
     if k < 10 and ctx.get("p_fav_win", 0) >= 0.55:
         L += 0.4
         pro.append(f"1点差勝ちで全勝ちのライン（本命勝率{ctx['p_fav_win']*100:.0f}%）")
+    fr, dr = ctx.get("fav_rest"), ctx.get("dog_rest")
+    if ctx.get("league") in BIG5 and fr is not None and dr is not None and fr >= 4 and fr >= dr:
+        L += 0.4
+        pro.append(f"リーグ戦で本命が中{fr - 1}日・休養が格下以上（振り返りで出し64%）")
+    if ctx.get("intl_after") and ctx.get("league") in BIG5:
+        L += 0.3
+        pro.append("代表明けで国内戦の本命（振り返りで出し61%）")
+    kf = ctx.get("k_fair", ctx.get("k_est"))
+    if is_actual and not ctx.get("fav_home") and kf is not None and k - kf >= HEAVY:
+        L += 0.2
+        pro.append("アウェイの本命で本ハンデが公正より2段以上重い（振り返りで出し55%）")
     ng = ctx.get("back_ng", 0)
     if ng:
         L += 0.2 * ng
@@ -260,23 +324,20 @@ def rate(dist, k, ctx, is_actual=False, payout=1.90):
         L -= 0.3
         cap = 4
         con.append("ELやカップ戦は本命が崩れやすい")
-    if ctx.get("intl_after") and k >= 20:
-        L -= 0.25
-        con.append("代表ウィーク明けで重いハンデはブレ大")
     if ctx.get("fav_concern"):
         L -= 1.0
         con.append("本命に確定的な不安材料（AI調査）")
     L += max(-1, min(1, ctx.get("ai_adj", 0)))
-    if ctx.get("info_low"):
+    if info_low:
         cap = min(cap, 3)
-    side = "dashi" if L >= 0 else "back"
-    stars = max(1, min(cap, _stars(abs(L))))
-    reasons = (pro + con) if side == "dashi" else (con + pro)
-    if ctx.get("info_low"):
+    stars = max(1, min(cap, _stars(L) if L > 0 else 1))
+    reasons = pro + con
+    if not bc["target"]:
+        reasons.insert(0, "逆条件の対象外（アウェイの本命）")
+    if info_low:
         reasons.append("データが少ないので★は3まで")
-    return {"side": side, "stars": stars, "lean": round(L, 3),
-            "dashi_stars": stars if side == "dashi" else 1, "back_stars": stars if side == "back" else 0,
-            "reasons": reasons, "dashi": _slim(d), "back": _slim(b)}
+    return {"side": "dashi", "stars": stars, "lean": round(L, 3), "bc": bc,
+            "dashi_stars": stars, "back_stars": 0, "reasons": reasons, "dashi": _slim(d), "back": _slim(b)}
 
 
 def _slim(m):

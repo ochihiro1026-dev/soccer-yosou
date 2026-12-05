@@ -48,8 +48,12 @@
 
   function evaluate(m, k, dashiSide, isActual) {
     let ctx = m.ctx;
-    if (dashiSide !== m.fav) ctx = Object.assign({}, m.ctx, { c: 0, p_fav_win: m.prob[dashiSide], k_est: k, back_ng: 0, dog_strong: false, fav_w: m.ctx.dog_w, dog_w: m.ctx.fav_w });
-    return JH.rate(distFor(m, dashiSide), k, ctx, isActual, DATA.settings.payout);
+    const flipped = dashiSide !== m.fav;
+    if (flipped) ctx = Object.assign({}, m.ctx, { c: 0, p_fav_win: m.prob[dashiSide], k_est: k, k_fair: null, back_ng: 0, dog_strong: false, fav_w: m.ctx.dog_w, dog_w: m.ctx.fav_w,
+      fav_home: false, fav_rest: m.ctx.dog_rest, dog_rest: m.ctx.fav_rest, fav_euro_gap: null, fav_euro_comp: null });
+    const r = JH.rate(distFor(m, dashiSide), k, ctx, isActual, DATA.settings.payout);
+    if (flipped && r.reasons[0] && r.reasons[0].indexOf("逆条件の対象外") === 0) r.reasons[0] = "逆条件の対象外（格下側を出しにした場合）";
+    return r;
   }
 
   function current(m) {
@@ -782,6 +786,14 @@
     const picks = fin.filter((r) => r.side !== "pass");
     const strong = picks.filter((r) => r.stars >= 3);
     const all = aggregate(strong.map((r) => r.settle));
+    // 逆条件の検証（12/6〜。ホームの本命が対象）
+    const withBc = picks.filter((r) => r.bc != null && r.settle_dashi != null);
+    const bcRows = withBc.length ? [
+      ["ホーム本命・逆条件0個（出し）", withBc.filter((r) => r.fav === "h" && r.bc === 0).map((r) => r.settle_dashi)],
+      ["ホーム本命・逆条件1個（逆）", withBc.filter((r) => r.fav === "h" && r.bc === 1).map((r) => -r.settle_dashi)],
+      ["ホーム本命・逆条件2個以上（逆）", withBc.filter((r) => r.fav === "h" && r.bc >= 2).map((r) => -r.settle_dashi)],
+      ["アウェイ本命（出し）", withBc.filter((r) => r.fav === "a").map((r) => r.settle_dashi)],
+    ].filter((x) => x[1].length).map((x) => aggRow(x[0], aggregate(x[1]))).join("") : "";
     const byStar = [5, 4, 3, 2, 1].map((s) => aggRow("★" + s, aggregate(picks.filter((r) => r.stars === s).map((r) => r.settle)))).join("") +
       aggRow("★3以上", all) + aggRow("全試合", aggregate(picks.map((r) => r.settle)));
     const lgs = LEAGUE_ORDER.filter((l) => picks.some((r) => r.league === l));
@@ -803,6 +815,8 @@
       '<div class="box"><div class="t">勝ち換算</div><div class="v ' + (all.sum >= 0 ? "win" : "lose") + '">' + (all.sum >= 0 ? "+" : "") + all.sum.toFixed(1) + "</div></div></div>" +
       '<div class="desc">推定ハンデで、締切前の最後の予想（18時更新）の判定（出し/バック）どおりにした場合の成績。勝ち換算は全勝ち=+1、4割勝ち=+0.4…の合計（手数料なし）。※12/5より前は「見送り」があった時期の記録です。</div>' +
       (picks.length ? '<table class="tb">' + TH + byStar + "</table>" + (bySide ? '<table class="tb">' + TH + bySide + "</table>" : "") + '<table class="tb">' + TH + byLg + "</table>" : "") +
+      '<div class="sec-t">逆条件の検証（12/6〜・推定ハンデ）</div>' +
+      (bcRows ? '<table class="tb">' + TH + bcRows + "</table>" : '<div class="desc">12/6以降の試合の結果が出ると、逆条件の個数ごとの成績がここに出ます（振り返り時点：1個以上で逆37勝17敗、2個以上で逆14勝3敗）。</div>') +
       '<div class="sec-t">本ハンデを入力した試合（この端末の記録）</div>' +
       (la.n ? '<table class="tb">' + TH + aggRow("本ハンデ", la) + "</table>" : '<div class="desc">予想タブで本ハンデを入れると、ここに実際のハンデでの成績が出ます。</div>') +
       '<div class="toolbar"><label><input type="checkbox" id="reviewAll"' + (reviewAll ? " checked" : "") + '> 12/5より前の「見送り」も表示</label></div>' +
@@ -835,7 +849,7 @@
     $("#guideBody").innerHTML =
       "<h3>更新のタイミング</h3><p>毎日 <b>6時ごろ</b> と <b>18時ごろ</b> に自動更新。その日の昼12時〜翌日昼12時にキックオフする試合（プレミア・ラ・リーガ・セリエA・ブンデス・リーグアン・CL・EL）が対象です。18時の更新が締切前の最新オッズです。</p>" +
       "<h3>推定ハンデ</h3><p>その時点のブックメーカーのオッズ（Pinnacle優先）から得点差の確率を出し、出しとバックがちょうど五分になるラインを推定ハンデとしています" + (st.strict_bump ? "（そこに <b>" + st.strict_bump + "分</b> 上乗せ）" : "（上乗せなし）") + "。18時の更新が締切に一番近いオッズです。</p>" +
-      "<h3>判定（出し/バック）と★</h3><p>本ハンデは推定ラインから大きく動かない前提で、推定ハンデそのもので必ず「出し」か「バック」のどちらかに決めます（見送り・「○段下がったら」のような条件付きはなし）。★はその判定の自信度です。</p><ul><li>出し寄り：そのラインでの出しの勝ち換算、大勝チェック（本命の得点力・守備、格下の攻撃不足・守備崩壊、本命の好調、休養差）、出しの貰い確率、1点差勝ちで全勝ちになるライン（0/6・0/9など）、逆NG条件</li><li>バック寄り：格下にも力がある、本命の不調、格下の好調、バックの貰い確率、EL・カップ戦、代表ウィーク明けの重いハンデ</li><li>データが少ない試合は★3まで、EL・カップ戦は★4まで</li></ul>" +
+      "<h3>判定（出し/バック）と★</h3><p>推定ハンデそのもので必ず「出し」か「バック」のどちらかに決めます（見送り・条件付きはなし）。★はその判定の自信度です。11/17〜12/4の154試合の振り返りから決めた条件で判定し、各試合の理由の1行目に<b>逆条件に何個当てはまるか</b>を書きます。</p><p><b>逆（バック）条件</b>（ホームの本命だけが対象）</p><ul><li>①ラインが1〜1.9、または2以上（1半〜1半9は単独では数えず、他の条件と重なれば数える）</li><li>②本命が中2日以内</li><li>③本命が中3日以内に欧州戦（CL・EL・ECL）を控える</li><li>④国内カップ戦</li><li>（本ハンデを入れたとき）⑤本ハンデが公正ラインより2段（4分）以上重い</li></ul><p>1個以上でバック（振り返りでは逆37勝17敗）。2個以上は逆★3、推定ラインでも逆の期待値がプラスなら★4（2個以上で逆14勝3敗）。1個は逆★2、期待値+3%以上なら★3。</p><p><b>それ以外は出し</b>。★は次の材料で決めます。</p><ul><li>出し寄り：逆条件0個のホームの本命（出し24勝16敗）、リーグ戦で本命が中3日以上かつ休養が格下以上（出し64%）、代表明けで国内戦の本命（出し61%）、アウェイの本命で本ハンデが公正より2段以上重い（出し55%）、そのラインでの出しの勝ち換算、大勝チェック、出しの貰い確率、1点差勝ちで全勝ちのライン（0/6・0/9など）</li><li>★を下げる材料：格下にも力がある、本命の不調、格下の好調、EL・カップ戦（★4まで）、データが少ない（★3まで）</li></ul><p>「公正より重いから逆」はホームの本命だけに使います。退場は試合前に読めないので判定に入れません。条件は結果を見てから組んだものなので、振り返りタブの「逆条件の検証」で今後の成績を確かめ続けます。</p>" +
       "<h3>詳細タブ（詳細予想・欠場）</h3><p>毎日13時15分ごろから（朝の振り返り・夜の本ハンデ予想とClaudeの利用枠がかぶらない時間）、Claudeが全試合について欠場・ターンオーバー・主審・海外メディアの予想・最新オッズなどを調べ、推定ラインで出しかバックかを決めて載せます（できた試合から順に表示）。順位・ホーム/アウェイ戦績・直近5試合・休養はサイトのデータをそのまま表示します。調べる量は、その日の試合数に応じて自動で調整します（試合が多い日は1試合あたりの検索を減らし、Claudeの利用枠を使い切らないようにしています）。欠場・出場停止・復帰の情報は、予想タブがごちゃごちゃしないよう、このタブにだけ表示します。予想タブのカードの「詳細予想・欠場を見る」から、その試合へ飛べます。</p>" +
       "<h3>欠場・出場停止・復帰（詳細タブ）</h3><p>プレミアのクラブが出る試合（CL・EL・国内カップも含む）はプレミア公式ファンタジー（FPL）の無料データ、それ以外はClaudeの詳細予想で調べた内容を、詳細タブに次の順で表示します。</p><ul><li><b>停止</b>：出場停止（その大会のみ）</li><li><b>欠場</b>：負傷など。理由・復帰見込み・何試合続けて欠場しているか</li><li><b>微妙</b>：出場微妙（出場確率）</li><li><b>復帰</b>：前の試合まで欠場していて、今回は出られる見込みの選手</li><li><b>長期離脱（織り込み済み）</b>：今季一度も出ていない、またはチームの試合の半分以上（最低4試合）続けて欠場している選手。その状態で戦い続けているのが今のチーム力なので、小さく分けて表示します</li></ul><p>上の色付きの札で「主力欠場2人（FW1・MF1）」のように、主力が何人・どのポジションでいないかをまとめます。発表済みの欠場はオッズ（＝推定ハンデ）に織り込まれているので、★の計算には入れていません。</p>" +
 
@@ -991,6 +1005,15 @@
       (src ? '<details><summary>参照した記事・データ</summary><div class="dbody dt-src">' + src + "</div></details>" : "") +
       "</article>";
   }
+  const EURO = { CL: 1, EL: 1, ECL: 1 };
+  function fillCtx(m) {
+    const c = m.ctx;
+    if (c.fav_home !== undefined) return;
+    const ft = m.fav === "h" ? m.home : m.away, dt = m.fav === "h" ? m.away : m.home;
+    const nc = (ft.next_match || {}).comp;
+    Object.assign(c, { fav_home: m.fav === "h", fav_rest: ft.rest != null ? ft.rest : null, dog_rest: dt.rest != null ? dt.rest : null,
+      k_fair: m.line.fair, fav_euro_gap: EURO[nc] ? ft.next_gap : null, fav_euro_comp: EURO[nc] ? nc : null });
+  }
   function applyDetailAbsences() {
     const dm = (DETAIL && DETAIL.matches) || {};
     DATA.matches.forEach((m) => {
@@ -1007,6 +1030,7 @@
       fetch("data/history.json" + t).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]).then(([d, h]) => {
       DATA = d; HIST = h;
+      DATA.matches.forEach(fillCtx);
       selLeagues = new Set(LS.get("sy:leagues") || []);
       HIST_BY_ID = {};
       ((h && h.records) || []).forEach((r) => { HIST_BY_ID[r.id] = r; });

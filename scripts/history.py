@@ -38,10 +38,26 @@ def upsert(hist, matches, now):
             "fav": m["fav"], "k_est": m["line"]["est"], "k_fair": m["line"]["fair"],
             "side": m["rating"]["side"], "stars": m["rating"]["stars"],
             "p_fav": round(m["prob"][m["fav"]], 3), "predicted_at": now.isoformat(timespec="minutes"),
+            # 逆条件の検証用（12/6〜）。ホームの本命だけが対象
+            "bc": (m["rating"].get("bc") or {}).get("n"), "bc_items": (m["rating"].get("bc") or {}).get("items"),
         })
+        ab = _abs_summary(m.get("absences"))
+        if ab:
+            rec["abs"] = ab  # 試合前の欠場（主力）を記録し、あとで「人」の要因を偏りなく比べられるようにする
         if m["id"] not in by_id:
             hist["records"].append(rec)
             by_id[m["id"]] = rec
+
+
+def _abs_summary(ab):
+    """主力の欠場・出場停止・出場微妙・復帰（長期離脱を除く）を短く記録。"""
+    if not ab:
+        return None
+    out = {"src": ab.get("src")}
+    for side in ("home", "away"):
+        rows = [p for p in ab.get(side, []) if p.get("kind") != "long" and (p.get("key") or not ab.get("keyed", ab.get("src") == "FPL"))]
+        out[side[0]] = [f"{p['kind']}:{p['name']}" + (f"({p['pos']})" if p.get("pos") else "") for p in rows][:12]
+    return out
 
 
 def apply_result(rec, hg, ag):

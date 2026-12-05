@@ -177,7 +177,11 @@ def analyze(ev, lg, fd_match, ctx_data, slate):
            "intl_after": intl_after, "fav_concern": False, "dog_strong": an.dog_strong(dt),
            "back_ng": len(bng), "ai_adj": 0, "k_est": k_est, "cup": is_cup,
            "fav_w": ft["form"].count("W") if ft.get("form") else None,
-           "dog_w": dt["form"].count("W") if dt.get("form") else None}
+           "dog_w": dt["form"].count("W") if dt.get("form") else None,
+           # 逆条件・出し寄り条件の判定用
+           "fav_home": fav == "h", "fav_rest": ft.get("rest"), "dog_rest": dt.get("rest"), "k_fair": k_fair,
+           "fav_euro_gap": ft.get("next_gap") if (ft.get("next_match") or {}).get("comp") in an.EURO else None,
+           "fav_euro_comp": (ft.get("next_match") or {}).get("comp") if (ft.get("next_match") or {}).get("comp") in an.EURO else None}
     rating = an.rate(dist, k_est, ctx, is_actual=False, payout=PAYOUT_RATE)
 
     pin = next((b for b in books if b["key"] == "pinnacle"), None)
@@ -381,6 +385,15 @@ def main():
     hist_path = os.path.join(DATA, "history.json")
     hist = hs.load(hist_path)
     settle_history(hist, now, all_fd, odds_key)
+    # 昼に作った詳細予想（Claude）の欠場を、欠場情報のない試合に入れる（試合前の記録用）
+    try:
+        det = json.load(open(os.path.join(DATA, "detail", f"{slate.isoformat()}.json"), encoding="utf-8")).get("matches", {})
+    except (OSError, ValueError):
+        det = {}
+    for m in matches:
+        ab = (det.get(m["id"]) or {}).get("absences") or {}
+        if not m.get("absences") and (ab.get("home") or ab.get("away")):
+            m["absences"] = {"src": "Claude", "keyed": True, "home": ab.get("home") or [], "away": ab.get("away") or []}
     hs.upsert(hist, matches, now)
     hs.save(hist_path, hist, now)
 

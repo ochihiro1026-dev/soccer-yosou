@@ -174,6 +174,14 @@ def cmd_list():
             print(f"      {t['name_ja']}: {t.get('w', '?')}勝{t.get('d', '?')}分{t.get('l', '?')}敗 得失{t.get('gf', '?')}-{t.get('ga', '?')}"
                   f"  {vn}{vr.get('w', '?')}勝{vr.get('d', '?')}分{vr.get('l', '?')}敗 {vr.get('gf', '?')}-{vr.get('ga', '?')}"
                   f"  直近{''.join(t.get('form') or [])}  前{pm.get('date', '-')}{pm.get('comp', '')} 次{nm.get('date', '-')}{nm.get('comp', '')}")
+        bc = (m.get("rating") or {}).get("bc") or {}
+        r = m.get("rating") or {}
+        side_ja = {"dashi": "出し", "back": "バック"}.get(r.get("side"), r.get("side"))
+        if bc.get("target"):
+            print(f"      逆条件: {bc.get('n', 0)}個" + (f"（{'・'.join(bc.get('items') or [])}）" if bc.get("n") else "（ホームの本命）")
+                  + f"  サイトの判定: {side_ja}★{r.get('stars')}")
+        else:
+            print(f"      逆条件: 対象外（アウェイの本命）  サイトの判定: {side_ja}★{r.get('stars')}")
         if m.get("flags"):
             print("      注意: " + " / ".join(m["flags"][:4]))
         ab = m.get("absences")
