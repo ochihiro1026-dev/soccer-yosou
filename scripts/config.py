@@ -59,8 +59,8 @@ ODDS_MARKETS = os.environ.get("ODDS_MARKETS", "").strip() or "h2h,totals"
 ODDS_MARKETS_MORNING = os.environ.get("ODDS_MARKETS_MORNING", "").strip() or "h2h"
 
 # AI 解説（Web 検索つきのときだけ使う）
-AI_MAX_MATCHES = _env_int("AI_MAX_MATCHES", 12)
-AI_RUN_HOURS = os.environ.get("AI_RUN_HOURS", "").strip() or "6,18"
+AI_MAX_MATCHES = _env_int("AI_MAX_MATCHES", 30)
+AI_RUN_HOURS = os.environ.get("AI_RUN_HOURS", "").strip() or "18"  # 締切前の18時だけ（費用を抑える）
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-flash-latest"
 ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "").strip() or "claude-sonnet-5-5"
 

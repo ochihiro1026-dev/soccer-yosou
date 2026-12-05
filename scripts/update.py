@@ -329,17 +329,22 @@ def main():
     hours = {h.strip() for h in AI_RUN_HOURS.split(",")}
     run_hour = "6" if now.hour < 12 else "18"
     if (anthropic_key or gemini_key) and matches and run_hour in hours:
-        notes, ai_status = ai_notes.run(matches, anthropic_key, gemini_key, AI_MAX_MATCHES)
+        try:
+            notes, ai_status = ai_notes.run(matches, anthropic_key, gemini_key, AI_MAX_MATCHES)
+        except Exception as e:  # noqa: BLE001  AI が失敗しても予想は出す
+            notes, ai_status = {}, f"エラー：{str(e)[:80]}"
+        n_abs = 0
         for m in matches:
             note = notes.get(m["id"])
             if not note:
                 continue
-            m["ai"] = note
-            m["ctx"]["fav_concern"] = bool(note.get("fav_concern"))
-            m["ctx"]["dog_strong"] = m["ctx"]["dog_strong"] or bool(note.get("dog_strong"))
-            m["ctx"]["ai_adj"] = note.get("star_adj", 0)
-            m["rating"] = an.rate(m["margin"], m["line"]["est"], m["ctx"], is_actual=False, payout=PAYOUT_RATE)
-        ai_status = f"{ai_status}（{len(notes)}試合）"
+            # 表示だけに使う（オッズは発表済みの欠場を織り込んでいるので★は変えない）
+            m["ai"] = {k: note.get(k) for k in ("absences", "rotation", "referee", "motivation", "other", "previews", "summary", "sources", "model")}
+            if not m.get("absences") and (note["home_abs"] or note["away_abs"]):
+                m["absences"] = {"src": "AI", "keyed": True, "home": note["home_abs"], "away": note["away_abs"]}
+                n_abs += 1
+        ai_status = f"{ai_status}（{len(notes)}試合・うち欠場一覧{n_abs}試合）"
+        print(f"[INFO] AI: {ai_status}")
     elif (anthropic_key or gemini_key):
         ai_status = f"この時間は実行しない設定（AI_RUN_HOURS={AI_RUN_HOURS}）"
 
