@@ -1,0 +1,22 @@
+name: probe（使い捨て）
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/probe.yml"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python tests/probe_sources.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898599+github-actions[bot]@users.noreply.github.com"
+          git add tests/probe_out.txt
+          git commit -m "probe 結果 [skip ci]" || exit 0
+          git pull --rebase -X theirs origin main && git push
