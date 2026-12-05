@@ -1,7 +1,8 @@
 """毎朝の「詳細予想」を作るための道具（スケジュール実行の Claude が使う）。
 
 使い方（リポジトリのルートで実行）:
-  python3 scripts/detail_tool.py list            今日の対象試合（6時の更新の latest.json から）と、済み/未済
+  python3 scripts/detail_tool.py plan            試合数に応じた調べる量（検索回数の上限）を表示
+  python3 scripts/detail_tool.py list            今日の対象試合とサイトのデータ（順位・戦績・オッズ・欠場）、済み/未済
   python3 scripts/detail_tool.py put FILE.json   1試合分（または {"matches":[...]} で複数）を検証して保存
   python3 scripts/detail_tool.py publish         docs/data/detail/ をコミットして push（[skip ci]）
 
@@ -28,7 +29,7 @@ SCHEMA = """{
   "scores": {"main": "本線 例 2-1（ホーム-アウェイ）", "alt": "対抗 例 1-1"},
   "summary": "総評 3〜4文",
   "absences": {"home": [{"name": "カタカナ", "pos": "FW|MF|DF|GK", "kind": "out|susp|doubt|return|long", "reason": "日本語", "back": "復帰見込み", "key": true}], "away": [...]},
-  "sections": [{"title": "見出し", "text": "本文（改行可）"}, ...],
+  "sections": [{"title": "見出し", "text": "本文（改行可・簡潔に）"}, ...],  ※順位・成績・ホーム/アウェイ・直近5試合・休養はサイトが自動で表示するので書かない
   "sources": [{"title": "記事名", "url": "https://..."}]
 }"""
 
@@ -124,6 +125,33 @@ def clean(rec, ids):
     return (out if not errs else None), errs
 
 
+def budget(n):
+    """試合数に応じて1試合あたりの検索回数を決める。Claude の利用枠（5時間ごとの上限）を使い切らないよう、
+    1回の実行の合計は最大 TOTAL_SEARCH 回、ページを開く（WebFetch）のは最大 TOTAL_FETCH 回。"""
+    per = 5 if n <= 6 else 4 if n <= 10 else 3 if n <= 15 else 2 if n <= 25 else 1
+    return per, min(TOTAL_SEARCH, per * n), TOTAL_FETCH
+
+
+TOTAL_SEARCH = 50
+TOTAL_FETCH = 3
+
+
+def cmd_plan():
+    lt = load_latest()
+    n = len(lt["matches"])
+    per, total, fetch = budget(n)
+    print(f"今日の試合数: {n}")
+    print(f"検索（WebSearch）: 1試合あたり最大 {per} 回、全体で最大 {total} 回")
+    print(f"ページを開く（WebFetch）: 全体で最大 {fetch} 回（どうしても必要なときだけ）")
+    print("サブエージェント（Agent）は使わない。並行して大量に検索しない。")
+    print("優先順位（回数が少ないときは上から）:")
+    print(" 1. 両チームのチームニュース（欠場・出場停止・出場微妙・復帰・予想スタメン）を1回の検索でまとめて")
+    print("    ※プレミアのクラブは list の『FPL欠場』があるので、欠場の検索は省略してよい")
+    print(" 2. 試合のプレビュー/予想記事（海外メディアの予想・主審・ターンオーバー・最新オッズが一緒に載っていることが多い）")
+    print(" 3. 主審の傾向  4. スタッツ（FootyStats 等）  5. オッズの動き")
+    print("順位・勝点・成績・ホーム/アウェイ・直近5試合・休養・オッズは list のサイトのデータを使い、検索しない。")
+
+
 def cmd_list():
     lt = load_latest()
     d = load_detail(lt["slate"])
@@ -135,6 +163,19 @@ def cmd_list():
         done = "済" if m["id"] in d["matches"] else "未"
         print(f"[{done}] id={m['id']}  {m['league_ja']} {m['kickoff_jst']}  {h['name_ja']}{rk(h)} vs {a['name_ja']}{rk(a)}"
               f"  推定ハンデ {fav['name_ja']}<{m['line']['est_label']}>  英語名 {h['name_en']} vs {a['name_en']}")
+        o = m.get("odds") or {}
+        pin = o.get("pinnacle") or o.get("avg") or {}
+        print(f"      確率 H{m['prob']['h']:.0%} D{m['prob']['d']:.0%} A{m['prob']['a']:.0%}  オッズ({o.get('basis', '')}) {pin.get('h')}/{pin.get('d')}/{pin.get('a')}"
+              f"  O/U{(o.get('totals') or {}).get('point', '')} 推定ハンデの朝→今 {((m['line'].get('morning') or {}).get('label') or '-')}→{m['line']['est_label']}")
+        for side, vn in (("home", "ホーム"), ("away", "アウェイ")):
+            t = m[side]
+            vr = t.get("venue_rec") or {}
+            pm, nm = t.get("prev_match") or {}, t.get("next_match") or {}
+            print(f"      {t['name_ja']}: {t.get('w', '?')}勝{t.get('d', '?')}分{t.get('l', '?')}敗 得失{t.get('gf', '?')}-{t.get('ga', '?')}"
+                  f"  {vn}{vr.get('w', '?')}勝{vr.get('d', '?')}分{vr.get('l', '?')}敗 {vr.get('gf', '?')}-{vr.get('ga', '?')}"
+                  f"  直近{''.join(t.get('form') or [])}  前{pm.get('date', '-')}{pm.get('comp', '')} 次{nm.get('date', '-')}{nm.get('comp', '')}")
+        if m.get("flags"):
+            print("      注意: " + " / ".join(m["flags"][:4]))
         ab = m.get("absences")
         if ab:
             for side in ("home", "away"):
@@ -180,11 +221,13 @@ def cmd_publish():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in ("list", "put", "publish", "schema"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("list", "put", "publish", "schema", "plan"):
         print(__doc__)
         sys.exit(2)
     if sys.argv[1] == "list":
         cmd_list()
+    elif sys.argv[1] == "plan":
+        cmd_plan()
     elif sys.argv[1] == "schema":
         print(SCHEMA)
     elif sys.argv[1] == "put":
