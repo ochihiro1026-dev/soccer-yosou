@@ -307,25 +307,22 @@ def main():
     matches.sort(key=lambda m: (m["kickoff"], m["league"]))
     print(f"[INFO] 分析した試合: {len(matches)}")
 
-    # 3.5) 欠場・出場停止・出場微妙・復帰見込み（API-Football）＋得点源（football-data の得点ランキング）
-    if (af_key or src.MOCK_DIR) and matches:
+    # 3.5) 欠場・出場停止・出場微妙・復帰見込み（プレミアは公式ファンタジーの無料データ。他は API-Football の今季対応プランがあれば）
+    if matches:
         scorers = {}
-        if fd_key or src.MOCK_DIR:
+        if af_key and (fd_key or src.MOCK_DIR):
             codes = sorted({lg[3] for lg in active if lg[3]} | {c[3] for c in active_cups})
             for code in codes:
                 for s_ in (src.fd_scorers(fd_key, code) or {}).get("scorers", []):
                     tid, g = (s_.get("team") or {}).get("id"), s_.get("goals") or 0
                     if tid is not None and g >= 2:
                         scorers.setdefault(tid, {})[(s_.get("player") or {}).get("name", "")] = g
-        injuries.build(matches, slate, now, af_key, os.path.join(DATA, "injury_cache.json"), scorers, now.hour < 12)
-        for m in matches:
-            ab = m.get("absences") or {}
-            for side, team in (("home", m["home"]), ("away", m["away"])):
-                role = "本命" if (side == "home") == (m["fav"] == "h") else "格下"
-                for p in ab.get(side, []):
-                    if p["kind"] in ("out", "susp") and (p.get("goals") or 0) >= 3:
-                        m["flags"].append(f"{role}（{team['name_ja']}）の得点源 {p['name']}（{p['goals']}点）が欠場")
-        print(f"[INFO] 欠場情報: {injuries.status['state']} / API-Football 使用 {injuries.status['calls']}回・残り {injuries.status['remaining']}")
+        try:
+            injuries.build(matches, now, af_key, os.path.join(DATA, "fpl_state.json"), scorers)
+        except Exception as e:  # noqa: BLE001  欠場情報が取れなくても予想は出す
+            injuries.status["state"] = f"エラー：{str(e)[:80]}"
+            print(f"[WARN] 欠場情報: {e}")
+        print(f"[INFO] 欠場情報: {injuries.status['state']} / 呼び出し {injuries.status['calls']}回")
 
     # 4) AI（任意）
     ai_status = "未使用（AIキー未設定）"

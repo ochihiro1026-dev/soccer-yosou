@@ -196,4 +196,49 @@ _el_events = [{"id": f"r{i}", "date": e["commence_time"].replace(":00Z", "Z"), "
       "competitors": [{"homeAway": "home", "team": {"displayName": e["home_team"]}, "score": str(2 - i % 2)},
                       {"homeAway": "away", "team": {"displayName": e["away_team"]}, "score": str(i % 3)}]}]} for i, e in enumerate(ev_el)]
 write("espn_uefa.europa.json", {"events": _el_events})
+
+# プレミア公式ファンタジー（FPL）形式：欠場・出場微妙・出場停止・復帰・長期離脱・移籍（除外）
+FPL_NAME = {"Manchester City": "Man City", "Manchester United": "Man Utd", "Nottingham Forest": "Nott'm Forest", "Tottenham Hotspur": "Spurs",
+            "Brighton and Hove Albion": "Brighton", "Newcastle United": "Newcastle", "West Ham United": "West Ham", "Leeds United": "Leeds"}
+fpl_teams = [{"id": i + 1, "name": FPL_NAME.get(t[2], t[2]), "short_name": t[1][:3].upper()} for i, t in enumerate(PL)]
+fpl_events = [{"id": g, "deadline_time": (season_start + timedelta(days=7 * (g - 1)) - timedelta(hours=20)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+               "is_current": g == 13, "is_next": g == 14, "finished": g < 13} for g in range(1, 39)]
+fpl_events[12]["deadline_time"] = "2026-11-27T18:30:00Z"
+fpl_events[13]["deadline_time"] = "2026-11-29T10:00:00Z"
+els, pid = [], 0
+NOW_MOCK = datetime(2026, 11, 28, 9, 0, tzinfo=UTC)
+
+
+def _elem(tid, name, status, news, minutes, goals, chance=None, added_days=20):
+    global pid
+    pid += 1
+    els.append({"id": pid, "web_name": name, "team": tid, "status": status, "news": news, "minutes": minutes, "goals_scored": goals,
+                "chance_of_playing_next_round": chance, "chance_of_playing_this_round": chance,
+                "news_added": (NOW_MOCK - timedelta(days=added_days)).strftime("%Y-%m-%dT%H:%M:%S.000000Z") if added_days is not None else None})
+    return pid
+
+
+def _hist(p_id, played):  # played: 12試合分の出場時間（古い順）
+    hist = [{"round": i + 1, "kickoff_time": (season_start + timedelta(days=7 * i)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+             "minutes": mn, "starts": 1 if mn >= 60 else 0} for i, mn in enumerate(played)]
+    write(f"fpl_element_{p_id}.json", {"fixtures": [], "history": hist, "history_past": []})
+
+
+for i, t in enumerate(PL):
+    tid = i + 1
+    short = t[1].split()[0]
+    kind = i % 4
+    if kind == 0:  # 最近の離脱（主力・得点源）
+        _hist(_elem(tid, short + "Ace", "i", "Hamstring injury - Expected back 20 Dec", 810, 6, 0, 10), [90] * 9 + [0, 0, 0])
+    elif kind == 1:  # 出場微妙
+        _hist(_elem(tid, short + "Mid", "d", "Knock - 50% chance of playing", 900, 1, 50, 2), [90] * 11 + [75])
+    elif kind == 2:  # 出場停止
+        _hist(_elem(tid, short + "Def", "s", "Suspended until 1 Dec", 990, 0, 0, 1), [90] * 12)
+    else:  # 前節まで欠場 → 復帰
+        _hist(_elem(tid, short + "Back", "a", "", 720, 4, None, 3), [90] * 8 + [0, 0, 0, 0])
+    _hist(_elem(tid, short + "Long", "i", "Knee injury - Unknown return date", 180, 0, 0, 80), [90, 90] + [0] * 10)
+    _hist(_elem(tid, short + "Zero", "i", "Ankle injury - Expected back 01 Jan", 0, 0, 0, 100), [0] * 12)
+    _elem(tid, short + "Gone", "u", "Has joined Rangers on loan for the rest of the season", 0, 0, 0, 90)
+    _hist(_elem(tid, short + "Fit", "a", "", 1000, 2, None, None), [90] * 12)
+write("fpl_bootstrap.json", {"teams": fpl_teams, "events": fpl_events, "elements": els})
 print("mock written to", OUT)
