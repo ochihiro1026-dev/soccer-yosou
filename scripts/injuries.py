@@ -226,6 +226,10 @@ def fpl_build(matches, now, state_path):
             block["src"] = "FPL"
             m["absences"] = block
             done.add(m["id"])
+    try:
+        fpl_prev_minutes(matches, teams, by_team)
+    except Exception as e:  # noqa: BLE001
+        status["errors"].append(f"FPL前節の出場時間: {str(e)[:60]}")
     # 状態を保存（次回の「復帰」判定用）
     keep = {}
     for e in els:
@@ -240,6 +244,47 @@ def fpl_build(matches, now, state_path):
     except OSError:
         pass
     return done
+
+
+def fpl_prev_minutes(matches, teams, by_team):
+    """本命が中2日以内で、前の試合がプレミアなら、その試合で主力が何分出たかを調べる。
+    主力（今季の先発が出場試合の半分以上・最低3試合）のうち、今出られる選手が3人以上45分未満なら「主力を休ませた」。"""
+    need = []
+    for m in matches:
+        ft = m["home"] if m["fav"] == "h" else m["away"]
+        pm = ft.get("prev_match") or {}
+        if pm.get("comp") != "プレミア" or ft.get("rest") is None or ft["rest"] > 3:
+            continue
+        tid = next((i for i, n in teams.items() if _same_team(n, ft)), None)
+        if tid is not None:
+            need.append((m, ft, tid, pm))
+    if not need:
+        return
+    fixtures = _get_json(f"{FPL}/fixtures/", mock_name="fpl_fixtures.json") or []
+    live_cache = {}
+    for m, ft, tid, pm in need:
+        ko = datetime.fromisoformat(m["kickoff"]).astimezone(UTC)
+        mine = [f for f in fixtures if tid in (f.get("team_h"), f.get("team_a")) and f.get("kickoff_time")
+                and (f.get("finished") or f.get("finished_provisional"))
+                and datetime.fromisoformat(f["kickoff_time"].replace("Z", "+00:00")) < ko]
+        if not mine:
+            continue
+        last = max(mine, key=lambda f: f["kickoff_time"])
+        ev = last.get("event")
+        if ev not in live_cache:
+            live_cache[ev] = _get_json(f"{FPL}/event/{ev}/live/", mock_name=f"fpl_live_{ev}.json") or {}
+        mins = {}
+        for el in live_cache[ev].get("elements", []):
+            for ex in el.get("explain", []):
+                if ex.get("fixture") == last["id"]:
+                    mins[el["id"]] = next((s_.get("value", 0) for s_ in ex.get("stats", []) if s_.get("identifier") == "minutes"), 0)
+        played = len(mine)
+        keys = [e for e in by_team.get(tid, []) if (e.get("starts") or 0) >= max(3, played * 0.5) and e.get("status") in ("a", "d")]
+        rested = [e for e in keys if mins.get(e["id"], 0) < 45]
+        m["prev_minutes"] = {
+            "src": "FPL", "fav_rested": len(rested) >= 3,
+            "note": f"前の試合（{pm.get('date', '')} プレミア）で{ft['name_ja']}の主力{len(keys)}人中{len(rested)}人が45分未満"
+                    + (f"（{'、'.join(e.get('web_name', '') for e in rested[:6])}）" if rested else "")}
 
 
 # ---------------------------------------------------------------- その他（API-Football・今季が取れるプランのみ）

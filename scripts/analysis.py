@@ -217,14 +217,18 @@ HEAVY = 4  # 本ハンデが公正ラインより 2段（4分）以上重い
 def back_conditions(k, ctx, is_actual=False):
     """逆（バック）条件。ホームの本命だけが対象（11/17〜12/4の154試合の振り返りから）。
     ①ラインが1〜1.9または2以上（1半〜1半9は単独では数えず、他と重なれば数える）
-    ②本命が中2日以内 ③本命が中3日以内に欧州戦を控える ④国内カップ戦
+    ②本命が中2日以内（前の試合で主力を休ませていた本命は、疲労の条件なので数えない）
+    ③本命が中3日以内に欧州戦を控える ④国内カップ戦
     （本ハンデ入力時のみ）⑤本ハンデが公正ラインより2段以上重い"""
     if not ctx.get("fav_home"):
-        return {"target": False, "n": 0, "items": []}
-    others = []
+        return {"target": False, "n": 0, "items": [], "note": ""}
+    others, note = [], ""
     fr = ctx.get("fav_rest")
     if fr is not None and fr <= 3:
-        others.append(f"②本命が中{max(0, fr - 1)}日")
+        if ctx.get("fav_rested"):
+            note = f"②本命は中{max(0, fr - 1)}日だが、前の試合で主力を休ませていたので数えない"
+        else:
+            others.append(f"②本命が中{max(0, fr - 1)}日")
     eg = ctx.get("fav_euro_gap")
     if eg is not None and eg <= 4:
         others.append(f"③本命が中{max(0, eg - 1)}日で{ctx.get('fav_euro_comp') or '欧州戦'}")
@@ -239,7 +243,7 @@ def back_conditions(k, ctx, is_actual=False):
     elif 30 <= k <= 39 and others:
         items.append(f"①ライン{jh.label(k)}（他と重なるので数える）")
     items += others
-    return {"target": True, "n": len(items), "items": items}
+    return {"target": True, "n": len(items), "items": items, "note": note}
 
 
 def rate(dist, k, ctx, is_actual=False, payout=1.90):
@@ -258,7 +262,7 @@ def rate(dist, k, ctx, is_actual=False, payout=1.90):
             stars = 3 if b["ev"] >= 0.03 else 2
         if info_low:
             stars = min(stars, 3)
-        reasons = [f"逆条件に{n}個該当：" + "・".join(bc["items"]),
+        reasons = [f"逆条件に{n}個該当：" + "・".join(bc["items"])] + ([bc["note"]] if bc["note"] else []) + [
                    "振り返り（11/17〜12/4）：逆条件1個以上で逆37勝17敗、2個以上で逆14勝3敗",
                    f"逆の期待値{b['ev'] * 100:+.1f}%（払戻{payout:.2f}）"]
         if info_low:
@@ -269,6 +273,8 @@ def rate(dist, k, ctx, is_actual=False, payout=1.90):
     pro, con = [], []
     if bc["target"]:
         pro.append("逆条件0個のホームの本命（振り返りで出し24勝16敗）")
+        if bc["note"]:
+            pro.append(bc["note"])
         if 30 <= k <= 39:
             pro.append("1半台のラインは単独では逆条件にしない（単独だと出しが5試合中4勝）")
     L = 0.3 if bc["target"] else 0.0

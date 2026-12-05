@@ -28,6 +28,7 @@ SCHEMA = """{
   "pick": {"side": "dashi か back（推定ラインで必ずどちらか）", "stars": 1〜5, "line": "判定に使ったライン 例 0/8", "reason": "判定理由 2〜3文"},
   "scores": {"main": "本線 例 2-1（ホーム-アウェイ）", "alt": "対抗 例 1-1"},
   "summary": "総評 3〜4文",
+  "prev_minutes": {"fav_rested": "本命が前の試合で主力を休ませた（主力3人以上が45分未満・ベンチ外）なら true、主力が普通に出ていたら false、分からなければ null", "note": "例：12/3 国王杯で主力7人を温存、ブディミルは後半20分から"},
   "absences": {"home": [{"name": "カタカナ", "pos": "FW|MF|DF|GK", "kind": "out|susp|doubt|return|long", "reason": "日本語", "back": "復帰見込み", "key": true}], "away": [...]},
   "sections": [{"title": "見出し", "text": "本文（改行可・簡潔に）"}, ...],  ※順位・成績・ホーム/アウェイ・直近5試合・休養はサイトが自動で表示するので書かない
   "sources": [{"title": "記事名", "url": "https://..."}]
@@ -95,6 +96,12 @@ def clean(rec, ids):
            "pick": {"side": side, "stars": stars, "line": _s(pick.get("line"), 12), "reason": _s(pick.get("reason"), 400)},
            "scores": {"main": _s(sc.get("main"), 10), "alt": _s(sc.get("alt"), 10)},
            "summary": _s(rec.get("summary"), 600), "absences": {}, "sections": [], "sources": []}
+    pm = rec.get("prev_minutes") or {}
+    fr = pm.get("fav_rested")
+    if isinstance(fr, str):
+        fr = {"true": True, "false": False}.get(fr.strip().lower())
+    if isinstance(fr, bool) or _s(pm.get("note"), 200):
+        out["prev_minutes"] = {"fav_rested": fr if isinstance(fr, bool) else None, "note": _s(pm.get("note"), 200)}
     ab = rec.get("absences") or {}
     for side_ in ("home", "away"):
         rows = []
@@ -145,7 +152,8 @@ def cmd_plan():
     print(f"ページを開く（WebFetch）: 全体で最大 {fetch} 回（どうしても必要なときだけ）")
     print("サブエージェント（Agent）は使わない。並行して大量に検索しない。")
     print("優先順位（回数が少ないときは上から）:")
-    print(" 1. 両チームのチームニュース（欠場・出場停止・出場微妙・復帰・予想スタメン）を1回の検索でまとめて")
+    print(" 1. 両チームのチームニュース（欠場・出場停止・出場微妙・復帰・予想スタメン）を1回の検索でまとめて。")
+    print("    本命が中2日以内（list に『本命は中○日』と出る試合）なら、前の試合で主力が何分出たか（温存・前半のみ・途中出場）も同じ検索で確認し prev_minutes に入れる")
     print("    ※プレミアのクラブは list の『FPL欠場』があるので、欠場の検索は省略してよい")
     print(" 2. 試合のプレビュー/予想記事（海外メディアの予想・主審・ターンオーバー・最新オッズが一緒に載っていることが多い）")
     print(" 3. 主審の傾向  4. スタッツ（FootyStats 等）  5. オッズの動き")
@@ -174,12 +182,17 @@ def cmd_list():
             print(f"      {t['name_ja']}: {t.get('w', '?')}勝{t.get('d', '?')}分{t.get('l', '?')}敗 得失{t.get('gf', '?')}-{t.get('ga', '?')}"
                   f"  {vn}{vr.get('w', '?')}勝{vr.get('d', '?')}分{vr.get('l', '?')}敗 {vr.get('gf', '?')}-{vr.get('ga', '?')}"
                   f"  直近{''.join(t.get('form') or [])}  前{pm.get('date', '-')}{pm.get('comp', '')} 次{nm.get('date', '-')}{nm.get('comp', '')}")
+        fav = m["home"] if m["fav"] == "h" else m["away"]
+        if fav.get("rest") is not None and fav["rest"] <= 3:
+            pmn = m.get("prev_minutes")
+            print(f"      本命は中{fav['rest'] - 1}日（前の試合 {(fav.get('prev_match') or {}).get('date', '')} {(fav.get('prev_match') or {}).get('comp', '')}）"
+                  + (f" → {pmn['note']}（主力を休ませた: {pmn['fav_rested']}）" if pmn else " → 前の試合で主力が何分出たかを調べて prev_minutes に入れる"))
         bc = (m.get("rating") or {}).get("bc") or {}
         r = m.get("rating") or {}
         side_ja = {"dashi": "出し", "back": "バック"}.get(r.get("side"), r.get("side"))
         if bc.get("target"):
             print(f"      逆条件: {bc.get('n', 0)}個" + (f"（{'・'.join(bc.get('items') or [])}）" if bc.get("n") else "（ホームの本命）")
-                  + f"  サイトの判定: {side_ja}★{r.get('stars')}")
+                  + (f" ※{bc['note']}" if bc.get("note") else "") + f"  サイトの判定: {side_ja}★{r.get('stars')}")
         else:
             print(f"      逆条件: 対象外（アウェイの本命）  サイトの判定: {side_ja}★{r.get('stars')}")
         if m.get("flags"):

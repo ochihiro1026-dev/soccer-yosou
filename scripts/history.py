@@ -40,6 +40,7 @@ def upsert(hist, matches, now):
             "p_fav": round(m["prob"][m["fav"]], 3), "predicted_at": now.isoformat(timespec="minutes"),
             # 逆条件の検証用（12/6〜）。ホームの本命だけが対象
             "bc": (m["rating"].get("bc") or {}).get("n"), "bc_items": (m["rating"].get("bc") or {}).get("items"),
+            "rested": m["ctx"].get("fav_rested"),
         })
         ab = _abs_summary(m.get("absences"))
         if ab:

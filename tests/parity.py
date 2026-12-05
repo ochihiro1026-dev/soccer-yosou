@@ -11,7 +11,7 @@ for m in d["matches"]:
             ctx = dict(m["ctx"]); ctx["fav_concern"] = random.random() < 0.3; ctx["dog_strong"] = random.random() < 0.5; ctx["back_ng"] = random.choice([0, 0, 1]); ctx["fav_w"] = random.choice([None, 0, 1, 2, 3, 4]); ctx["dog_w"] = random.choice([None, 0, 1, 2, 3])
             ctx["fav_home"] = random.random() < 0.6; ctx["fav_rest"] = random.choice([None, 2, 3, 4, 7, 14]); ctx["dog_rest"] = random.choice([None, 3, 4, 7, 14])
             ctx["fav_euro_gap"] = random.choice([None, None, 3, 4, 5]); ctx["fav_euro_comp"] = random.choice(["CL", "EL"]); ctx["cup"] = random.random() < 0.15
-            ctx["k_fair"] = m["line"]["fair"]; ctx["intl_after"] = random.random() < 0.15
+            ctx["k_fair"] = m["line"]["fair"]; ctx["intl_after"] = random.random() < 0.15; ctx["fav_rested"] = random.choice([None, False, True])
             ctx["league"] = random.choice([ctx.get("league"), "PL", "EL", "CDR"])
             r = an.rate(m["margin"], k, ctx, actual, 1.90)
             cases.append({"dist": m["margin"], "k": k, "ctx": ctx, "actual": actual,

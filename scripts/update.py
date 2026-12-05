@@ -179,7 +179,7 @@ def analyze(ev, lg, fd_match, ctx_data, slate):
            "fav_w": ft["form"].count("W") if ft.get("form") else None,
            "dog_w": dt["form"].count("W") if dt.get("form") else None,
            # 逆条件・出し寄り条件の判定用
-           "fav_home": fav == "h", "fav_rest": ft.get("rest"), "dog_rest": dt.get("rest"), "k_fair": k_fair,
+           "fav_home": fav == "h", "fav_rest": ft.get("rest"), "dog_rest": dt.get("rest"), "k_fair": k_fair, "fav_rested": None,
            "fav_euro_gap": ft.get("next_gap") if (ft.get("next_match") or {}).get("comp") in an.EURO else None,
            "fav_euro_comp": (ft.get("next_match") or {}).get("comp") if (ft.get("next_match") or {}).get("comp") in an.EURO else None}
     rating = an.rate(dist, k_est, ctx, is_actual=False, payout=PAYOUT_RATE)
@@ -394,6 +394,13 @@ def main():
         ab = (det.get(m["id"]) or {}).get("absences") or {}
         if not m.get("absences") and (ab.get("home") or ab.get("away")):
             m["absences"] = {"src": "Claude", "keyed": True, "home": ab.get("home") or [], "away": ab.get("away") or []}
+        # 前の試合での主力の出場時間（プレミアは FPL、それ以外は昼の詳細予想で Claude が調べたもの）
+        pmn = m.get("prev_minutes") or (det.get(m["id"]) or {}).get("prev_minutes")
+        if pmn and pmn.get("fav_rested") is not None:
+            m["prev_minutes"] = pmn
+            if m["ctx"].get("fav_rested") != pmn["fav_rested"]:
+                m["ctx"]["fav_rested"] = pmn["fav_rested"]
+                m["rating"] = an.rate(m["margin"], m["line"]["est"], m["ctx"], is_actual=False, payout=PAYOUT_RATE)
     hs.upsert(hist, matches, now)
     hs.save(hist_path, hist, now)
 

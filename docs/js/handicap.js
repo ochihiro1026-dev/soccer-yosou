@@ -76,10 +76,14 @@
   // analysis.back_conditions() / rate() と同じ
   const BIG5 = { PL: 1, PD: 1, SA: 1, BL1: 1, FL1: 1 }, HEAVY = 4;
   function backConditions(k, ctx, isActual) {
-    if (!ctx.fav_home) return { target: false, n: 0, items: [] };
+    if (!ctx.fav_home) return { target: false, n: 0, items: [], note: "" };
     const others = [];
+    let note = "";
     const fr = ctx.fav_rest;
-    if (fr != null && fr <= 3) others.push("②本命が中" + Math.max(0, fr - 1) + "日");
+    if (fr != null && fr <= 3) {
+      if (ctx.fav_rested) note = "②本命は中" + Math.max(0, fr - 1) + "日だが、前の試合で主力を休ませていたので数えない";
+      else others.push("②本命が中" + Math.max(0, fr - 1) + "日");
+    }
     const eg = ctx.fav_euro_gap;
     if (eg != null && eg <= 4) others.push("③本命が中" + Math.max(0, eg - 1) + "日で" + (ctx.fav_euro_comp || "欧州戦"));
     if (ctx.cup) others.push("④国内カップ戦");
@@ -88,7 +92,7 @@
     const items = [];
     if ((k >= 20 && k <= 29) || k >= 40) items.push("①ライン" + label(k));
     else if (k >= 30 && k <= 39 && others.length) items.push("①ライン" + label(k) + "（他と重なるので数える）");
-    return { target: true, n: items.length + others.length, items: items.concat(others) };
+    return { target: true, n: items.length + others.length, items: items.concat(others), note: note };
   }
   function starsOf(conf) { return conf < 0.35 ? 1 : conf < 0.8 ? 2 : conf < 1.3 ? 3 : conf < 1.8 ? 4 : 5; }
   function pct1(x) { return (x >= 0 ? "+" : "") + (x * 100).toFixed(1); }
@@ -100,15 +104,16 @@
     if (bc.n >= 1) {
       let stars = bc.n >= 2 ? (b.ev > 0 ? 4 : 3) : (b.ev >= 0.03 ? 3 : 2);
       if (infoLow) stars = Math.min(stars, 3);
-      const reasons = ["逆条件に" + bc.n + "個該当：" + bc.items.join("・"),
+      const reasons = ["逆条件に" + bc.n + "個該当：" + bc.items.join("・")].concat(bc.note ? [bc.note] : []).concat([
         "振り返り（11/17〜12/4）：逆条件1個以上で逆37勝17敗、2個以上で逆14勝3敗",
-        "逆の期待値" + pct1(b.ev) + "%（払戻" + payout.toFixed(2) + "）"];
+        "逆の期待値" + pct1(b.ev) + "%（払戻" + payout.toFixed(2) + "）"]);
       if (infoLow) reasons.push("データが少ないので★は3まで");
       return { side: "back", stars: stars, lean: -bc.n, bc: bc, dashi_stars: 1, back_stars: stars, reasons: reasons, dashi: d, back: b };
     }
     const pro = [], con = [];
     if (bc.target) {
       pro.push("逆条件0個のホームの本命（振り返りで出し24勝16敗）");
+      if (bc.note) pro.push(bc.note);
       if (k >= 30 && k <= 39) pro.push("1半台のラインは単独では逆条件にしない（単独だと出しが5試合中4勝）");
     }
     let L = bc.target ? 0.3 : 0;
