@@ -212,7 +212,8 @@ NOW_MOCK = datetime(2026, 11, 28, 9, 0, tzinfo=UTC)
 def _elem(tid, name, status, news, minutes, goals, chance=None, added_days=20):
     global pid
     pid += 1
-    els.append({"id": pid, "web_name": name, "team": tid, "status": status, "news": news, "minutes": minutes, "goals_scored": goals,
+    pos = 4 if name.endswith(("Ace", "Back")) else 2 if name.endswith("Def") else 3
+    els.append({"id": pid, "web_name": name, "element_type": pos, "team": tid, "status": status, "news": news, "minutes": minutes, "goals_scored": goals,
                 "chance_of_playing_next_round": chance, "chance_of_playing_this_round": chance,
                 "news_added": (NOW_MOCK - timedelta(days=added_days)).strftime("%Y-%m-%dT%H:%M:%S.000000Z") if added_days is not None else None})
     return pid

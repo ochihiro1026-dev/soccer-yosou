@@ -46,6 +46,7 @@ _REASON = [
     (r"surgery|operation", "手術"), (r"injury|injured", "負傷"),
 ]
 _DEPARTED = re.compile(r"joined|loan|depart|left the club|transferred|released|retired|permanent", re.I)
+POS = {1: "GK", 2: "DF", 3: "MF", 4: "FW"}
 _MONTH = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 
 
@@ -200,7 +201,7 @@ def fpl_build(matches, now, state_path):
                 key = n > 0 and starts / max(1, n - streak if streak < n else n) >= 0.5 and starts >= 2
                 goals = e.get("goals_scored") or 0
                 chance = chance_for(e, ko) if st == "d" else None
-                info = {"name": e.get("web_name"), "reason": reason_ja(news.split(" - ")[0]), "back": _fpl_back(news),
+                info = {"name": e.get("web_name"), "pos": POS.get(e.get("element_type")), "reason": reason_ja(news.split(" - ")[0]), "back": _fpl_back(news),
                         "chance": chance, "streak": streak, "of": n, "starts": starts, "goals": goals, "key": bool(key)}
                 if st == "a":
                     if streak >= 1:  # 前の試合まで欠場 → 今回は出場可能
@@ -371,7 +372,6 @@ def build(matches, now, af_key, state_path, scorers):
                         p["goals"] = g
                 if p.get("goals") and p["goals"] >= 3:
                     p["key"] = True
-        _flags(m)
     n = sum(1 for m in matches if m.get("absences"))
     if status["src"]:
         status["state"] = f"OK（{'・'.join(status['src'])}／{n}試合）"
@@ -381,20 +381,6 @@ def build(matches, now, af_key, state_path, scorers):
         status["state"] = "対象なし"
     if status["errors"]:
         status["state"] += "　※" + status["errors"][0]
-
-
-def _flags(m):
-    ab = m["absences"]
-    for side in ("home", "away"):
-        role = "本命" if (side == "home") == (m["fav"] == "h") else "格下"
-        team = m[side]["name_ja"]
-        outs = [p for p in ab.get(side, []) if p["kind"] in ("out", "susp") and p.get("key")]
-        if outs:
-            names = "、".join(p["name"] + (f"（{p['goals']}点）" if (p.get("goals") or 0) >= 3 else "") for p in outs[:3])
-            m["flags"].append(f"{role}{team}の主力が欠場：{names}")
-        rets = [p for p in ab.get(side, []) if p["kind"] == "return" and p.get("key")]
-        if rets:
-            m["flags"].append(f"{role}{team}に主力が復帰見込み：" + "、".join(p["name"] for p in rets[:3]))
 
 
 def _last_name(n):
