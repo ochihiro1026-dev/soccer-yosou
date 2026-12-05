@@ -31,7 +31,12 @@ nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{flex:1 0 auto;padding-left:6px!important;padding-right:6px!important;white-space:nowrap;background:none;border:0;color:#9fb4ad;font-size:13px;font-weight:700;padding:9px 0 10px;border-bottom:3px solid transparent;cursor:pointer}
 nav.tabs button.on{color:#fff;border-bottom-color:#34d399}
 main{max-width:640px;margin:0 auto;padding:12px 12px 40px}
+main{overflow-x:clip}
 .panel{display:none}.panel.on{display:block}
+@keyframes swl{from{transform:translateX(40px);opacity:.25}to{transform:none;opacity:1}}
+@keyframes swr{from{transform:translateX(-40px);opacity:.25}to{transform:none;opacity:1}}
+.panel.swipe-l{animation:swl .22s ease-out}.panel.swipe-r{animation:swr .22s ease-out}
+.swset{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--sub);cursor:pointer}
@@ -245,7 +250,7 @@ table.tb th{background:#f6f8f6;font-size:11.5px;color:var(--sub)}
   <section id="guide" class="panel guide"><div id="guideBody"></div></section>
 </main>
 <div class="toast" id="toast"></div>
-<script src="js/handicap.js?v=20261206b"></script>
-<script src="js/app.js?v=20261206b"></script>
+<script src="js/handicap.js?v=20261206c"></script>
+<script src="js/app.js?v=20261206c"></script>
 </body>
 </html>

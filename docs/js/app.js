@@ -848,6 +848,7 @@
     const st = DATA ? DATA.settings : { strict_bump: 0, payout: 1.9, back_heavy: 4 };
     const s = DATA ? DATA.status : {};
     $("#guideBody").innerHTML =
+      '<label class="swset"><input type="checkbox" id="swipeSet"' + (swipeOn() ? " checked" : "") + "> 画面を大きく左右にスワイプしてタブを切り替える</label>" +
       "<h3>更新のタイミング</h3><p>毎日 <b>6時ごろ</b> と <b>18時ごろ</b> に自動更新。その日の昼12時〜翌日昼12時にキックオフする試合（プレミア・ラ・リーガ・セリエA・ブンデス・リーグアン・CL・EL）が対象です。18時の更新が締切前の最新オッズです。</p>" +
       "<h3>推定ハンデ</h3><p>その時点のブックメーカーのオッズ（Pinnacle優先）から得点差の確率を出し、出しとバックがちょうど五分になるラインを推定ハンデとしています" + (st.strict_bump ? "（そこに <b>" + st.strict_bump + "分</b> 上乗せ）" : "（上乗せなし）") + "。18時の更新が締切に一番近いオッズです。</p>" +
       "<h3>判定（出し/バック）と★</h3><p>推定ハンデそのもので必ず「出し」か「バック」のどちらかに決めます（見送り・条件付きはなし）。★はその判定の自信度です。11/17〜12/4の154試合の振り返りから決めた条件で判定し、各試合の理由の1行目に<b>逆条件に何個当てはまるか</b>を書きます。</p><p><b>逆（バック）条件</b>（ホームの本命だけが対象）</p><ul><li>①ラインが1〜1.9、または2以上（1半〜1半9は単独では数えず、他の条件と重なれば数える）</li><li>②本命が中2日以内（前の試合で主力を休ませていた本命は、疲労の条件なので数えない。プレミアは公式ファンタジーの出場時間、それ以外は昼の詳細予想で確認）</li><li>③本命が中3日以内に欧州戦（CL・EL・ECL）を控える</li><li>④国内カップ戦</li><li>（本ハンデを入れたとき）⑤本ハンデが公正ラインより2段（4分）以上重い</li></ul><p>1個以上でバック（振り返りでは逆37勝17敗）。2個以上は逆★3、推定ラインでも逆の期待値がプラスなら★4（2個以上で逆14勝3敗）。1個は逆★2、期待値+3%以上なら★3。</p><p><b>それ以外は出し</b>。★は次の材料で決めます。</p><ul><li>出し寄り：逆条件0個のホームの本命（出し24勝16敗）、リーグ戦で本命が中3日以上かつ休養が格下以上（出し64%）、代表明けで国内戦の本命（出し61%）、アウェイの本命で本ハンデが公正より2段以上重い（出し55%）、そのラインでの出しの勝ち換算、大勝チェック、出しの貰い確率、1点差勝ちで全勝ちのライン（0/6・0/9など）</li><li>★を下げる材料：格下にも力がある、本命の不調、格下の好調、EL・カップ戦（★4まで）、データが少ない（★3まで）</li></ul><p>「公正より重いから逆」はホームの本命だけに使います。退場は試合前に読めないので判定に入れません。条件は結果を見てから組んだものなので、振り返りタブの「逆条件の検証」で今後の成績を確かめ続けます。</p>" +
@@ -863,6 +864,8 @@
       "<h3>期待値について</h3><p>カード内の「期待値」は、勝ち分から10%控除（払戻 <b>" + st.payout + "倍</b>、4割勝ちなら+0.36）として計算しています（★評価には使っていません）。</p>" +
       "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + "<br>欠場情報：" + esc(s.injuries || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
       "<h3>注意</h3><p>個人のミス・退場など予測できない出来事は織り込めません。欠場やターンオーバーはオッズに反映されますが、細かい情報はカードの「コピー」からClaudeに深掘りを頼むと確実です。</p>";
+    const sw = $("#swipeSet");
+    if (sw) sw.addEventListener("change", () => { LS.set("sy:swipe", sw.checked); toast(sw.checked ? "スワイプで切り替えます" : "スワイプでの切り替えをオフにしました"); });
   }
 
   // ------------------------------------------------------------ 起動
@@ -878,7 +881,50 @@
     $("#notice").innerHTML = warn.map((w) => '<div class="notice">' + esc(w) + "</div>").join("");
   }
 
+  // ------------------------------------------------------------ 大きな横スワイプでタブ切り替え
+  function swipeOn() { return LS.get("sy:swipe") !== false; }
+  function scrollableX(el) {
+    for (; el && el !== document.body; el = el.parentElement) {
+      const cs = getComputedStyle(el);
+      if ((cs.overflowX === "auto" || cs.overflowX === "scroll") && el.scrollWidth > el.clientWidth + 2) return true;
+    }
+    return false;
+  }
+  function bindSwipe() {
+    let sx = 0, sy = 0, st = 0, ok = false;
+    const EDGE = 24; // 画面の端は iPhone の操作（戻る等）と重なるので使わない
+    document.addEventListener("touchstart", (e) => {
+      ok = false;
+      if (!swipeOn() || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      sx = t.clientX; sy = t.clientY; st = Date.now();
+      if (sx < EDGE || sx > window.innerWidth - EDGE) return;
+      if (e.target.closest && e.target.closest("input, textarea, select, canvas, nav.tabs")) return;
+      if (scrollableX(e.target)) return; // 横に動かせる表やリーグの並びの上では切り替えない
+      ok = true;
+    }, { passive: true });
+    document.addEventListener("touchend", (e) => {
+      if (!ok) return;
+      ok = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      const need = Math.min(150, window.innerWidth * 0.35); // 大きく動かしたときだけ
+      if (Math.abs(dx) < need || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - st > 900) return;
+      if (window.getSelection && String(window.getSelection()).length) return;
+      const tabs = Array.from(document.querySelectorAll("nav.tabs button"));
+      const cur = tabs.findIndex((b) => b.classList.contains("on"));
+      const next = cur + (dx < 0 ? 1 : -1);
+      if (cur < 0 || next < 0 || next >= tabs.length) return;
+      tabs[next].click();
+      const nav = document.querySelector("nav.tabs");
+      nav.scrollLeft = tabs[next].offsetLeft - (nav.clientWidth - tabs[next].offsetWidth) / 2;
+      const p = document.getElementById(tabs[next].dataset.tab);
+      if (p) { p.classList.remove("swipe-l", "swipe-r"); void p.offsetWidth; p.classList.add(dx < 0 ? "swipe-l" : "swipe-r"); }
+    }, { passive: true });
+  }
+
   function bind() {
+    bindSwipe();
     document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => {
       document.querySelectorAll("nav.tabs button").forEach((x) => x.classList.toggle("on", x === b));
       document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === b.dataset.tab));
