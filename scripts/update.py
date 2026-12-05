@@ -204,6 +204,34 @@ def analyze(ev, lg, fd_match, ctx_data, slate):
 
 # ---------------------------------------------------------------- メイン
 
+def morning_lines(prev):
+    """前回の latest.json から、朝の更新時点の推定ハンデを試合IDごとに取り出す。"""
+    out = {}
+    from_morning = (prev.get("generated_at") or "")[11:13] < "12"
+    for pm in prev.get("matches", []):
+        line = pm.get("line") or {}
+        if line.get("morning"):
+            out[pm["id"]] = line["morning"]  # 18時の再実行でも朝の値を保つ
+        elif from_morning and line.get("est") is not None:
+            fav = pm.get("fav")
+            out[pm["id"]] = {"k": line["est"], "label": line.get("est_label"), "fav": fav,
+                             "fav_ja": ((pm.get("home") if fav == "h" else pm.get("away")) or {}).get("name_ja")}
+    return out
+
+
+def attach_morning(matches, slate, latest_path):
+    try:
+        prev = json.load(open(latest_path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if prev.get("slate") != slate:
+        return
+    mo = morning_lines(prev)
+    for m in matches:
+        if m["id"] in mo:
+            m["line"]["morning"] = mo[m["id"]]
+
+
 def main():
     odds_key = os.environ.get("ODDS_API_KEY", "").strip()
     fd_key = os.environ.get("FOOTBALL_DATA_KEY", "").strip()
@@ -356,7 +384,9 @@ def main():
     hs.upsert(hist, matches, now)
     hs.save(hist_path, hist, now)
 
-    # 6) 書き出し
+    # 6) 書き出し（18時の更新では、朝6時の推定ハンデを添える）
+    if now.hour >= 12:
+        attach_morning(matches, slate.isoformat(), os.path.join(DATA, "latest.json"))
     payload = {
         "generated_at": now.isoformat(timespec="minutes"), "generated_jst": f"{fmt_jst(now)}（{slot}の更新）",
         "slate": slate.isoformat(), "slate_label": f"{slate.month}/{slate.day}({WEEK[slate.weekday()]}) 夜〜翌朝",

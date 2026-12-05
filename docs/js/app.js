@@ -196,6 +196,19 @@
     return [one("home", m.home), one("away", m.away)].concat(lg.length ? ["長期離脱（織り込み済み）：" + lg.join("、")] : []);
   }
 
+  // 朝6時の推定ハンデ（18時の更新で表示）
+  function morningText(m) {
+    const mo = m.line && m.line.morning;
+    if (!mo || mo.label == null) return "";
+    if (mo.fav !== m.fav) return "（朝6時 " + (mo.fav_ja || "") + "<" + mo.label + ">・本命が入れ替わり）";
+    const d = m.line.est - mo.k;
+    return "（朝6時 <" + mo.label + ">" + (d > 0 ? "・" + d + "分重く" : d < 0 ? "・" + (-d) + "分軽く" : "・変わらず") + "）";
+  }
+  function morningHTML(m) {
+    const t = morningText(m);
+    return t ? '<div class="morning">' + esc(t) + "</div>" : "";
+  }
+
   function hhOut(m, cur) {
     if (!cur.actual) return "";
     const r = cur.r, dt = teamOf(m, cur.side), bt = teamOf(m, other(cur.side));
@@ -231,7 +244,7 @@
       '<div class="bar"><div style="width:' + pct(p.h, 1) + ';background:var(--h)">' + pct(p.h) + '</div><div style="width:' + pct(p.d, 1) + ';background:var(--d)">' + pct(p.d) +
       '</div><div style="width:' + pct(p.a, 1) + ';background:var(--a)">' + pct(p.a) + "</div></div>" +
       '<div class="odds">' + ref + "平均 " + o.avg.h.toFixed(2) + " / " + o.avg.d.toFixed(2) + " / " + o.avg.a.toFixed(2) + "（" + o.books + "社" + (o.updated ? "・" + esc(o.updated) + "時点" : "") + "）</div>" +
-      '<div class="grid2"><div class="box"><div class="t">推定ハンデ' + (est.est !== est.fair ? "（+" + (est.est - est.fair) + "分）" : "") + '</div><div class="v">' + esc(favT.name_ja) + "&lt;" + esc(est.est_label) + "&gt;" + (est.est !== est.fair ? " <small>オッズ上 " + esc(est.fair_label) + "</small>" : "") + "</div></div>" +
+      '<div class="grid2"><div class="box"><div class="t">推定ハンデ' + (est.est !== est.fair ? "（+" + (est.est - est.fair) + "分）" : "") + '</div><div class="v">' + esc(favT.name_ja) + "&lt;" + esc(est.est_label) + "&gt;" + (est.est !== est.fair ? " <small>オッズ上 " + esc(est.fair_label) + "</small>" : "") + morningHTML(m) + "</div></div>" +
       '<div class="box"><div class="t">予想スコア</div><div class="v">' + esc(m.scores.main.score) + " <small>対抗 " + esc(m.scores.alt.score) + "</small></div></div></div>" +
       '<div class="desc">' + (cur.actual ? "本ハンデ" : "推定ハンデ") + "で出し（" + esc(dashiT.name_ja) + "）：" + esc(describe(cur.k)) + "</div>" +
       '<div class="metrics">' + metricText(r.dashi) + "</div>" +
@@ -649,7 +662,7 @@
       "【" + m.league_ja + " " + m.kickoff_jst + "】" + t(m.home) + " vs " + t(m.away),
       "・オッズ" + (o.pinnacle ? "(Pinnacle) " + o.pinnacle.h + " / " + o.pinnacle.d + " / " + o.pinnacle.a : "(平均) " + o.avg.h + " / " + o.avg.d + " / " + o.avg.a) + "（" + o.books + "社" + (o.updated ? "・" + o.updated + "時点" : "") + "）",
       "・市場の勝率 ホーム" + pct(m.prob.h) + " 引分" + pct(m.prob.d) + " アウェイ" + pct(m.prob.a),
-      "・推定ハンデ " + favT.name_ja + "<" + m.line.est_label + ">" + (m.line.est !== m.line.fair ? "（オッズ上 " + m.line.fair_label + "）" : "（オッズから算出）"),
+      "・推定ハンデ " + favT.name_ja + "<" + m.line.est_label + ">" + (m.line.est !== m.line.fair ? "（オッズ上 " + m.line.fair_label + "）" : "（オッズから算出）") + (morningText(m) ? "　" + morningText(m) : ""),
     ];
     if (cur.actual) lines.push("・本ハンデ " + teamOf(m, cur.side).name_ja + "<" + JH.label(cur.k) + ">");
     lines.push("・判定 " + (r.side === "pass" ? "見送り" : SIDE_JA[r.side] + "★" + r.stars) + "（出し 全勝ち" + pct(r.dashi.full_win) + "・貰い" + pct(r.dashi.get) + "・勝ち換算" + sgn(r.dashi.win_equiv) + "）");
