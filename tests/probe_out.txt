@@ -1,0 +1,23 @@
+== FPL
+status 200 players 677 statuses {'a': 478, 'i': 67, 'u': 106, 'd': 21, 'n': 1, 's': 4} current_gw 13 keys ['assists', 'birth_date', 'bonus', 'bps', 'can_select', 'can_transact', 'chance_of_playing_next_round', 'chance_of_playing_this_round', 'clean_sheets', 'clean_sheets_per_90', 'clearances_blocks_interceptions', 'code', 'corners_and_indirect_freekicks_order', 'corners_and_indirect_freekicks_text', 'cost_change_event', 'cost_change_event_fall', 'cost_change_start', 'cost_change_start_fall', 'creativity', 'creativity_rank', 'creativity_rank_type', 'defensive_contribution', 'defensive_contribution_per_90', 'direct_freekicks_order', 'direct_freekicks_text', 'dreamteam_count', 'element_type', 'ep_next', 'ep_this', 'event_points', 'expected_assists', 'expected_assists_per_90', 'expected_goal_involvements', 'expected_goal_involvements_per_90', 'expected_goals', 'expected_goals_conceded', 'expected_goals_conceded_per_90', 'expected_goals_per_90', 'first_name', 'form', 'form_rank', 'form_rank_type', 'goals_conceded', 'goals_conceded_per_90', 'goals_scored', 'has_temporary_code', 'ict_index', 'ict_index_rank', 'ict_index_rank_type', 'id', 'in_dreamteam', 'influence', 'influence_rank', 'influence_rank_type', 'known_name', 'minutes', 'news', 'news_added', 'now_cost', 'now_cost_rank', 'now_cost_rank_type', 'opta_code', 'own_goals', 'penalties_missed', 'penalties_order', 'penalties_saved', 'penalties_text', 'photo', 'points_per_game', 'points_per_game_rank', 'points_per_game_rank_type', 'price_change_calibrating', 'price_change_hourly_rate', 'price_change_locked_until', 'price_change_percent', 'price_change_projections', 'recoveries', 'red_cards', 'region', 'removed']
+  Saka t1 i cop=0 min=596 g=3 added=2026-10-21T20:30:09.540957Z news=Thigh injury - Expected back 20 Dec
+  Martinelli t1 u cop=0 min=0 g=0 added=2026-09-04T12:34:46.738449Z news=Has joined Al Hilal permanently
+  Zubimendi t1 i cop=0 min=100 g=0 added=2026-11-16T19:00:05.154377Z news=Hamstring injury - Expected back 13 Dec
+  Nwaneri t1 u cop=0 min=0 g=0 added=2026-09-02T16:01:07.058827Z news=Has joined Borussia Dortmund on loan for the rest of the season
+  Fábio Vieira t1 u cop=0 min=0 g=0 added=2026-09-02T16:00:28.446370Z news=Has joined Hamburger SV permanently
+  Nelson t1 u cop=0 min=0 g=0 added=2026-08-29T00:33:08.556767Z news=has departed the club as a free agent.
+  G.Jesus t1 u cop=0 min=0 g=0 added=2026-09-02T16:00:28.475184Z news=Has joined FC Barcelona permanently
+  Digne t2 u cop=0 min=0 g=0 added=2026-08-10T14:03:30.089007Z news=Has joined Paris Saint-Germain permanently
+  A.García t2 u cop=0 min=0 g=0 added=2026-10-21T13:24:48.628998Z news=Has joined Getafe on loan for the rest of the season
+  Nedeljkovic t2 u cop=0 min=0 g=0 added=2026-08-19T13:56:46.385411Z news=Has joined Rangers on loan for the rest of the season
+  Bailey t2 u cop=0 min=0 g=0 added=2026-09-04T12:35:14.472260Z news=Has joined Olympiakos permanently
+  Onana t2 i cop=0 min=0 g=0 added=2026-07-23T12:01:23.352497Z news=Knee injury - Unknown return date
+element-summary 200 keys ['fixtures', 'history', 'history_past'] hist 13 last [(10, 0, '2026-11-07T15:00:00Z'), (11, 0, '2026-11-21T17:30:00Z'), (12, 0, '2026-11-29T16:30:00Z'), (13, 0, '2026-12-02T20:15:00Z')]
+teams 1:Arsenal, 2:Aston Villa, 3:Bournemouth, 4:Brentford, 5:Brighton, 6:Chelsea, 7:Coventry City, 8:Crystal Palace, 9:Everton, 10:Fulham, 11:Hull City, 12:Ipswich Town, 13:Leeds, 14:Liverpool, 15:Man City, 16:Man Utd, 17:Newcastle, 18:Nott'm Forest, 19:Spurs, 20:Sunderland
+== LaLiga Fantasy
+v3: ERROR HTTPError: HTTP Error 404: Not Found
+v4: ERROR HTTPError: HTTP Error 404: Not Found
+== ESPN
+roster 200 n=36 with injuries=0 sample=None status_sample=[{'id': '1', 'name': 'Active', 'type': 'active', 'abbreviation': 'Active'}, {'id': '1', 'name': 'Active', 'type': 'active', 'abbreviation': 'Active'}]
+core injuries 200 count=0 {"count": 0, "pageIndex": 0, "pageSize": 25, "pageCount": 0, "items": []}
+summary keys ['boxscore', 'broadcasts', 'format', 'gameInfo', 'hasOdds', 'header', 'lastFiveGames', 'leaders', 'meta', 'news', 'odds', 'pickcenter', 'rosters', 'seasonseries', 'standings', 'ticketsInfo', 'wallclockAvailable'] injuries=null
