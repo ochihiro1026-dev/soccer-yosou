@@ -1,0 +1,1819 @@
+{
+ "slate": "2026-12-05",
+ "matches": {
+  "04d179c8e39e54b01cb2a4477a92b5f5": {
+   "id": "04d179c8e39e54b01cb2a4477a92b5f5",
+   "pick": {
+    "side": "dashi",
+    "stars": 2,
+    "line": "0/8",
+    "reason": "0/8はリヴァプールが勝てば全勝ち、引分けで8割負けのライン。チェルシー(9位)は得点源ジョアン・ペドロに加えDFラクロワ、ハト、主将リース・ジェームズを欠き、カイセドをCBに回す急造の最終ラインで失点の3分の2が後半という脆さがあり、アウェイ6戦無敗・全試合得点のリヴァプール(3位)の勝ち切りを市場の傾きどおり支持する。ただしライン自体は市場の公正値で、ホームで点を取るチェルシー相手に引分けの目も残るため★2にとどめる。"
+   },
+   "scores": {
+    "main": "1-2",
+    "alt": "2-2"
+   },
+   "summary": "チェルシー(9位)は11月にリーグ3連敗（サンダーランド0-1、リーズ1-4、フォレスト2-3）でアロンソ監督の去就が騒がれたが、12/2のパレス戦で後半ATの2発による逆転勝ちを挙げ一息ついた。とはいえ得点源ジョアン・ペドロ（リーグ5点）、主将ジェームズ、DFラクロワとハトを欠き、守備はカイセドのCB起用でしのぐ状態。リヴァプール(3位)もガクポとフラーフェンベルフを欠くが、アウェイ6戦無敗（4勝2分・全試合得点）でヴィルツが7試合連続得点関与と好調。市場はリヴァプール勝利47%前後でライン0/8はほぼ公正値、チェルシーのホームの得点力（平均2.29点）とスタンフォード・ブリッジでの相性は怖いが、守備陣の欠場の重さからリヴァプールの1点差勝ちを本線に出しを僅差で選ぶ。",
+   "absences": {
+    "home": [
+     {
+      "name": "ジョアン・ペドロ",
+      "pos": "FW",
+      "kind": "out",
+      "reason": "太ももの負傷。リーグ5点のチーム最多タイの得点源。アロンソが欠場明言",
+      "back": "12/12シティ戦〜12/21ヴィラ戦頃",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "マクサンス・ラクロワ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "ハムストリング負傷。今季リーグ7試合先発の主力CB",
+      "back": "復帰時期未定",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ジョレル・ハト",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "背中の負傷。今季リーグ6試合先発",
+      "back": "復帰時期未定",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ジェイミー・ギッテンス",
+      "pos": "FW",
+      "kind": "return",
+      "reason": "足首負傷から復帰。今季リーグ初出場の可能性",
+      "back": "今節メンバー入り",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "リース・ジェームズ",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "膝の負傷。主将。リーグ9試合連続欠場中",
+      "back": "復帰時期未定",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アーロン・アンセルミーノ",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "練習中に再負傷。今季出場なし",
+      "back": "長期離脱（アロンソ「しばらくかかる」）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ],
+    "away": [
+     {
+      "name": "コーディ・ガクポ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "筋肉系（ふくらはぎ）の負傷。今季リーグ7試合先発",
+      "back": "今節は欠場見込み、時期未定",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ライアン・フラーフェンベルフ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "かかとの負傷が長引きリーグ5試合連続欠場",
+      "back": "復帰時期未定",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ユーゴ・エキティケ",
+      "pos": "FW",
+      "kind": "long",
+      "reason": "アキレス腱の負傷。今季出場なし",
+      "back": "復帰時期未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "コナー・ブラッドリー",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "膝の負傷で1月から離脱。リハビリ最終段階",
+      "back": "12/12頃（FPL）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ジョヴァンニ・レオーニ",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "膝の負傷で1年以上離脱。U21で45分出場",
+      "back": "復帰間近",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ヴィテスラフ・ヤロシュ",
+      "pos": "GK",
+      "kind": "long",
+      "reason": "膝の負傷（FPLのみ掲載）。控えGK",
+      "back": "復帰時期未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ]
+   },
+   "sections": [
+    {
+     "title": "順位・成績",
+     "text": "チェルシー(9位)：13試合6勝1分6敗、勝点19、得点24・失点24（得失点±0）。\nリヴァプール(3位)：13試合7勝4分2敗、勝点25、得点21・失点12。首位アーセナルとは5差、2位とは1差。\n勝点差は6。リヴァプールは失点の少なさがリーグ上位、チェルシーは失点がリーグワースト級（下から4番目）。"
+    },
+    {
+     "title": "ホーム/アウェイ",
+     "text": "チェルシー(9位)のホーム：7試合4勝1分2敗、16得点13失点（平均2.29得点・1.86失点）。ホーム戦の平均総得点は4.14と打ち合いが多い。\nリヴァプール(3位)のアウェイ：6試合4勝2分0敗、11得点5失点（平均1.83得点・0.83失点）。アウェイは無敗で全試合得点（パレス3-1、ブレントフォード2-1など）。"
+    },
+    {
+     "title": "スタッツ",
+     "text": "チェルシー(9位)の試合は平均総得点3.69、13試合中9試合で3点以上、BTTS率62%。被xG20.31に対し失点24と実際の失点が上回り、失点24のうち16が後半。\nリヴァプール(3位)はxG24.44に対し得点21と決定力で下振れ。1試合シュート16.5本と押し込む力は高く、直近リーグ3試合はいずれも開始10分以内に得点。\n予想サイトstatz.aiの試算はBTTS63%、オーバー2.5が61%。"
+    },
+    {
+     "title": "直近の調子",
+     "text": "チェルシー(9位)：直近5試合 W-L-L-L-W。11月はサンダーランド0-1、リーズ1-4（ホーム）、フォレスト2-3と3連敗。12/2パレス戦は0-1から94分コルウィル、AT終盤エステヴァンの2発で2-1逆転勝ち。\nリヴァプール(3位)：直近5試合 L-W-W-D-W、公式戦5戦無敗。エヴァートン1-1の後、12/2サンダーランド戦はヴィルツの先制後にアリソンのミスで追いつかれ、95分にバルコラが決勝点で2-1。ヴィルツはクラブ・代表で7試合連続得点関与。"
+    },
+    {
+     "title": "ターンオーバー・日程",
+     "text": "両チームとも12/2のリーグ戦から中2日。チェルシー(9位)は欧州大会がなく次は12/12マンC戦（アウェイ）。リヴァプール(3位)は12/9にCLが控える。\nイラオラ監督は「1試合ずつ、回復具合を見て最も競争力のあるチームを出す」とコメント。ケルケズは肩の打撲から回復し出場可能。バルコラとマカリスターは警告あと1枚で出場停止。\nチェルシーはカイセドのCB起用継続、GKはエミリアーノ・マルティネスが見込まれる。エステヴァン（今季リーグ先発2回）を先発させるかが焦点。"
+    },
+    {
+     "title": "主審",
+     "text": "主審はサイモン・フーパー、VARはトム・ブラモール（Yahoo Sports、Squawka）。\n今季のカード数・PK判定の傾向や両チームとの相性の具体的な数字は確認できず。"
+    },
+    {
+     "title": "スタジアム・ピッチ",
+     "text": "会場はスタンフォード・ブリッジ、天候は霧で冷涼の予報。\nチェルシー(9位)はプレミアのホームでリヴァプールに2020年9月以来負けなし。アロンソはレヴァークーゼン、レアル、チェルシーで指揮してリヴァプールに未勝利。\n直近5回の対戦はすべて両チーム得点で、10月のカラバオ杯（アンフィールド）は1-1からPK戦でリヴァプールが勝利。"
+    },
+    {
+     "title": "海外メディアの予想",
+     "text": "Goal：「チェルシーが先制するが、打ち合いの末に敗れる」と予想し2-3。\nRacing Post：「リヴァプールのFW陣は苦しむチェルシーの守備陣には鋭すぎる」「アウェイに強く、本命にふさわしい」としてリヴァプール勝利が本線。\nfootballpredictions.com：1-2でリヴァプール勝利。Covers：リヴァプール勝利＋オーバー3.5。Sports Betting Dime：リヴァプール勝利＋アンダー3.5。statz.ai：最有力スコア1-1（11%）、次いで1-2。"
+    },
+    {
+     "title": "大勝チェック・ハンデ判断",
+     "text": "①本命の得点力：アウェイ平均1.83点で基準未満（×、ただしxGは上振れ余地あり）②本命の守備：アウェイ平均0.83失点（○）③格下の攻撃不足：ホーム2.29点で×／守備崩壊：ホーム1.86失点＋DF主力3人欠場（○）④好調・休養差：直近3勝、休養は同じ（×）→2項目で大勝までは見込みにくい。\n0/8はリヴァプールが勝てば1点差でも全勝ち、引分けで出し8割負け・バック8割勝ち。市場モデルの出し貰い確率47.8%、期待値は出し−0.045／バック−0.050とほぼ互角。\nチェルシーはエース不在で攻撃が揃っておらず、バックの根拠は相性と引分けの割合のみ。守備陣の欠場とリヴァプールのアウェイの安定感を取り、出しを僅差で選ぶ（★2）。"
+    },
+    {
+     "title": "最新オッズ",
+     "text": "Pinnacle（12/5 18:01時点）：チェルシー3.46／引分3.93／リヴァプール2.07。24社平均3.39／3.88／2.01、最高値3.65／4.10／2.12。\nbet365：23/10／11/4／21/20（footballpredictions.com掲載時）。ラドブロークス：23-10／29-10／Evens、ウィリアムヒルのリヴァプールは11-10（Racing Post）。\n推定ラインは朝から0/8のまま、本命側への目立った動きはなし。総得点ラインは3.5でオーバー確率約45%（Pinnacle）。"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Chelsea v Liverpool: Team news（Liverpool FC公式）",
+     "url": "https://www.liverpoolfc.com/news/chelsea-v-liverpool-team-news-3"
+    },
+    {
+     "title": "Anselmino, Gittens, Joao Pedro: Xabi Alonso Confirms Fresh Injury Blow In Triple Update Ahead Of Chelsea vs Liverpool（Ya",
+     "url": "https://sports.yahoo.com/soccer/articles/anselmino-gittens-joao-pedro-xabi-142221926.html"
+    },
+    {
+     "title": "Chelsea vs. Liverpool, Premier League: Preview, team news, how to watch（Yahoo Sports）",
+     "url": "https://sports.yahoo.com/soccer/articles/chelsea-vs-liverpool-premier-league-010537162.html"
+    },
+    {
+     "title": "Liverpool 2-1 Sunderland: Bradley Barcola's first Premier League goal is a dramatic 95th-minute winner（Sky Sports）",
+     "url": "https://www.skysports.com/football/liverpool-vs-sunderland/report/559570"
+    },
+    {
+     "title": "Chelsea 2-1 Crystal Palace: Could dramatic late victory be turning point for Xabi Alonso?（Sky Sports）",
+     "url": "https://www.skysports.com/football/news/13619340/chelsea-2-1-crystal-palace-could-dramatic-late-victory-be-turning-point-for-xabi-alonso-at-stamford-bridge"
+    },
+    {
+     "title": "Chelsea vs Liverpool predictions, team news, odds, betting tips（Racing Post）",
+     "url": "https://www.racingpost.com/sport/football-tips/premier-league/chelsea-vs-liverpool-odds-predictions-betting-tips-team-news-bet-builder-auNRg0k6mHzB/"
+    },
+    {
+     "title": "Chelsea vs Liverpool predictions: Reds to win a thriller at the Bridge（Goal）",
+     "url": "https://www.goal.com/en-za/betting/tips/chelsea-vs-liverpool-predictions-05-12-2026/A%3Ablt3b11900b0c42e575"
+    },
+    {
+     "title": "Chelsea vs Liverpool Prediction, Pick, Premier League Odds（Yahoo Sports）",
+     "url": "https://sports.yahoo.com/betting/articles/chelsea-vs-liverpool-prediction-pick-023909138.html"
+    }
+   ]
+  },
+  "48c892928774ec33befa04f76c52cb4a": {
+   "id": "48c892928774ec33befa04f76c52cb4a",
+   "pick": {
+    "side": "dashi",
+    "stars": 2,
+    "line": "0/4",
+    "reason": "推定ラインは朝の0/2から0/4へラシン側に動いており、市場に従って出し。ラシン(8位)はリーグ3連勝中でホーム4勝2分1敗・平均2.00得点、デポルティーボ(13位)はリーグ2連敗でアウェイ1勝のみ。0/4は1点差勝ちで全勝ち、引分けでも4割負けで済む。ただしラシンはホーム平均1.86失点と守備が脆く、2番手の得点源パブロ・ガルシアが離脱。デポルはオーバメヤン(6得点)ら攻撃陣が揃っているため★2に留める。"
+   },
+   "scores": {
+    "main": "2-1",
+    "alt": "1-1"
+   },
+   "summary": "昨季2部から昇格した2チームの対戦。ラシン(8位)はエースのザビリ(12得点)を軸にリーグ3連勝中で、ホームでは4勝2分1敗と強い。デポルティーボ(13位)はアラベスに1-3、バルセロナに1-5と連敗中で、アウェイでは1勝3分3敗。ラシンは12/1の国王杯でレウスに1-3で敗退し、その試合でパブロ・ガルシアが負傷離脱した。ホームでも平均1.86失点と守備は脆く、点の取り合いも考えられる。市場は朝からラシン側に動いており、ラシンの1点差勝ち(2-1)を本線に出しとするが、自信は控えめ。",
+   "absences": {
+    "home": [
+     {
+      "name": "パブロ・ガルシア",
+      "pos": "FW",
+      "kind": "out",
+      "reason": "12/1国王杯レウス戦の32分に負傷交代、ハムストリング肉離れ",
+      "back": "年内のリーグ戦は欠場見込み",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アンドレス・マルティン",
+      "pos": "FW",
+      "kind": "out",
+      "reason": "11月上旬に左ハムストリング肉離れ（今季1得点）",
+      "back": "クリスマス明けの見込み",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "マゲット・ゲイェ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "右ハムストリング負傷",
+      "back": "12月末〜年明けの見込み",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ヤシル・ザビリ",
+      "pos": "FW",
+      "kind": "doubt",
+      "reason": "今週の練習で違和感を訴え途中離脱。12/4に招集入り",
+      "back": "出場見込みだが状態は要確認",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "フアン・カルロス・アラナ",
+      "pos": "FW",
+      "kind": "doubt",
+      "reason": "足首の打撲（starting11は出場微妙扱い）、12/4招集入り",
+      "back": "当日判断",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アルバロ・マンティージャ",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "右膝前十字靭帯断裂",
+      "back": "来年6〜7月の見込み",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ],
+    "away": [
+     {
+      "name": "ノエ・カリージョ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "12/1にヒラメ筋を負傷",
+      "back": "数週間の離脱",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ブライト・エデ",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "10/16から右大腿二頭筋の負傷。練習量を上げて再発",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ]
+   },
+   "sections": [
+    {
+     "title": "順位・成績",
+     "text": "ラシン(8位)：14試合6勝2分6敗、勝点20、23得点33失点。デポルティーボ(13位)：3勝6分5敗、勝点15、17得点22失点。両チームとも昨季2部（ラ・リーガ・イペルモーション）からの昇格組。\n得点源はラシンがザビリ12点、パブロ・ガルシア4点（離脱中）。デポルはオーバメヤン6点、マリオ・ソリアーノとンソンゴが各2点（ラ・リーガ公式）。"
+    },
+    {
+     "title": "ホーム/アウェイ",
+     "text": "ラシン(8位)のホーム成績は7試合4勝2分1敗、14得点13失点（平均2.00得点・1.86失点）。アウェイでは20失点と崩れているが、ホームでは負けにくい。\nデポルティーボ(13位)のアウェイ成績は7試合1勝3分3敗、8得点11失点（平均1.14得点・1.57失点）。"
+    },
+    {
+     "title": "スタッツ",
+     "text": "市場モデルの期待得点はラシン1.73、デポル1.51で合計3.24。2.5点超は62.8%、両チーム得点(BTTS)は64.6%。Pinnacleの合計ラインは3.5（オーバー40.7%）で、点の取り合いを想定した設定。\nasesoriasfantasyのモデルも期待得点約3.6、BTTS69%、2.5点超69%。FootyStatsのxGは確認できず。"
+    },
+    {
+     "title": "直近の調子",
+     "text": "ラシン(8位)はリーグ戦の直近5試合で4勝1敗。0-3で敗れたレアル・マドリード戦の後、マラガに2-1、レアル・ソシエダに3-2、レバンテに3-1（アウェイ）と3連勝中。\nデポルティーボ(13位)は直近5試合で1勝1分3敗。オサスナに2-1で勝った後、エスパニョールと0-0で引き分け、アラベスに1-3、バルセロナに1-5と連敗した（バルサ戦の得点はオーバメヤン）。"
+    },
+    {
+     "title": "ターンオーバー・日程",
+     "text": "両チームとも今週ミッドウィークに国王杯を戦った。ラシンは12/1（火）にレウスに1-3で敗れて敗退。GKエリクソンやビジャリブレを先発させた控え中心の布陣で、この試合でパブロ・ガルシアが負傷した。デポルは12/2（水）にポルトゥガレテに3-2で勝利。\n実際の間隔はラシンが中3日、デポルが中2日（データ上の休養日8日・6日は国王杯を含まない）。starting11によるとデポルは直近6試合で先発の42%しか固定しておらず、入れ替えは多い。次戦はラシン12/12、デポル12/13でどちらもリーグ戦。"
+    },
+    {
+     "title": "主審",
+     "text": "主審はリカルド・デ・ブルゴス・ベンゴエチェア（comuniate、starting11、ラ・リーガ公式の審判団表記で一致）。今季のカード・PKの傾向は確認できなかった。\nデポルはクアリアータとアマトゥッチがあと1枚で累積警告による出場停止（asesoriasfantasyのみ報道）。ラシンもパブロ・ラモン、イニゴ・ビセンテ、ザビリがあと1枚（同）。"
+    },
+    {
+     "title": "スタジアム・ピッチ",
+     "text": "会場はラシン(8位)のホーム、エル・サルディネーロ。今季ホームは4勝2分1敗。\n直近10回の対戦成績はラシンの6勝2分2敗。前回は2026年1月の2部で、ラシンが1-0で勝った（starting11、FotMob）。ピッチ状態に関する報道は確認できなかった。"
+    },
+    {
+     "title": "海外メディアの予想",
+     "text": "xGenius（starting11掲載）：「2-1でラシンの勝利。ラシン勝利42%・引分け24%・デポル勝利34%」。\nasesoriasfantasy：「ラシン勝利43%、引分け22%、デポル勝利35%。最も可能性が高いスコアは1-1、次いで2-1、1-2」。\nstarting11独自モデル：「ラシンの勝利か引分け（ダブルチャンス）」。予測市場はKalshiがラシン41.6%・引分け25.7%・デポル32.7%、Polymarketが41.2%・25.5%・33.3%。"
+    },
+    {
+     "title": "大勝チェック・ハンデ判断",
+     "text": "①本命の得点力：○（ホーム平均2.00点）。②本命の守備の安定：×（ホーム平均1.86失点）。③格下の攻撃不足・守備崩壊：×（アウェイ平均1.14得点・1.57失点）。④本命の好調・休養差：好調は○（リーグ3連勝）。休養差はデータ上2日だが、両チームとも国王杯を戦っており実質1日で×。該当は2項目で、大勝は見込みにくい。\n0/4は、ラシンが1点差で勝てば出しの全勝ち、引分けなら出しの4割負け。市場モデルではラシン勝利42.5%、引分け24.4%。市場が朝の0/2から0/4へラシン側に動いたこと、ラシンのホームでの好調、デポルのアウェイでの不振から出しとする。ただしラシンは守備が脆くP・ガルシアが離脱しており、デポルの攻撃陣（オーバメヤン、イェレマイ、メジャ）は健在なので★2。"
+    },
+    {
+     "title": "最新オッズ",
+     "text": "Pinnacle：ラシン2.32／引分け3.85／デポル2.99（12/5 18:01時点）。20社平均は2.30／3.66／2.87、最高値は2.42／3.88／3.00。Megapari（oddscalendar掲載）は2.32／3.75／2.82、starting11掲載のオッズは2.30／3.60／2.75。\nラシンのオッズは業者によって2.10〜2.42と幅がある。推定ハンデは朝の0/2から0/4へラシン側に動いた。bet365、ウィリアムヒル、Oddscheckerの最新値は確認できなかった。"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Previa y alineaciones probables: Racing vs Deportivo（comuniate）",
+     "url": "https://www.comuniate.com/partido/26/8/15/racing-deportivo"
+    },
+    {
+     "title": "Racing vs Deportivo - Jornada 15（asesoriasfantasy）",
+     "url": "https://asesoriasfantasy.com/?p=14100"
+    },
+    {
+     "title": "Racing Santander vs Deportivo La Coruña（starting11）",
+     "url": "https://starting11.com/fixtures/racing-santander-vs-deportivo-la-coruna"
+    },
+    {
+     "title": "R. Racing Club - RC Deportivo J15（LaLiga公式）",
+     "url": "https://www.laliga.com/es-AR/partido/temporada-2026-2027-laliga-ea-sports-r-racing-club-rc-deportivo-15"
+    },
+    {
+     "title": "Alarma con Pablo García: se lesiona en el partido de Copa（comuniate）",
+     "url": "https://www.comuniate.com/noticias/39444/alarma-con-pablo-garcia-se-lesiona-en-el-partido-de-copa"
+    },
+    {
+     "title": "Reus 3-1 Racing, Copa del Rey（El Gol Digital）",
+     "url": "https://www.elgoldigital.com/futbol/copa-del-rey/reus-racing-3-1-copa-del-rey-ricardo-vaz/"
+    },
+    {
+     "title": "Crónica Deportivo 1-5 Barcelona, jornada 14（Flashscore）",
+     "url": "https://www.flashscore.es/noticias/futbol-laliga-cronica-deportivo-barcelona-jornada-14/tbOC3Mg2/"
+    },
+    {
+     "title": "Racing Santander vs Deportivo La Coruna（gidstats）",
+     "url": "https://gidstats.com/football/la-liga/2026-12-06-1570479-racing-santander-vs-deportivo-la-coruna/"
+    }
+   ]
+  },
+  "a57d8cacc423d2a63545b240790dcdba": {
+   "id": "a57d8cacc423d2a63545b240790dcdba",
+   "pick": {
+    "side": "dashi",
+    "stars": 2,
+    "line": "1.5",
+    "reason": "1.5はコモ(5位)の2点差勝ちで出し全勝ち、1点差勝ちだと5割負け。市場モデルは2点差以上44%・1点差23%でほぼ五分だが、推定ラインは朝の1.4から1.5へコモ側に動いており市場に従う。モンツァ(14位)は全体で1試合2.23失点（直近はローマに0-4）と守備が崩れており、コモはユヴェントスに3-0、カリアリに2-0と好調でリーグ最少失点。モンツァのホームの得点力とミジャ欠場は気になるため★2。"
+   },
+   "scores": {
+    "main": "1-3",
+    "alt": "1-2"
+   },
+   "summary": "上位につけるコモ(5位)が、降格圏まで勝点1差のモンツァ(14位)の本拠に乗り込むロンバルディアの近郊ダービー。市場はコモ勝利約67%（Pinnacle 1.46）の明確な本命で、ラインも朝から1段コモ側に動いた。モンツァはホームで6試合12得点とエースのヴァレーラ中心に点は取れるが、全体では13試合29失点と守備が崩れている。コモは水曜のコッパ・イタリアで主力を温存して敗退、週明けにCL。ミジャ欠場、バトゥリナも万全でないが、直近の攻撃は好調。モンツァに1点は取られても、コモが後半に突き放す1-3を本線に、1.5の出しをわずかに推す。",
+   "absences": {
+    "home": [
+     {
+      "name": "シリル・ンゴンゲ",
+      "pos": "FW",
+      "kind": "out",
+      "reason": "負傷で欠場。ユリッチ監督が唯一の離脱者と明言。今季4試合0得点",
+      "back": "復帰時期は未公表",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ],
+    "away": [
+     {
+      "name": "ルイス・ミジャ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "ユヴェントス戦で筋肉系の軽傷。先発ボランチで代役はリッチ",
+      "back": "ミラン戦での復帰を目指す（未確定）",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "マルティン・バトゥリナ",
+      "pos": "MF",
+      "kind": "doubt",
+      "reason": "恥骨痛を抱え水曜のカップ戦は回避。招集済みだがベンチ濃厚",
+      "back": "招集済み（途中出場の見込み）",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "モイーズ・ケーン",
+      "pos": "FW",
+      "kind": "long",
+      "reason": "脛骨の問題で10月上旬から離脱しバルセロナで処置。リーグ3試合出場",
+      "back": "数か月の見込み（年明け以降）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ヘスス・ロドリゲス",
+      "pos": "FW",
+      "kind": "long",
+      "reason": "10月20日に練習中に負傷し約2か月の離脱",
+      "back": "クリスマス前の復帰は難しい見込み",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ]
+   },
+   "sections": [
+    {
+     "title": "順位・成績",
+     "text": "モンツァ(14位)は13試合3勝1分9敗・勝点10、得点20・失点29（1試合2.23失点）。降格圏まで勝点1差。\nコモ(5位)は9勝2分2敗・勝点29、得点23・失点10はリーグ最少（365Scores）。勝てば3位インテルに勝点で並ぶ。\n対戦成績は通算14戦でモンツァ5勝・5分・コモ4勝。直近の対戦（2025年4月）はモンツァのホームでコモが3-1で勝利。"
+    },
+    {
+     "title": "ホーム/アウェイ",
+     "text": "モンツァ(14位)のホームは6試合3勝3敗・12得点9失点（平均2.0得点・1.5失点）。ホーム6試合中5試合で得点しており、アウェイでは未勝利。\nコモ(5位)のアウェイは7試合4勝1分2敗・13得点9失点（平均1.86得点・1.29失点）。リーグ全体の失点は最少だが、アウェイでは失点がやや増える。"
+    },
+    {
+     "title": "スタッツ",
+     "text": "今季平均xGはモンツァ1.53、コモ1.59（Mightytips）。被xGはモンツァ1.7、コモ1.2（KickOff）。\nモンツァの試合は両チーム得点（BTTS）69%。コモはポゼッション62%でリーグ1位、クリーンシート5。\n得点源はモンツァがヴァレーラ（チーム20点中11点、うちPK3）とロビンソン3点、コモがドウヴィカス7点とニコ・パス4点4アシスト。\n市場（Pinnacle）のトータルは3.0でオーバー51%、2.5オーバー確率は約62%。"
+    },
+    {
+     "title": "直近の調子",
+     "text": "モンツァ(14位)はリーグ直近5試合●●●○●。第12節はフィオレンティーナに3-0快勝（ヴァレーラ2発）も、前節は敵地ローマで0-4。直近6試合で先制された4試合はすべて勝点0で、失点14のうち4点が61〜75分（365Scores）。\nコモ(5位)はリーグ直近5試合○○●○○。インテル(3位)に0-2で敗れた後、カリアリに2-0、ユヴェントスに3-0と連勝。直近6公式戦の15得点中10点が後半で、先制した4試合は全勝。"
+    },
+    {
+     "title": "ターンオーバー・日程",
+     "text": "コモ(5位)は12/2(水)にホームでコッパ・イタリア16強を戦い、クレモネーゼに0-2で敗退して中2日。ただしサンチェス、ディアオ、アダイ、リベラーリらを先発させる大幅な入れ替えで、ニコ・パス、ドウヴィカス、ペッローネ、ダ・クーニャは後半23分から約20分だけ。ビュテズ、コウト、チャロバー、バジェは出場なし（Sportmediaset）。\n週明け12/9にCLリーグフェーズがあり、リードすれば主力を早めに下げる可能性がある。モンツァ(14位)はミッドウィークの試合がなく中5日、次戦は12/14。"
+    },
+    {
+     "title": "主審",
+     "text": "主審はエドアルド・マッツォーニ（footballpredictions.com、365Scores、fantacalcio.itの記載が一致）。\n今季のカード・PKの傾向や、両チームとの相性のデータは確認できなかった。"
+    },
+    {
+     "title": "スタジアム・ピッチ",
+     "text": "会場はモンツァの本拠U-Powerスタジアム（旧ブリアンテオ、収容18,568人）。現地15:00（日本時間23:00）キックオフで、イタリアではDAZN独占中継。\nモンツァ(14位)はここで3勝3敗・平均2得点と、攻撃面は機能している。ピッチ状態についての報道は確認できなかった。"
+    },
+    {
+     "title": "海外メディアの予想",
+     "text": "予想スタメンは、Sky Sport Italiaがモンツァ3-4-2-1（ヴァレーラ1トップ、ペッシーナとモタが2シャドー）、コモ4-2-3-1（ドウヴィカス1トップ、ミジャの代わりにリッチ）。モンツァのGKは、SOS Fantaがティアムをやや優勢とし、Sky Sport Italiaはトルンクヴィストとしている。\nfootballpredictions.comとThe Football Faithfulはともに「モンツァ1-2コモ、コモが勝点3を持ち帰る」と予想。MightytipsとKickOffは「両チーム得点」を推し、KickOffが最も可能性が高いとするスコアは1-1。\nユリッチ監督は会見で「コモはローマやインテルと同じく本物のヨーロッパ的なサッカーをする。大量点を取れるチームだ」と警戒しつつ、「我々は攻めて主導権を取る。様子見はしない」と語った。"
+    },
+    {
+     "title": "大勝チェック・ハンデ判断",
+     "text": "①本命の得点力：アウェイ平均1.86点で基準（2.0）にわずかに届かず △ ②本命の守備：リーグ最少失点（13試合10失点）○ ③格下：モンツァはホーム平均2.0得点で攻撃不足ではないが、全体で1試合2.23失点・直近ローマに0-4と守備崩壊気味 △ ④本命の好調 ○（リーグ直近5試合4勝、ユヴェントスに3-0）、休養差 ✕（コモは水曜にカップ戦。ただし主力は温存）→ 2〜3項目。\n1.5ではコモ2点差以上で出し全勝ち、1点差で出し5割負け。市場モデルではコモ2点差以上44%、1点差23%、引分け以下33%でほぼ五分。\n推定ラインが朝の1.4→1.5と本命側に動いたこと、モンツァの失点の多さ、コモの得点力（過去に軽視して外した教訓）を重視して出し。ただしモンツァはホームで点が取れ、1点を返されるとコモは3点必要になるため★2。"
+    },
+    {
+     "title": "最新オッズ",
+     "text": "Pinnacle：モンツァ7.26／引分け4.82／コモ1.46（12/5 18:01 JST時点）。24社平均は6.85／4.73／1.43、最高値は7.60／5.00／1.49。\nbet365：6.50／4.50／1.45（Mightytips掲載）。ウィリアムヒル：コモ1.40、Coral・Ladbrokes：コモ1.44（The Football Faithful掲載）。\n推定ハンデは朝の1.4から1.5へ、コモ側に1段上がった。2.5オーバーは1.44〜1.53、両チーム得点Yesは1.66〜1.70。"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Monza Como, le probabili formazioni del match di Serie A（Sky Sport）",
+     "url": "https://sport.sky.it/calcio/serie-a/2026/12/04/monza-como-probabili-formazioni-14-giornata"
+    },
+    {
+     "title": "COMO - Fabregas: \"Contro il Monza out Milla, Rodriguez e Kean, Baturina? E' a disposizione\"",
+     "url": "https://www.napolimagazine.com/calcio/articolo/como-fabregas-contro-il-monza-out-milla-rodriguez-e-kean-baturina-e-a-disposizione-04-12-2026"
+    },
+    {
+     "title": "Le parole di Juric in conferenza pre Monza-Como（TuttoMonza）",
+     "url": "https://www.tuttomonza.it/primo-piano/parole-juric-conferenza-pre-monza-como-dobbiamo-arrivare-livello-li-36610"
+    },
+    {
+     "title": "Coppa Italia, Como-Cremonese 0-2（Sportmediaset）",
+     "url": "https://www.sportmediaset.mediaset.it/calcio/coppa-italia/coppa-italia-como-cremonese-0-2-l-ex-jack-e-berti-eliminano-fabregas_119684897-202602k.shtml"
+    },
+    {
+     "title": "Monza-Como, sabato alle 15:00: Varela e la difesa del Como（365Scores）",
+     "url": "https://www.365scores.com/it/news/serie-a/monza-como-sabato-alle-15-00-varela-contro-la-miglior-difesa/"
+    },
+    {
+     "title": "Monza-Como, le ultime sulle probabili formazioni（SOS Fanta）",
+     "url": "https://www.sosfanta.com/news/monza-como-le-ultime-sulle-probabili-formazioni-le-ultime-su-thiam-toure-varela-diao-caqueret-e-butez/"
+    },
+    {
+     "title": "Monza vs Como Prediction（footballpredictions.com）",
+     "url": "https://footballpredictions.com/footballpredictions/serieapredictions/monza-vs-como-prediction-05-12-2026/"
+    },
+    {
+     "title": "Monza vs Como Prediction, Odds & Betting Tips（Mightytips）",
+     "url": "https://www.mightytips.com/football-predictions/monza-vs-como-prediction-05-12-2026/"
+    }
+   ]
+  },
+  "5089643216359c9456d425930e6c57d9": {
+   "id": "5089643216359c9456d425930e6c57d9",
+   "pick": {
+    "side": "dashi",
+    "stars": 3,
+    "line": "0/9",
+    "reason": "ケルン(10位)はアウェイ5試合0勝・4得点と点が取れず、「ホームで点の取れる本命×アウェイで点の取れない格下」に当たるのでバックは避ける。アウクスブルク(8位)はポカールを含め公式戦3連勝中で、ケルンはDFの離脱が多くGKシュヴェーベも出場微妙。推定ラインも朝の0/8から0/9へ本命側に動いており、市場に従って出し。ただ0/9は引分けで9割負けになり、勝利確率は5割弱なので★3にとどめる。"
+   },
+   "scores": {
+    "main": "2-1",
+    "alt": "3-1"
+   },
+   "summary": "アウクスブルク(8位)はライプツィヒ戦の2-5の後、マインツに3-1、ホッフェンハイムに4-0で勝ち、12/2のDFBポカール16強ではボーフムに2-1で逆転勝ちして公式戦3連勝中。総得点27はリーグ上位級で、アウェイでは今季全試合で2点以上を取っている。ケルン(10位)は前節エルフェルスベルクに5-0で大勝したが、アウェイは0勝2分3敗・4得点9失点で、ヒューバース、シュミート、スキリら守備陣の離脱が多い。アウクスブルクも中2日で主力がポカールに先発し、CBのマツィマとバンクスを欠いて失点は多めなので、両チーム得点のある2-1を本線とし、ケルンの守備が崩れれば3-1まである。",
+   "absences": {
+    "home": [
+     {
+      "name": "クリスラン・マツィマ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "鼠径部（筋肉系）の負傷。10/27のポカールには先発",
+      "back": "数週間（FotMob）",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ノアカイ・バンクス",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "膝の負傷",
+      "back": "12月上旬見込み（FotMob）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ジェフリー・ゴウウェレーウ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "太ももの負傷（ベテランCB）",
+      "back": "1〜2週間（FotMob）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ハン＝ノア・マッセンゴ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "筋肉系の負傷",
+      "back": "1〜2週間（FotMob）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ファイク・サカル",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "足首の負傷（FotMobのみ報道）",
+      "back": "12月上旬見込み",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "スティーヴ・ムニエ",
+      "pos": "FW",
+      "kind": "long",
+      "reason": "アランヤスポルから加入後、公式戦未出場",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ],
+    "away": [
+     {
+      "name": "ティモ・ヒューバース",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "負傷で離脱",
+      "back": "1月上旬見込み（FotMob）",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "エリエス・スキリ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "足首の負傷",
+      "back": "1月上旬見込み（FotMob）",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ジョエル・シュミート",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "筋肉系の負傷（FotMobのみ報道）",
+      "back": "1月上旬見込み",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ラヴ・ファン・デン・ベルフ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "筋肉系の負傷",
+      "back": "1〜2週間（FotMob）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アレッシオ・カストロ＝モンテス",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "ふくらはぎの負傷",
+      "back": "12月中旬見込み（FotMob）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "イマド・ロンディッチ",
+      "pos": "FW",
+      "kind": "out",
+      "reason": "太もも（筋肉系）の負傷",
+      "back": "12月上旬見込み（FotMob）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "マルヴィン・シュヴェーベ",
+      "pos": "GK",
+      "kind": "doubt",
+      "reason": "腰の不安で出場微妙（正GK）",
+      "back": "当日判断",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "トム・クラウス",
+      "pos": "MF",
+      "kind": "doubt",
+      "reason": "負傷で出場微妙（予想先発には名前あり）",
+      "back": "当日判断",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ルカ・ロチョシヴィリ",
+      "pos": "DF",
+      "kind": "doubt",
+      "reason": "頭部の負傷（starting11のみ報道）",
+      "back": "公式予想先発には名前あり",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ティス・ダリンガ",
+      "pos": "FW",
+      "kind": "long",
+      "reason": "十字靱帯の負傷",
+      "back": "2027年6月下旬見込み（FotMob）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ]
+   },
+   "sections": [
+    {
+     "title": "順位・成績",
+     "text": "アウクスブルク(8位)は11試合4勝3分4敗・勝点15、27得点21失点（+6）。得点はリーグ上位級だが、失点も多い。\nケルン(10位)は11試合3勝4分4敗・勝点13、16得点15失点（+1）。勝点差は2で、順位の近い中位同士。\n直近の対戦は2026年2月にアウクスブルクがホームで2-0の勝利。ただ、アウクスブルクのホームでのケルン戦はそれ以前の4試合が1分3敗と悪かった。"
+    },
+    {
+     "title": "ホーム/アウェイ",
+     "text": "アウクスブルク(8位)のホームは6試合2勝3分1敗・12得点8失点（1試合平均2.0得点・1.33失点）。引分けが多い。\nケルン(10位)のアウェイは5試合0勝2分3敗・4得点9失点（平均0.8得点・1.8失点）で、今季まだアウェイで勝っていない。引分けの1つはバイエルン戦の1-1。\nケルンはホームで勝点を稼ぐ型（ホームPPG2.0、アウェイ0.6）。"
+    },
+    {
+     "title": "スタッツ",
+     "text": "1試合平均の得点はアウクスブルク(8位)が2.45・シュート17.6本、ケルン(10位)が1.45・14.7本（theScore）。\nxGはアウクスブルクが20.3（被xG21.9）で、実得点27はxGを大きく上回っている。ケルンはxG21.3に対し実得点16で、決め切れていない。\n市場モデルの期待得点はアウクスブルク2.02・ケルン1.49（合計3.5）で、BTTSは約68%、2.5点超えも約68%。statz.aiもBTTS71%・2.5点超え72%と、点の入る試合を予想している。"
+    },
+    {
+     "title": "直近の調子",
+     "text": "アウクスブルク(8位)のリーグ直近5試合はユニオン1-1、フライブルク1-2、ライプツィヒ2-5、マインツ3-1、ホッフェンハイム0-4（アウェイ勝ち）。ポカールのボーフム戦2-1を含めて公式戦3連勝中で、上向いている。\nケルン(10位)のリーグ直近5試合はシャルケ0-0、ユニオン1-1、レバークーゼン1-2、バイエルン1-1、エルフェルスベルク5-0。前節で大勝したが、それまでは1点以下の試合が続いていた。\nケルンはDFBポカールでホルシュタイン・キールに2-5で大敗（FotMob・footballpredictions。試合日は未確認）。"
+    },
+    {
+     "title": "ターンオーバー・日程",
+     "text": "アウクスブルク(8位)は12/2（水）にDFBポカール16強でボーフム（2部）とアウェイで対戦し、前半0-1から54分グレゴリッチュ、88分リーダーのゴールで2-1と逆転した。90分で決着し、延長はなし。\n先発はダーメン、ブラッケルマン、ソル・ヨンウ、ベーレンス、バー、カイテル、フェルハウアー、イブラヒモヴィッチ、カーデ、リーダー、グレゴリッチュと主力中心。ヴォルフは先発を外れた。\n中2日でホームに戻る日程だが、市場は織り込み済み。ケルン(10位)はリーグでは11/28以来の中6日。両チームとも次戦は12/12のリーグ戦で、欧州カップ戦はない。"
+    },
+    {
+     "title": "主審",
+     "text": "主審はトビアス・ライヒェル。今季4試合で1試合平均の警告3.0枚・退場0、ファウル23.8回（statz.ai）。カードは標準的で、試合を荒らす傾向は見られない。VARはパスカル・ミュラー（theScore）。"
+    },
+    {
+     "title": "スタジアム・ピッチ",
+     "text": "会場はアウクスブルク(8位)の本拠地WWKアレーナ（約3万人収容）。ピッチ状態の特別な報道は見つからなかった。ケルン(10位)は今季アウェイ未勝利で、敵地で受け身になりやすい。"
+    },
+    {
+     "title": "海外メディアの予想",
+     "text": "footballpredictions.comは「アウクスブルク2-1ケルン」。BTTSと2.5点超えを推し、「バウム監督に新たな負傷者の心配はない」と書いている。\n22betのAI予想は3-1でアウクスブルク勝ち。starting11が載せるxGeniusは2-1（アウクスブルク51%・引分け23%・ケルン26%）。DocSportsもアウクスブルク勝ちを推す。\nstatz.aiはアウクスブルク48%・ケルン30%（最有力スコア1-1）、oddslotは「アウクスブルクか引分け」。予測市場（Kalshi/Polymarket）はアウクスブルク49%・引分け23.5%・ケルン27.5%。"
+    },
+    {
+     "title": "大勝チェック・ハンデ判断",
+     "text": "①本命の得点力：○（ホーム平均2.0点、シーズン平均2.45点）②本命の守備：×（ホーム平均1.33失点で、CBのマツィマ・バンクス・ゴウウェレーウが不在）③格下：攻撃不足○（アウェイ平均0.8点）、守備崩壊○（アウェイ平均1.8失点、DF陣に離脱多数）④好調・休養差：△（公式戦3連勝だが中2日）。\n該当は3項目で、大差勝ちまでは読みにくい。ただ0/9は1点差勝ちで出しが全勝ちになるので、必要なのは勝ち切ることだけ。\n引分けは約24%と市場が見ているとおり、それが最大のリスクだが、ケルンはアウェイで点が取れないうえ守備陣の離脱が多い。逆NG条件にも2つ該当するので、出し寄りとする。"
+    },
+    {
+     "title": "最新オッズ",
+     "text": "Pinnacle（12/5 18:01時点）はアウクスブルク2.00・引分け4.09・ケルン3.56。22社の平均は1.97/3.96/3.39、最高値は2.08/4.20/3.60。\nbet365はアウクスブルク1/1（2.00）・引分け3/1・ケルン23/10（footballpredictions掲載）、2.5点超えは4/9。Mostbetは2.00/4.00/3.30、BetWinnerは2.12/4.09/3.35（oddslot）。\n推定ハンデは朝の0/8から0/9へ、本命側に上がっている。"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Augsburg vs Koln Prediction 05-12-2026 (footballpredictions.com)",
+     "url": "https://footballpredictions.com/footballpredictions/bundesligapredictions/augsburg-vs-koln-prediction-05-12-2026/"
+    },
+    {
+     "title": "Augsburg vs 1. FC Köln (FotMob)",
+     "url": "https://www.fotmob.com/en-GB/matches/augsburg-vs-1-fc-koln/2fcbl2"
+    },
+    {
+     "title": "DFB-Pokal Achtelfinale VfL Bochum 1848 vs FC Augsburg Aufstellung (bundesliga.com)",
+     "url": "https://www.bundesliga.com/de/dfb-pokal/spieltag/2026-2027/achtelfinale/vfl-bochum-1848-vs-fc-augsburg/lineup"
+    },
+    {
+     "title": "VfL Bochum vs Augsburg prediction, team news, lineups (Sports Mole)",
+     "url": "https://www.sportsmole.co.uk/football/vfl-bochum/dfb-pokal/preview/vfl-bochum-vs-augsburg-prediction-team-news-lineups_610249.html"
+    },
+    {
+     "title": "FC Augsburg vs FC Köln (starting11)",
+     "url": "https://starting11.com/fixtures/fc-augsburg-vs-fc-koln"
+    },
+    {
+     "title": "Augsburg vs Koln - Stats, Predicted Lineups & Prediction (statz.ai)",
+     "url": "https://statz.ai/h2h/19735093"
+    },
+    {
+     "title": "FC Augsburg vs 1. FC Köln (gidstats)",
+     "url": "https://gidstats.com/football/bundesliga/2026-12-05-1575244-fc-augsburg-vs-1-fc-koln/"
+    },
+    {
+     "title": "FC Augsburg vs 1. FC Köln odds (oddslot)",
+     "url": "https://oddslot.com/football/match/bundesliga/fc-augsburg/1.-fc-k%C3%B6ln/5-dec-2026/"
+    }
+   ]
+  },
+  "a7ef7acc0225e0ff03816f515299f248": {
+   "id": "a7ef7acc0225e0ff03816f515299f248",
+   "pick": {
+    "side": "dashi",
+    "stars": 2,
+    "line": "1半2",
+    "reason": "グラードバッハ(18位)はアウェイ6試合で18失点（平均3.0）と守備が崩れており、12/1にはホームで2部ダルムシュタットに敗れて士気も落ちている。レバークーゼン(5位)はホームで平均2.8得点、シックは今季10得点。1半2なら2点差勝ちでも出しは8割勝ちで、市場モデルでは2点差以上の確率が約52%ある。ただレバークーゼンは12/2のポカールで120分戦った直後で、メディナが出場停止、アンドリッチも離脱中。グラードバッハもアウェイで平均1.33点は取るため★2にとどめる。"
+   },
+   "scores": {
+    "main": "3-1",
+    "alt": "2-1"
+   },
+   "summary": "レバークーゼン(5位)はリーグ3連勝中で、ホームは4勝1敗・14得点5失点。グラードバッハ(18位)は1勝2分8敗の最下位で、アウェイでは1試合平均3失点、公式戦5試合勝ちなし。12/1にはホームで2部ダルムシュタットに敗れ、ポカールで敗退した。レバークーゼンは12/2のポカールでライプツィヒに延長4-5で敗れて120分を戦い、DFメディナは暴力行為で6試合の出場停止（リーグ3試合）。コファネ、ドゥエの先発を示唆するローテーションも予想される（bulinewsのみ報道）。グラードバッハは攻撃陣が点を取れており、ブレーメン戦では3得点したため、1失点は覚悟したうえでの3-1が本線。ピナクルの本命オッズは1.34、3.5点を超えるオーバーの確率は約55%と、市場もレバークーゼンの複数点差勝ちを見ている。",
+   "absences": {
+    "home": [
+     {
+      "name": "メディナ",
+      "pos": "DF",
+      "kind": "susp",
+      "reason": "12/2ポカールで暴力行為により退場。6試合停止（リーグ3試合）",
+      "back": "年明け見込み（クラブは異議申し立て）",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アンドリッチ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "右ふくらはぎの筋損傷（11/26のELザグレブ戦で負傷）",
+      "back": "年明け見込み",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "バスケス",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "負傷で離脱中",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "テリエ",
+      "pos": "FW",
+      "kind": "out",
+      "reason": "筋肉系の負傷（22betは出場微妙と報道）",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アイヒホルン",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "体調不良",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ],
+    "away": [
+     {
+      "name": "フレック",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "負傷。ブレッシン監督が欠場を明言",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ハシオカ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "負傷で離脱中",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ウルリッヒ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "鎖骨骨折",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ハック",
+      "pos": "FW",
+      "kind": "out",
+      "reason": "筋肉系の負傷",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "クラインディーンスト",
+      "pos": "FW",
+      "kind": "return",
+      "reason": "主将。10月の肉離れから復帰し、12/1ポカールに86分から出場",
+      "back": "公式の予想布陣では先発外",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "レシュチンスキ",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "10月中旬から膝の負傷で離脱",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "レオポルト",
+      "pos": "MF",
+      "kind": "long",
+      "reason": "前十字靭帯断裂（今夏の新加入）",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ]
+   },
+   "sections": [
+    {
+     "title": "順位・成績",
+     "text": "レバークーゼン(5位)：11試合7勝1分3敗、勝点22、26得点18失点。4位ライプツィヒとは勝点で並び、得失点差だけで下にいる。\nグラードバッハ(18位)：1勝2分8敗、勝点5、15得点29失点。開幕から6連敗した。16位シャルケと17位ウニオンには勝点2差。9月にポランスキ監督を解任し、ブレッシン監督が就任した。その後のリーグ戦は1勝にとどまる。"
+    },
+    {
+     "title": "ホーム/アウェイ",
+     "text": "レバークーゼン(5位)のホーム成績は5試合4勝1敗、14得点5失点で、クリーンシートは3試合（bulinews）。ただ公式戦全体では、ホーム直近4試合で3敗している（ポカールを含む）。\nグラードバッハ(18位)のアウェイ成績は6試合1勝1分4敗、8得点18失点。\n対戦成績はレバークーゼンの13戦負けなし（9勝4分）。グラードバッハの最後の勝利は2019年11月のBayArenaだが、直近2試合はどちらも1-1だった。"
+    },
+    {
+     "title": "スタッツ",
+     "text": "kickoff.co.ukによると、今季のxGはレバークーゼン(5位)が得点2.2・失点1.5、グラードバッハ(18位)が得点1.6・失点2.3。\nfootballpredictions.comの直近10試合（公式戦）では、グラードバッハのアウェイBTTS（両チーム得点）率が100%、アウェイ失点は平均2.50。\n市場モデルの予想はオーバー2.5が約75%、BTTSが約63%、合計xGは3.89。シックは今季10得点で、そのうち約7割が後半（22betのみ報道）。"
+    },
+    {
+     "title": "直近の調子",
+     "text": "レバークーゼン(5位)はリーグ3連勝中。11/29はアウェイでドルトムントに2-1と逆転勝ちし、シックがブンデスリーガ通算100点目を挙げ、フェルナンデスが決勝点を決めた。ただ12/2のポカールではライプツィヒに延長4-5で敗れ（90分は3-3）、終盤は守備が崩れた。\nグラードバッハ(18位)は公式戦5試合勝ちなし。ブレーメン戦は3-1から終盤に追いつかれ3-3（オノラが2得点）。12/1のポカールではホームで2部ダルムシュタットに1-2で敗れ、DFディクスは「スキャンダルだ」と怒りを口にした。"
+    },
+    {
+     "title": "ターンオーバー・日程",
+     "text": "レバークーゼン(5位)は11/26にEL（ザグレブ、2-0）、11/29にドルトムント戦、12/2にポカールで120分と過密日程が続いている。ポカールではクアンサー、タプソバ、メディナ、フェルナンデス、ガルシア、ディアビ、マザ、シックらが先発した。次戦は12/10のEL。マルティネス監督はコファネとドゥエの先発を示唆している（bulinewsの見出しのみ）。\nグラードバッハ(18位)も12/1（火）にポカールを戦っており、試合データの「中7日」は誤りで、実際は中3日。ポカールにはディクス、イタクラ、シュテーガー、マチノ、キューンらが先発した。次戦は12/12のホームでのフランクフルト戦。"
+    },
+    {
+     "title": "主審",
+     "text": "主審はトビアス・シュティーラー（t-onlineとfootballpredictions.comで確認）。キャリア通算では1試合平均の警告が3.32枚、退場が0.25枚、PKは640試合で192本（約0.3本/試合）。今季の数字と、両チームとの相性は確認できなかった。"
+    },
+    {
+     "title": "スタジアム・ピッチ",
+     "text": "会場はBayArena。レバークーゼン(5位)は今季のリーグ戦ホームで4勝1敗。ピッチ状態に関する報道は見当たらなかった。"
+    },
+    {
+     "title": "海外メディアの予想",
+     "text": "footballpredictions.com：見出しの予想は3-1（本文は「3-0のホーム勝ち」）。レバークーゼンのアジアンハンデ-1.5を3/4で推奨。\nkickoff.co.uk：レバークーゼンの勝率は73%で、最も可能性が高いスコアは2-0。\n22bet（マーク・ソホン）：本命勝ち、スコアは3-0。「グラードバッハは上位5チームとの3試合で無得点・計9失点」と紹介している。"
+    },
+    {
+     "title": "大勝チェック・ハンデ判断",
+     "text": "①本命の得点力：○（ホーム平均2.8点、シックが10得点）\n②本命の守備：△（ホーム平均失点1.0だが、メディナが出場停止でポカールでは5失点）\n③格下の攻撃不足：×（アウェイ平均1.33点）／守備崩壊：○（アウェイ平均3.0失点）\n④本命の好調・休養差：×（リーグ3連勝中だが、ポカールで120分を戦い休養は1日少ない）\n該当は2項目。1半2なら2点差勝ちで出しは8割勝ちになる。市場モデルでは2点差以上が52.4%、3点差以上が32.4%で、期待値は出しが-0.040、バックが-0.056と出しがわずかに上回る。"
+    },
+    {
+     "title": "最新オッズ",
+     "text": "Pinnacle（12/5 18:01時点）：レバークーゼン1.34／引分6.05／グラードバッハ8.21。22社平均は1.30、最高は1.35。\nbet365：1/3（約1.33）／11/2／13/2。オーバー2.5は3/10、オーバー3.5は4/5（footballpredictions.com掲載）。\n22Betは1.32、Mostbetは1.30。朝の推定ラインも1半2で、目立った動きはない。"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Bayer Leverkusen vs. Borussia Mönchengladbach preview: Die Fohlen looking to boost survival bid (Bulinews)",
+     "url": "https://bulinews.com/bayer-leverkusen-borussia-monchengladbach-preview-die-fohlen-looking-boost-survival-bid"
+    },
+    {
+     "title": "DFB confirm six-game suspension for Leverkusen's Medina (Bulinews)",
+     "url": "https://bulinews.com/dfb-confirm-six-game-suspension-for-leverkusen-medina"
+    },
+    {
+     "title": "Leverkusen - RB Leipzig lineups, DFB-Pokal 2026/27 (Bulinews)",
+     "url": "https://bulinews.com/fixture/1046698/lineups/leverkusen-rb-leipzig"
+    },
+    {
+     "title": "Borussia Mönchengladbach remain in 'scandalous' tailspin following cup elimination",
+     "url": "https://www.getfootballnewsgermany.com/2026/gladbach-pokal-elimination-diks/"
+    },
+    {
+     "title": "Ausfall bis zum Jahresende: Andrich wird Bayer Leverkusen vorerst fehlen (Flashscore)",
+     "url": "https://www.flashscore.de/news/ausfall-bis-zum-jahresende-andrich-wird-bayer-leverkusen-vorerst-fehlen/8OKpimXi/"
+    },
+    {
+     "title": "Bayer Leverkusen vs Monchengladbach prediction 05-12-2026 (footballpredictions.com)",
+     "url": "https://footballpredictions.com/footballpredictions/bundesligapredictions/bayer-leverkusen-vs-monchengladbach-prediction-05-12-2026/"
+    },
+    {
+     "title": "Leverkusen vs Borussia M'gladbach predictions, stats, odds (kickoff.co.uk)",
+     "url": "https://www.kickoff.co.uk/german-bundesliga-predictions-stats-odds/leverkusen-vs-borussia-m-gladbach/"
+    },
+    {
+     "title": "Leverkusen - Gladbach Bundesliga im Liveticker (t-online)",
+     "url": "https://www.t-online.de/sport/live-ticker/fussball/bundesliga/sdc_fm-59384/leverkusen-gladbach-bundesliga-im-liveticker.html"
+    }
+   ]
+  },
+  "cd71180a378c01105112f52d2764b922": {
+   "id": "cd71180a378c01105112f52d2764b922",
+   "pick": {
+    "side": "dashi",
+    "stars": 3,
+    "line": "1.1",
+    "reason": "ライプツィヒ(4位)はホーム5戦全勝・23得点2失点と圧倒的で、マインツ(12位)はアウェイ直近2戦で1-4、1-3と守備が崩れている。延長120分明けとCL前のローテーションは不安だが、市場はそれを織り込んだうえで朝の1.0から1.1へ本命側に動いた。2点差勝ちで全勝ち、1点差勝ちでも1割負けで済むので出し。マインツがライプツィヒで直近4戦3勝と相性が良い点を考え★3に留める。"
+   },
+   "scores": {
+    "main": "3-1",
+    "alt": "2-1"
+   },
+   "summary": "ライプツィヒ(4位)はデミチェリス新体制でホーム5戦全勝（23得点2失点）、リーグ直近5戦4勝1分。水曜のポカール16強ではレヴァークーゼンに延長5-4で競り勝った。マインツ(12位)は公式戦5連敗の後、前節ウニオンに終盤2発で2-1と逆転勝ちしたが、アウェイは開幕3連勝の後エルヴァースベルク1-4、アウグスブルク1-3と連敗中。デミチェリスは「必ずローテーションする」と明言し12/8にCLも控えるが、延長戦では途中出場のライツ、ヘンリクス、エンクンクが得点しており層は厚い。マインツはポトゥルスキが欠場、コールは復帰前、佐野とムウェネが直前判断。両チーム得点の打ち合いを想定しつつ、ホームの圧倒的な数字と市場の本命側への動きを重視し、ライプツィヒの2点差勝ち3-1を本線とする。",
+   "absences": {
+    "home": [
+     {
+      "name": "カステロ・ルケバ",
+      "pos": "DF",
+      "kind": "return",
+      "reason": "膝の打撲で2試合欠場、ポカールで先発復帰",
+      "back": "出場可",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ニコラ・ザイヴァルト",
+      "pos": "MF",
+      "kind": "return",
+      "reason": "ポカールは前ラウンドの退場で出場停止",
+      "back": "今節メンバー復帰",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アサン・ウエドラオゴ",
+      "pos": "MF",
+      "kind": "long",
+      "reason": "長期負傷（肩、データサイト情報）",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "マルク・ギウ",
+      "pos": "FW",
+      "kind": "long",
+      "reason": "太もも筋肉の負傷。今季出場は75分のみ",
+      "back": "2027年まで離脱（クラブ発表）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ],
+    "away": [
+     {
+      "name": "カツペル・ポトゥルスキ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "前節ウニオン戦で太もも裏の筋肉系負傷",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "佐野海舟",
+      "pos": "MF",
+      "kind": "doubt",
+      "reason": "負傷明け、遠征前に状態を確認",
+      "back": "直前判断",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "フィリップ・ムウェネ",
+      "pos": "DF",
+      "kind": "doubt",
+      "reason": "コンディション不良",
+      "back": "直前判断",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ドミニク・コール",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "長期離脱明け。全体練習復帰も出場不可",
+      "back": "近日中",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "シラス",
+      "pos": "FW",
+      "kind": "long",
+      "reason": "すねの骨折（データサイトのみ）",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ]
+   },
+   "sections": [
+    {
+     "title": "順位・成績",
+     "text": "ライプツィヒ(4位)：11試合7勝1分3敗・勝点22、34得点16失点（+18）。首位とは2差。\nマインツ(12位)：11試合4勝1分6敗・勝点13、21得点23失点（−2）。降格圏とは6差。\n監督はライプツィヒがマルティン・デミチェリス（今季就任）、マインツがウルス・フィッシャー。"
+    },
+    {
+     "title": "ホーム/アウェイ",
+     "text": "ライプツィヒ(4位)のホーム：5戦全勝・23得点2失点（平均4.6得点・0.4失点）。アウェイは2勝1分3敗（11得点14失点）で、ホームとの差が大きい。\nマインツ(12位)のアウェイ：3勝2敗・12得点10失点。開幕からアウェイ3連勝（HSVに5-0など）の後、エルヴァースベルク1-4、アウグスブルク1-3と2連敗。\n対戦成績：マインツはライプツィヒでの直近4戦で3勝し、今年1月も2-1で勝っている（bulinews）。"
+    },
+    {
+     "title": "スタッツ",
+     "text": "予想サイト集計（直近10試合）：ライプツィヒ(4位)はxG2.02・被xG1.36、BTTS80%、無得点0%。マインツ(12位)はxG1.58・被xG1.73、BTTS70%（footballpredictions.com）。\nKickOffのモデルは期待得点をライプツィヒ3.0・マインツ1.4とし、オーバー2.5を81%、BTTSを71%と見る。ライプツィヒは直近5試合すべてBTTSかつオーバー2.5（カップ戦含む、oddslot集計）。\n一方、ライプツィヒの今季累計は被xG20.9に対して実失点16と、守備の数字には上振れがある（docsportsのみ）。前節マインツ対ウニオンのxGは1.59対0.73。"
+    },
+    {
+     "title": "直近の調子",
+     "text": "ライプツィヒ(4位)：リーグ直近5戦は古い順にW-W-W-W-D。11月上旬にCLでマンチェスター・シティに敗れて以降は公式戦無敗。前節はフライブルクに0-2から追いつき2-2（エンクンクのPK、93分にバウムガルトナー）。水曜のポカール16強はレヴァークーゼンに延長5-4（90分は3-3、延長でヘンリクスとエンクンクが得点）。CLではランスに3-1で勝った。\nマインツ(12位)：直近5戦は古い順にL-L-L-L-W。公式戦5連敗の後、前節ウニオンに0-1から85分ティーツ、90+2分カシの得点で2-1と逆転勝ち（アミリが2アシスト）。"
+    },
+    {
+     "title": "ターンオーバー・日程",
+     "text": "ライプツィヒ(4位)は12/2（水）にアウェイで120分を戦って中2日、12/8（火）にCLを控える。デミチェリスは「ローテーションが必要だ。120分をあの強度で戦った選手は回復に時間がかかるので、必ず入れ替える」と明言した（bulinews）。ただし大幅な入れ替えにはならない見込み。\nポカールではGKニーラン、バウムガルトナー、グルダ、ゴミスらが先発し、エンクンク、ライツ、ロムロ、ヘンリクスは途中出場だった。リーグ戦の正GKファンデヴォールトや、出場停止明けのザイヴァルトは休養十分。\nマインツ(12位)は中6日で、次戦も12/13のリーグ戦。休養面ではマインツが有利。"
+    },
+    {
+     "title": "主審",
+     "text": "主審はダニエル・ジーベルトと報じられている（予想サイト2件の情報で、DFBの公式発表は未確認）。ベテラン主審だが、今季のカード・PKの傾向や両チームとの相性は確認できなかった。"
+    },
+    {
+     "title": "スタジアム・ピッチ",
+     "text": "会場はライプツィヒのレッドブル・アレーナ。今季ここでは5戦全勝・21点差と圧倒している。ただしマインツはこの会場で直近4戦3勝と苦にしていない。ピッチ状態に関する報道は見当たらなかった。"
+    },
+    {
+     "title": "海外メディアの予想",
+     "text": "footballpredictions.com：「ライプツィヒ2-1マインツ、ライプツィヒの勝利」。両チーム得点とオーバー2.5を推奨。\nxGenius（starting11掲載）：ライプツィヒの3-1勝利、勝率75%。\nKickOff：ライプツィヒ勝利70%・引分け15%・マインツ勝利15%。\nPabloBets（gainblers）：「オーバー3.5ゴール」を推奨。\n予測市場（Kalshi・Polymarket）：ライプツィヒ62%・引分け20%・マインツ18%。\nbulinewsは「ライプツィヒはホーム全勝の維持を狙う」と見出しを打つ一方、マインツの対戦相性の良さにも触れている。"
+    },
+    {
+     "title": "大勝チェック・ハンデ判断",
+     "text": "①本命の得点力：○（ホーム平均4.6得点）\n②本命の守備：○（ホーム平均0.4失点）\n③格下の攻撃不足：×（アウェイ平均2.4得点）。守備の崩れ：○（アウェイ平均2.0失点、直近アウェイ2戦で7失点）\n④本命の好調：○（直近5戦4勝1分）。休養差：×（延長明けの中2日と中6日）\n→4項目に該当する。\nライン1.1は2点差勝ちで出しの全勝ち、1点差勝ちでは出しの1割負け。市場モデルの点差は+1が21%、+2以上が41%で、期待値は出し−3.4%、バック−4.7%と出しがやや上。ホームでの勝ち方（5試合で+21）とマインツのアウェイ守備の崩れから2点差以上を本線に出しとする。不安はローテーション、マインツの好相性、両チーム得点の傾向で、★3。"
+    },
+    {
+     "title": "最新オッズ",
+     "text": "Pinnacle（12/5 18:01 JST）：ライプツィヒ1.57／引分け4.82／マインツ5.36。22社の平均は1.53、最高は1.61。\nbet365：4/7（1.57）／7/2／15/4（KickOff掲載）。別の時点では8/15（1.53）／4/1／4/1で、欧州式ハンデのライプツィヒ−1は6/5（footballpredictions掲載）。\nBetway 1.50／4.75／5.00。22Bet 1.57／5.00／5.30で、ホーム勝ちに下降表示（本命側に動いている）。BetWinner 1.58。\n総得点は3.5ラインでオーバー約50%（Pinnacle）。bet365のオーバー3.5は4/5。\n推定ハンデは朝の1.0から1.1へ本命側に深くなった。"
+    }
+   ],
+   "sources": [
+    {
+     "title": "RB Leipzig vs. Mainz 05 preview: Die Roten Bullen aiming to maintain perfect home record (Bulinews)",
+     "url": "https://bulinews.com/leipzig-mainz-05-preview-die-roten-bullen-aiming-maintain-perfect-home-record"
+    },
+    {
+     "title": "\"We need rotation\": Demichelis to ring the changes as Leipzig face Mainz (Bulinews)",
+     "url": "https://bulinews.com/need-rotation-demichelis-ring-the-changes-leipzig-face-mainz"
+    },
+    {
+     "title": "Leverkusen 4-5 RB Leipzig (n.V.) Lineups – DFB-Pokal Achtelfinale (Bulinews)",
+     "url": "https://bulinews.com/fixture/1046698/lineups/leverkusen-rb-leipzig"
+    },
+    {
+     "title": "Leipzig confirm Marc Guiu out until 2027, Lukeba returns for Leverkusen clash (Bulinews)",
+     "url": "https://bulinews.com/leipzig-confirm-marc-guiu-out-until-2027-lukeba-returns-for-leverkusen-clash"
+    },
+    {
+     "title": "Mainz – Union Berlin 2:1 Spielbericht, 11. Spieltag (bundesliga.com)",
+     "url": "https://www.bundesliga.com/de/bundesliga/news/1-fsv-mainz-05-1-fc-union-berlin-spieltag-11-spielbericht-highlights-40182"
+    },
+    {
+     "title": "Leipzig vs Mainz prediction 05-12-2026 (footballpredictions.com)",
+     "url": "https://footballpredictions.com/footballpredictions/bundesligapredictions/leipzig-vs-mainz-prediction-05-12-2026/"
+    },
+    {
+     "title": "RB Leipzig vs Mainz predictions, stats & odds (KickOff)",
+     "url": "https://www.kickoff.co.uk/german-bundesliga-predictions-stats-odds/rb-leipzig-vs-mainz/"
+    },
+    {
+     "title": "RB Leipzig vs FSV Mainz 05 (starting11)",
+     "url": "https://starting11.com/fixtures/rb-leipzig-vs-fsv-mainz-05"
+    }
+   ]
+  },
+  "08bc048e18105e5b3e41fae5d67a0500": {
+   "id": "08bc048e18105e5b3e41fae5d67a0500",
+   "pick": {
+    "side": "dashi",
+    "stars": 2,
+    "line": "0/2",
+    "reason": "新監督トーループの初陣となるホームで、アウェイ1勝5敗・6試合4得点のHSV(14位)を迎える。HSVは主将レンベルク（前十字断裂）、ポウルセン、ムハイムを欠き、主将代行の副主将カパルドも出場微妙。0/2は1点差勝ちで出し全勝ち、引分けでも2割負けで済む。ただしウニオン(17位)も今季1勝・28失点と守備が脆く、オッズも朝の0/3から0/2へわずかにHSV側へ動いたため★2にとどめる。"
+   },
+   "scores": {
+    "main": "2-1",
+    "alt": "1-1"
+   },
+   "summary": "ウニオン(17位)はリーグ7戦未勝利でルストリネッリ監督を解任し、11/30就任のトーループ（元アウクスブルク）が初采配。ホームは1勝3分2敗と引分けが多いが、HSV(14位)はアウェイ1勝5敗・4得点17失点で直近アウェイ3連敗と外で勝てていない。HSVは前節バイエルンと0-0（相手は前半44分から10人）で士気は上向きも、主将レンベルクの長期離脱に加えムハイム、ポウルセンら主力の欠場が多い。市場はウニオンやや有利（Pinnacle 2.53）で拮抗だが、ホームの新監督効果とHSVのアウェイ不振を材料にウニオンの1点差勝ちを本線とする。",
+   "absences": {
+    "home": [
+     {
+      "name": "ラニ・ケディラ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "副主将。負傷で12/1の新監督初練習を欠席",
+      "back": "未定（欠場見込み）",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ヨシプ・ユラノヴィッチ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "体調不良（病欠）で欠場見込み",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "フェリックス・ウドゥオカイ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "負傷でリハビリ中",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "スタンリー・エンソキ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "ふくらはぎの負傷でリハビリ中",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ロベルト・スコフ",
+      "pos": "FW",
+      "kind": "out",
+      "reason": "負傷（詳細非公表）",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "リヴァン・ブルジュ",
+      "pos": "MF",
+      "kind": "return",
+      "reason": "背中の不調から練習に復帰",
+      "back": "メンバー入り候補",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ゼノ・ファンデンボス",
+      "pos": "DF",
+      "kind": "return",
+      "reason": "累積警告による出場停止明け",
+      "back": "先発候補",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アンドリク・マルクグラフ",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "前十字靱帯断裂",
+      "back": "長期離脱",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ],
+    "away": [
+     {
+      "name": "ユスフ・ポウルセン",
+      "pos": "FW",
+      "kind": "out",
+      "reason": "前主将。ふくらはぎの負傷",
+      "back": "年内復帰は極めて微妙",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ミロ・ムハイム",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "11/22北ダービーで筋断裂（ふくらはぎ）",
+      "back": "年内は絶望（Mopo報道）",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ビラル・ナディル",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "筋肉・腱の断裂",
+      "back": "ボール練習を再開した段階",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ニコラス・カパルド",
+      "pos": "MF",
+      "kind": "doubt",
+      "reason": "副主将で主将代行。太もも＋私的事情で前節欠場",
+      "back": "メンバー復帰も先発は不透明",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "コフィ・アモアコ",
+      "pos": "MF",
+      "kind": "doubt",
+      "reason": "負傷で前節欠場、練習は軽減中",
+      "back": "当日判断",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アルベール・サンビ・ロコンガ",
+      "pos": "MF",
+      "kind": "return",
+      "reason": "副主将。ふくらはぎ負傷から全体練習に復帰",
+      "back": "ベンチ入り候補",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ヨルダン・トルナリガ",
+      "pos": "DF",
+      "kind": "return",
+      "reason": "股関節の不調から練習に復帰",
+      "back": "ベンチ入り候補",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ニコライ・レンベルク",
+      "pos": "MF",
+      "kind": "long",
+      "reason": "主将。10/10ホッフェンハイム戦で前十字靱帯断裂",
+      "back": "数か月の長期離脱",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ]
+   },
+   "sections": [
+    {
+     "title": "順位・成績",
+     "text": "ウニオン(17位)は11試合1勝4分6敗・勝点7、9得点28失点（得失点-19）。唯一の勝利は第5節エルフェアスベルク戦で、残留圏まで勝点5差。\nHSV(14位)は4勝1分6敗・勝点13、10得点24失点（-14）。両者の差は勝点6で、HSVが勝てば残留争いから一歩抜け出す一戦。"
+    },
+    {
+     "title": "ホーム/アウェイ",
+     "text": "ウニオン(17位)のホームは6試合1勝3分2敗、7得点12失点（平均1.17得点・2.00失点）と引分けが多い。\nHSV(14位)のアウェイは6試合1勝0分5敗、4得点17失点（平均0.67得点・2.83失点）で直近アウェイ3連敗。ホームでは5試合で勝点10と典型的な内弁慶。"
+    },
+    {
+     "title": "スタッツ",
+     "text": "直近10試合（全大会、footballpredictions）：ウニオンはxG1.13・被xG2.03、無得点50%、BTTS40%。HSVはxG1.36・被xG1.61、BTTS50%。\nkickoff.co.ukの平均xGはウニオン1.1／被2.3、HSV1.1／被1.9。市場のオーバー2.5確率は約51%、BTTSは約56%で、両軍とも決定力不足と守備難が同居。"
+    },
+    {
+     "title": "直近の調子",
+     "text": "ウニオン(17位)はリーグ直近5試合2分3敗の3連敗中（リーグ7戦未勝利）。前節は敵地マインツで37分にハーベラーが先制しながら、85分と90+2分に失点して1-2の逆転負け。\nHSV(14位)は直近5試合1勝1分3敗。11/22の北ダービーでブレーメンに敗れたが、前節はホームでバイエルンと0-0（キミッヒが44分に一発退場）。"
+    },
+    {
+     "title": "ターンオーバー・日程",
+     "text": "両チームとも欧州カップ戦はなく、前節から中6日で休養差なし。次戦はHSVが12/11、ウニオンが12/12のリーグ戦で温存の必要はない。\nウニオンはトーループ監督就任後わずか4回の練習で臨む（助手にリッデルスホルム）。HSVはポルツィン監督が木曜に体調不良も土曜はベンチ入り見込み（buli-tipphilfeのみ報道）。"
+    },
+    {
+     "title": "主審",
+     "text": "主審はローベルト・シュレーダー。今季は11月上旬時点で4試合を担当し、警告は平均3.00枚（リーグ平均3.65）、退場0、PK1本とカードは少なめ。\n両チームとの際立った相性データは確認できなかった。"
+    },
+    {
+     "title": "スタジアム・ピッチ",
+     "text": "会場はアン・デア・アルテン・フェルステライ（約2.2万人）。熱狂的な雰囲気で知られるが、今季のウニオンはホームで1勝のみ。\n昨季の同会場での対戦は0-0。通算5試合はウニオン1勝・HSV2勝・2分（ZDF）。ピッチ状態に関する報道は確認できず。"
+    },
+    {
+     "title": "海外メディアの予想",
+     "text": "footballpredictions.com：「ウニオン2-1ハンブルク。ホーム勝利を推す」。\nbuli-tipphilfe（独）：「ウニオンのドロー・ノー・ベット（1.75）、予想スコア2-1、リスクは中程度」。\nkickoff.co.uk：ウニオン勝利48%・引分け23%・HSV勝利29%、最有力スコアは1-1。総じてウニオン寄り。"
+    },
+    {
+     "title": "大勝チェック・ハンデ判断",
+     "text": "①ウニオンの得点力×（ホーム平均1.17点）②守備安定×（同2.00失点）③HSVのアウェイ攻撃不足○（0.67点）・守備崩壊○（2.83失点）④好調・休養差×。2項目で大勝は見込みにくい。\n0/2は1点差勝ちで出し全勝ち、引分けで2割負け。市場モデルはウニオン勝利39%・引分け27%でEVはほぼ互角。新監督効果とHSVのアウェイ不振・主力欠場を上乗せして出し★2。"
+    },
+    {
+     "title": "最新オッズ",
+     "text": "Pinnacle（12/5 18時JST）：ウニオン2.53／引分け3.47／HSV2.93。22社平均2.45／3.38／2.82、最高値2.59／3.55／3.00。\nbet365（footballpredictions掲載時）：6/4（2.50）／12/5（3.40）／7/4（2.75）。Betano（12/1）：2.42／3.55／2.85。\n推定ラインは朝の0/3から0/2へ下がり、わずかにHSV側へ動いている。"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Jess Thorup appointed Union Berlin head coach (bundesliga.com)",
+     "url": "https://www.bundesliga.com/en/bundesliga/news/jess-thorup-appointed-union-berlin-head-coach-40211"
+    },
+    {
+     "title": "Union – Hamburg Wett-Tipp & Prognose (buli-tipphilfe)",
+     "url": "https://www.buli-tipphilfe.de/sportwetten-tipps/union-hamburg-wett-tipp-prognose-bundesliga-2026-27"
+    },
+    {
+     "title": "Union Berlin vs Hamburg prediction 05-12-2026 (footballpredictions.com)",
+     "url": "https://footballpredictions.com/footballpredictions/bundesligapredictions/union-berlin-vs-hamburg-prediction-05-12-2026/"
+    },
+    {
+     "title": "Hamburger SV: Kapitän Remberg fällt lange aus (ran)",
+     "url": "https://ran.joyn.de/sports/fussball/bundesliga/hamburger-sv-befuerchtung-hat-sich-bestaetigt-kapitaen-remberg-faellt-lange-aus-199716"
+    },
+    {
+     "title": "XXL-Verletzungssorgen: HSV-Stars erst 2027 mit Comebacks (90min)",
+     "url": "https://www.90min.de/xxl-verletzungssorgen-hsv-stars-erst-2027-mit-comebacks"
+    },
+    {
+     "title": "HSV News (LigaInsider)",
+     "url": "https://ligainsider.de/hamburger-sv/9/verein/news/"
+    },
+    {
+     "title": "Erstes Union-Training von Thorup (Volksstimme/dpa)",
+     "url": "https://www.volksstimme.de/panorama/erstes-union-training-von-thorup-mit-sonne-und-70-fans-4366094"
+    },
+    {
+     "title": "FC Union Berlin vs Hamburg predictions, stats & odds (kickoff.co.uk)",
+     "url": "https://www.kickoff.co.uk/german-bundesliga-predictions-stats-odds/fc-union-berlin-vs-hamburg/"
+    }
+   ]
+  },
+  "2d1c66b6eb335336d2dd0739e090ed37": {
+   "id": "2d1c66b6eb335336d2dd0739e090ed37",
+   "pick": {
+    "side": "dashi",
+    "stars": 2,
+    "line": "0半3",
+    "reason": "市場は朝の0半2から0半3へフライブルク側に1段動き、Pinnacleでも1.83まで本命視が強まった。ホッフェンハイム(15位)はカバクとロッツの出場停止に加え、ハイダリ、フラナーチュ、ジャンドレの負傷でDF5人を欠き、アウェイは1勝4敗。フライブルク(3位)は水曜のポカールで主力の一部を休ませており、1点差勝ちでも7割勝ちになるこのラインは出しを選ぶ。ただしホームでの平均失点1.17とBTTS率の高さから引分けで全負けになるリスクも残るため★2。"
+   },
+   "scores": {
+    "main": "3-1",
+    "alt": "2-2"
+   },
+   "summary": "首位争いをするフライブルク(3位)が、守備の駒不足に苦しむホッフェンハイム(15位)をホームに迎えるバーデン・ダービー。フライブルクはホームで4勝1分1敗・平均2.67得点。水曜のポカールはGKミュラー、ヘーラー、グリフォらを起用し、リーンハルト、キューブラー、ベステ、正GKバックハウスを休ませて90分で勝ち上がった。ホッフェンハイムは前節ホームでアウクスブルクに0-4と大敗し、本職CBは町田浩樹しか残らず、サイドのロッツとジャンドレも不在。一方でホッフェンハイムはxGでは得点以上のチャンスを作っており、フライブルクも前節2-0から追いつかれるなど失点が少なくないため、本線は3-1、引分けが最大のリスク。",
+   "absences": {
+    "home": [
+     {
+      "name": "デリー・シェルハント",
+      "pos": "FW",
+      "kind": "doubt",
+      "reason": "12/2に足の親指を打撲。前節も先発し好調だったウイング",
+      "back": "当日判断（LigaInsiderは様子見扱い）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "フロレント・ムスリヤ",
+      "pos": "MF",
+      "kind": "long",
+      "reason": "4月の膝の手術からの回復途上",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ],
+    "away": [
+     {
+      "name": "オザン・カバク",
+      "pos": "DF",
+      "kind": "susp",
+      "reason": "フランクフルト戦の一発退場で4試合停止の2試合目",
+      "back": "年内は出場不可の見込み（異議申立て中）",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "マッツ・ロッツ",
+      "pos": "DF",
+      "kind": "susp",
+      "reason": "前節アウクスブルク戦で決定機阻止の一発退場、1試合停止",
+      "back": "次節から出場可",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ワウター・ブルガー",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "11/26のEL戦で負傷（腹部・肋骨）し離脱中",
+      "back": "未定",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ロビン・フラナーチュ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "10/31から膝の負傷で離脱、半月板の手術",
+      "back": "未定",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ヴァランタン・ジャンドレ",
+      "pos": "DF",
+      "kind": "out",
+      "reason": "10/28のポカールで負傷（左腓骨骨折との報道）",
+      "back": "長期離脱",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ナタン・デ・カット",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "10月の練習で半月板を断裂",
+      "back": "数カ月（年明け以降）",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アルビアン・ハイダリ",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "9月末から負傷離脱、半月板の手術",
+      "back": "未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ]
+   },
+   "sections": [
+    {
+     "title": "順位・成績",
+     "text": "フライブルク(3位)は11試合7勝2分2敗・勝点23、23得点12失点。首位ドルトムントとは勝点1差（Sports Mole）。得点源はリーグ6得点のマタノヴィッチ。\nホッフェンハイム(15位)は4勝0分7敗・勝点12、16得点22失点で引分けがゼロ。7敗はクラブのブンデス史上でこの時期の最多（bundesliga.com）。降格圏とは勝点5差。"
+    },
+    {
+     "title": "ホーム/アウェイ",
+     "text": "フライブルク(3位)のホームは6試合4勝1分1敗、16得点7失点（平均2.67得点・1.17失点）。\nホッフェンハイム(15位)のアウェイは5試合1勝4敗、5得点10失点（平均1.00得点・2.00失点）。アウェイでは点が取れず、守り切れてもいない。"
+    },
+    {
+     "title": "スタッツ",
+     "text": "xG（docsports）はフライブルク(3位)が21.7（実得点23）、ホッフェンハイム(15位)が20.9（実得点16）。ホッフェンハイムはチャンスを作っても決め切れていない。\n前節のxGはフライブルクが2.06（対ライプツィヒ）、ホッフェンハイムが1.16（アウクスブルクは2.23）。\nBTTS率はフライブルク60%、ホッフェンハイム50%（footballpredictions.com）。市場はオーバー2.5が約65%、BTTSが約64%、オーバー3.5が約43%。"
+    },
+    {
+     "title": "直近の調子",
+     "text": "フライブルク(3位)は公式戦6連勝のあと、前節ライプツィヒ戦は2-0から後半にPKと93分の失点で2-2。水曜のポカール16強はカイザースラウテルンに2-1で勝ち、得点は鈴木唯人と途中出場のマタノヴィッチ。\nホッフェンハイム(15位)は11/26のELでシュトゥルム・グラーツに勝ったが、前節はホームでアウクスブルクに0-4。20分にロッツが退場し、前半だけで4失点した。"
+    },
+    {
+     "title": "ターンオーバー・日程",
+     "text": "フライブルク(3位)は12/2のポカールから中2日。その試合の先発はGKミュラー、ローゼンフェルダー、グリフォ、ヘーラー、イリエらで、リーンハルト、キューブラー、ベステ、正GKバックハウスは先発せず、マタノヴィッチも途中出場だった。延長はなし。ギンター、エッゲシュタイン、鈴木唯人は連戦。12/10にECLがある。\nホッフェンハイム(15位)は10月にポカールでキールにPK負けして敗退済みで、中5日。12/10にEL。休養差はホッフェンハイムに有利だが、市場はこれを織り込み済み。"
+    },
+    {
+     "title": "主審",
+     "text": "ハルム・オスマース主審が担当との情報（starting11のみ報道。DFB公式の発表は未確認）。今季のカード・PKの傾向と両チームとの相性は確認できなかった。"
+    },
+    {
+     "title": "スタジアム・ピッチ",
+     "text": "会場はフライブルクのオイローパ・パーク・シュタディオン。2012年以降のフライブルクでの対戦はフライブルク6勝5分2敗（kickoff.co.uk）。ただし直近の対戦（2026年2月）はホッフェンハイムがホームで3-0と快勝した。ピッチ状態に特記事項はない。"
+    },
+    {
+     "title": "海外メディアの予想",
+     "text": "footballpredictions.com：フライブルク2-1。「フライブルクのホームでの好成績（4勝1分1敗）とホッフェンハイムの守備の苦戦を踏まえ、ホーム勝利を本命とする」\nstarting11（xGenius）：フライブルク2-1。勝率はフライブルク68%、引分け19%、ホッフェンハイム13%。\nkickoff.co.uk：フライブルク勝利61%、オーバー2.5は66%。\n監督コメント（bundesliga.com）：シュスター監督「ホッフェンハイムは良い内容を見せながら、それに見合う勝点を得られていない試合が多い」。イルツァー監督「フライブルクは非常にバランスが取れている。マタノヴィッチは空中戦で大きな脅威だ」"
+    },
+    {
+     "title": "大勝チェック・ハンデ判断",
+     "text": "①本命の得点力：○（ホーム平均2.67点）\n②本命の守備：×（ホーム平均失点1.17、前節は2点のリードを守れず）\n③格下の攻撃不足・守備崩壊：攻撃不足は×（アウェイ1.00点だがxGは平均約1.9）、守備崩壊は○（アウェイ平均2.0失点にDF5人不在）\n④本命の好調・休養差：△（公式戦は好調だが中2日で、休養はホッフェンハイムが3日多い）\n→該当は2項目と少し。0半3は1点差勝ちで出し7割勝ち、2点差以上で全勝ち、引分け以下で全負け。市場モデルではフライブルクの勝利53%（1点差22%、2点差以上32%）、引分け23%。出しの貰いは54%なので出し★2。"
+    },
+    {
+     "title": "最新オッズ",
+     "text": "Pinnacle（12/5 18:01 JST）：フライブルク1.83／引分け4.10／ホッフェンハイム4.22。22社平均は1.81／3.98／3.96で、フライブルクの最高値は1.90。\nbet365：17/20（1.85）／29/10（3.90）／29/10（3.90）。オーバー2.5は8/15（1.53）、BTTSイエスは1/2（footballpredictions.com掲載）。\n推定ハンデは朝の0半2から0半3へフライブルク側に1段動いた。業者間の本命オッズの差（1.70〜1.90）は大きいが、動きの方向は本命寄り。"
+    }
+   ],
+   "sources": [
+    {
+     "title": "bundesliga.com: SC Freiburg vs TSG Hoffenheim (Matchday 12 2026/27)",
+     "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/12/sport-club-freiburg-vs-tsg-hoffenheim/liveticker"
+    },
+    {
+     "title": "LigaInsider: Abwehrnot bei der TSG – Ilzer muss erneut umplanen",
+     "url": "https://www.ligainsider.de/tsg-hoffenheim/10/abwehrnot-bei-der-tsg-ilzer-muss-erneut-umplanen-421281/"
+    },
+    {
+     "title": "Get Football News Germany: Hoffenheim lodge appeal against Ozan Kabak's four-match ban",
+     "url": "https://www.getfootballnewsgermany.com/2026/hoffenheim-kabak-ban-appeal/"
+    },
+    {
+     "title": "DFB: Ein Spiel Sperre für Hoffenheims Rots",
+     "url": "https://www.dfb.de/news/ein-spiel-sperre-fuer-hoffenheims-rots/"
+    },
+    {
+     "title": "LigaInsider: Derry Scherhant Krankenakte",
+     "url": "https://www.ligainsider.de/derry-scherhant_27532/krankenakte/"
+    },
+    {
+     "title": "bundesliga.com: 1. FC Kaiserslautern vs SC Freiburg (DFB-Pokal Achtelfinale) Aufstellung",
+     "url": "https://www.bundesliga.com/de/dfb-pokal/spieltag/2026-2027/achtelfinale/1-fc-kaiserslautern-vs-sport-club-freiburg/lineup"
+    },
+    {
+     "title": "footballpredictions.com: Freiburg vs Hoffenheim Prediction 05-12-2026",
+     "url": "https://footballpredictions.com/footballpredictions/bundesligapredictions/freiburg-vs-hoffenheim-prediction-05-12-2026/"
+    },
+    {
+     "title": "starting11: SC Freiburg vs 1899 Hoffenheim",
+     "url": "https://starting11.com/fixtures/sc-freiburg-vs-1899-hoffenheim"
+    }
+   ]
+  }
+ },
+ "generated_at": "2026-12-05T18:53+09:00",
+ "generated_jst": "12/5(土) 18:53"
+}
