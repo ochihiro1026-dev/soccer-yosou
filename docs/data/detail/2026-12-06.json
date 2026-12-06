@@ -99,6 +99,319 @@
     }
    ],
    "sources": []
+  },
+  "b8725d38e30dcd0b3f19e689a65387d9": {
+   "id": "b8725d38e30dcd0b3f19e689a65387d9",
+   "pick": {
+    "side": "dashi",
+    "stars": 2,
+    "line": "0/3",
+    "reason": "逆条件0個（ホームの本命・中3日のリーグ戦、フラムは中2日）。逆条件0個のホームの本命で休養も格下以上と、出し寄りの材料が重なる。フラム(16位)はアウェイ平均0.71得点と攻撃が弱く主力ボブも欠くが、エヴァートン(13位)も主力CBターコウスキーが出場停止で、フラムは直近5試合4分と引分けが多いため★2。"
+   },
+   "scores": {
+    "main": "2-0",
+    "alt": "1-1"
+   },
+   "summary": "エヴァートン(13位)はホーム3勝2分1敗（9-6）と本拠地で強いが、守備の柱ターコウスキー（今季11先発）が出場停止。フラム(16位)は直近5試合4分1敗と勝てず、アウェイ平均0.71得点と攻撃が停滞、主力MFボブ（11先発）も欠場。ライン0/3は勝てば全勝ち・引分けで3割負けと引分けの傷は浅く、エヴァートンの完封勝ちを本線に出し。",
+   "absences": {
+    "home": [
+     {
+      "name": "ターコウスキー",
+      "pos": "DF",
+      "kind": "susp",
+      "reason": "出場停止。今季11先発の主力CB",
+      "back": "12/13から出場可",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ノアゴール",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "アキレス腱。今季先発なし",
+      "back": "復帰時期未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ],
+    "away": [
+     {
+      "name": "ボブ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "鼠径部。今季11先発",
+      "back": "1/16頃",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "スミス・ロウ",
+      "pos": "MF",
+      "kind": "long",
+      "reason": "股関節。7試合連続欠場",
+      "back": "12/12頃",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アンデルセン",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "負傷。8試合連続欠場",
+      "back": "復帰時期未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ルコント",
+      "pos": "GK",
+      "kind": "long",
+      "reason": "アキレス腱。今季出場なし",
+      "back": "復帰時期未定",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ]
+   },
+   "sections": [
+    {
+     "title": "チームニュース",
+     "text": "FPLのデータより。エヴァートンはターコウスキーが出場停止（12/13まで）。フラムはボブが鼠径部で欠場（1/16頃復帰）、スミス・ロウは12/12頃復帰見込み。予想スタメンは未確認。"
+    },
+    {
+     "title": "大勝チェック・ハンデ判断",
+     "text": "大勝チェック1項目（格下の攻撃不足：フラムのアウェイ平均0.71点）。出しの勝ちはエヴァートン勝利（約41%）、引分け（約28%）は3割負け。業者間で本命オッズの差が大きい（2.10〜2.46）。"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Fantasy Premier League（サイトが自動取得した欠場情報）",
+     "url": "https://fantasy.premierleague.com/"
+    }
+   ]
+  },
+  "e6ead961d2200d2a81bb31c2e3e4b09b": {
+   "id": "e6ead961d2200d2a81bb31c2e3e4b09b",
+   "pick": {
+    "side": "dashi",
+    "stars": 2,
+    "line": "0半2",
+    "reason": "逆条件0個（ホームの本命・中3日のリーグ戦）。サンダーランド(19位)はムニエが出場停止、中盤の主力ル・フェとジャカが欠場、ブロベイとムキエレも出場微妙と主力の欠けが大きく、アウェイ0勝2分5敗・平均2.14失点。1点差勝ちでも8割勝ちだが、ダービーで引分けなら全負けのため★2。"
+   },
+   "scores": {
+    "main": "2-0",
+    "alt": "1-1"
+   },
+   "summary": "タイン・ウィア・ダービー。ニューカッスル(11位)はホーム2勝3分2敗（10-10）と本拠地での取りこぼしが多い。サンダーランド(19位)はアウェイ未勝利（0勝2分5敗、7-15）に主力の欠場が重なり、12/10にはELも控える。ライン0半2は1点差勝ちで8割勝ちなので、ニューカッスルの2-0を本線に出し。",
+   "absences": {
+    "home": [
+     {
+      "name": "フェルナンデス＝パルド",
+      "pos": "FW",
+      "kind": "doubt",
+      "reason": "足。出場確率75%",
+      "back": "",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ジョエリントン",
+      "pos": "MF",
+      "kind": "doubt",
+      "reason": "負傷。出場確率50%",
+      "back": "",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ステュール",
+      "pos": "MF",
+      "kind": "doubt",
+      "reason": "体調不良。出場確率75%",
+      "back": "",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ],
+    "away": [
+     {
+      "name": "ムニエ",
+      "pos": "DF",
+      "kind": "susp",
+      "reason": "出場停止。今季9先発",
+      "back": "12/20まで停止",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ル・フェ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "膝。今季12先発・3得点",
+      "back": "12/13頃",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ジャカ",
+      "pos": "MF",
+      "kind": "out",
+      "reason": "ふくらはぎ。今季10先発",
+      "back": "復帰時期未定",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ブロベイ",
+      "pos": "FW",
+      "kind": "doubt",
+      "reason": "負傷。出場確率50%。今季3得点",
+      "back": "",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ムキエレ",
+      "pos": "DF",
+      "kind": "doubt",
+      "reason": "負傷。出場確率75%。今季11先発",
+      "back": "",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "アルデレテ",
+      "pos": "DF",
+      "kind": "doubt",
+      "reason": "体調不良。出場確率75%",
+      "back": "",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "ディアラ",
+      "pos": "MF",
+      "kind": "doubt",
+      "reason": "負傷。出場確率50%",
+      "back": "",
+      "key": false,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     },
+     {
+      "name": "バラード",
+      "pos": "DF",
+      "kind": "long",
+      "reason": "ハムストリング。8試合連続欠場",
+      "back": "復帰時期未定",
+      "key": true,
+      "chance": null,
+      "streak": null,
+      "of": null,
+      "goals": null
+     }
+    ]
+   },
+   "sections": [
+    {
+     "title": "チームニュース",
+     "text": "FPLのデータより。サンダーランドはムニエ出場停止、ル・フェ（膝）とジャカ（ふくらはぎ）が欠場で中盤の主力2人を欠く。ブロベイ50%・ムキエレ75%と出場微妙も多い。ニューカッスルはフェルナンデス＝パルド75%、ジョエリントン50%。"
+    },
+    {
+     "title": "ターンオーバー・日程",
+     "text": "両チームとも中3日。サンダーランドは次が12/10のEL、ニューカッスルは12/12のリーグ戦。"
+    },
+    {
+     "title": "大勝チェック・ハンデ判断",
+     "text": "大勝チェック1項目（格下の守備崩壊：アウェイ平均失点2.14）。出しの貰いの確率は約53%（1点差勝ちの8割勝ち約24%を含む）。引分けは全負け。業者間で本命オッズの差が大きい（1.64〜1.85）。"
+    }
+   ],
+   "sources": [
+    {
+     "title": "Fantasy Premier League（サイトが自動取得した欠場情報）",
+     "url": "https://fantasy.premierleague.com/"
+    }
+   ]
+  },
+  "7b643abf36a551631acaae1f1a8e01f6": {
+   "id": "7b643abf36a551631acaae1f1a8e01f6",
+   "pick": {
+    "side": "dashi",
+    "stars": 3,
+    "line": "0/8",
+    "reason": "逆条件0個（ホームの本命・中7日のリーグ戦）。ラツィオ(1位)は11勝2分無敗・ホーム5勝1分で、大勝チェック4項目（得点力・守備・好調・休養差）に該当し出し寄りの材料がそろう。アタランタ(10位)にも得点力があり引分けで8割負けのラインで、チームニュースも未確認のため★3。"
+   },
+   "scores": {
+    "main": "2-1",
+    "alt": "2-2"
+   },
+   "summary": "情報少なめ（チームニュース未確認）。首位ラツィオ(1位)はリーグ無敗で30得点（1試合2.31点）と攻撃力も高く、ホームは13-5。アタランタ(10位)はアウェイ2勝1分3敗（8-10）で、12/10にECLを控えて中5日。打ち合いもあり得るが、ラツィオの2-1を本線に出し。",
+   "absences": {
+    "home": [],
+    "away": []
+   },
+   "sections": [
+    {
+     "title": "チームニュース",
+     "text": "本日の検索では記事本文を確認できず、欠場・予想スタメンは未確認。夜の本ハンデ前に要確認。"
+    },
+    {
+     "title": "ターンオーバー・日程",
+     "text": "ラツィオは中7日で次も12/13のリーグ戦。アタランタは中5日、次は12/10のECL（中3日）。"
+    },
+    {
+     "title": "大勝チェック・ハンデ判断",
+     "text": "4項目：本命の得点力（ホーム平均2.17点）、守備安定（同0.83失点）、好調（直近5試合4勝）、休養差（中7日対中5日）。アタランタはアウェイ平均1.33得点で無得点は考えにくく、2点差より1点差勝ちが本線。業者間で本命オッズの差が大きい（1.84〜2.10）。"
+    }
+   ],
+   "sources": []
   }
  },
  "generated_at": "2026-12-06T13:21+09:00",
