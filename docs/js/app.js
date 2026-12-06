@@ -225,7 +225,18 @@
     if (!cur.actual) return "";
     const r = cur.r, dt = teamOf(m, cur.side), bt = teamOf(m, other(cur.side));
     const recD = r.side === "dashi" ? " pick" : "", recB = r.side === "back" ? " pick b" : "";
-    return '<div class="hh-out"><div>判定：<b>' + (r.side === "pass" ? "見送り" : SIDE_JA[r.side] + " " + starStr(r.stars)) + "</b>　" + esc(describe(cur.k)) + "</div>" +
+    // 推定ハンデでの判定と比べて、どう変わったか
+    const est = evaluate(m, m.line.est, m.fav, false);
+    const sj = (x) => SIDE_JA[x.side] + "★" + x.stars;
+    let chg, cls;
+    if (est.side !== r.side) { chg = "推定ハンデでは" + sj(est) + " → 本ハンデでは" + sj(r) + "に変わりました"; cls = "flip"; }
+    else if (est.stars !== r.stars) { chg = "推定ハンデでは" + sj(est) + " → ★" + r.stars + "に" + (r.stars > est.stars ? "上がりました" : "下がりました"); cls = r.stars > est.stars ? "up" : "down"; }
+    else { chg = "推定ハンデの判定（" + sj(est) + "）と同じ"; cls = "same"; }
+    const diff = cur.side === m.fav ? cur.k - m.line.est : null;
+    const diffTxt = diff == null ? "格下側を出しにしたライン" : diff === 0 ? "推定ハンデと同じライン" : "推定ハンデ<" + m.line.est_label + ">より" + Math.abs(diff) + "分" + (diff > 0 ? "重い" : "軽い");
+    return '<div class="hh-out"><div class="hh-v">本ハンデ<' + esc(cur.side === m.fav ? JH.label(cur.k) : JH.label(cur.k)) + '>での判定：<b>' + (r.side === "pass" ? "見送り" : SIDE_JA[r.side] + " " + starStr(r.stars)) + "</b></div>" +
+      '<div class="hh-chg ' + cls + '">' + esc(chg) + "</div>" +
+      '<div class="muted">' + esc(diffTxt) + "　" + esc(describe(cur.k)) + "</div>" +
       '<div class="sides"><div class="side' + recD + '"><h4>出し ' + esc(dt.name_ja) + (r.side === "dashi" ? " " + starStr(r.stars) : "") + "</h4>" +
       "全勝ち " + pct(r.dashi.full_win) + " / 貰い " + pct(r.dashi.get) + "<br>勝ち換算 " + sgn(r.dashi.win_equiv) + " / 期待値 " + sgn(r.dashi.ev) + "</div>" +
       '<div class="side' + recB + '"><h4>バック ' + esc(bt.name_ja) + (r.side === "back" ? " " + starStr(r.stars) : "") + "</h4>" +
@@ -238,7 +249,7 @@
     const hcH = cur.side === "h" ? '<span class="hc' + (cur.actual ? " act" : "") + '">&lt;' + JH.label(cur.k) + "&gt;</span>" : "";
     const hcA = cur.side === "a" ? '<span class="hc' + (cur.actual ? " act" : "") + '">&lt;' + JH.label(cur.k) + "&gt;</span>" : "";
     const pill = r.side === "pass" ? '<span class="pill pass">見送り <span class="st">' + starStr(r.stars) + "</span></span>"
-      : '<span class="pill ' + r.side + '">' + SIDE_JA[r.side] + ' <span class="st">' + starStr(r.stars) + "</span></span>";
+      : '<span class="pill ' + r.side + '">' + (cur.actual ? '<span class="hon">本</span>' : "") + SIDE_JA[r.side] + ' <span class="st">' + starStr(r.stars) + "</span></span>";
     const p = m.prob, o = m.odds;
     const ref = o.pinnacle ? "Pinnacle " + o.pinnacle.h.toFixed(2) + " / " + o.pinnacle.d.toFixed(2) + " / " + o.pinnacle.a.toFixed(2) + "　"
       : "";
@@ -867,7 +878,7 @@
       "<h3>まとめ（note用）</h3><p>まとめタブで、載せたい試合に「出し・バック・見送り」をタップ。チェックした試合だけが、リーグ別・キックオフ順の見やすい文章になります。「まとめてコピー」でnoteに貼り付け、「▼▼▼ ここから有料 ▼▼▼」の位置に有料ラインを引いてください。前書き・後書き・載せる項目・有料ラインの位置は「まとめ文の設定」で変えられます（保存されます）。公開後はnoteのURLを入れて「Xの投稿画面を開く」で告知できます（API不要・無料）。</p>" +
       "<h3>リーグの絞り込み</h3><p>予想タブ上のリーグのボタンは複数選べます（例：ラ・リーガとプレミアを押すとその2つだけ表示）。もう一度押すと外れ、「すべて」で全リーグに戻ります。選んだ組み合わせは次に開いたときも残ります（その日に試合がないリーグは自動で無視）。</p>" +
       "<h3>お気に入り</h3><p>予想タブの各試合の右上にある「♡」を押すと「♥」になり、お気に入りタブにその試合だけが集まります。お気に入りタブでも本ハンデの入力や「買った」の記録ができます。もう一度押すと外れます。</p>" +
-      "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
+      "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。入れると、そのラインで判定（出し/バック）と★を計算し直し、右上の札に「本」が付きます。推定ハンデのときから「出し★2 → バック★4に変わりました」「★2→★3に上がりました」のように、どう変わったかも表示します（ホームの本命で本ハンデが公正より2段（4分）以上重いと逆条件⑤が加わる、ラインが1〜1.9・2以上に入ると①が加わる、など）。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
       "<h3>期待値について</h3><p>カード内の「期待値」は、勝ち分から10%控除（払戻 <b>" + st.payout + "倍</b>、4割勝ちなら+0.36）として計算しています（★評価には使っていません）。</p>" +
       "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + "<br>欠場情報：" + esc(s.injuries || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
       "<h3>注意</h3><p>個人のミス・退場など予測できない出来事は織り込めません。欠場やターンオーバーはオッズに反映されますが、細かい情報はカードの「コピー」からClaudeに深掘りを頼むと確実です。</p>";
