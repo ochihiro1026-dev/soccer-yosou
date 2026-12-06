@@ -250,7 +250,7 @@
       (chk.combo ? '<div class="desc">格下の攻撃不足＋守備崩壊＋本命の好調がそろっているので4項目扱い</div>' : "") : '<div class="muted">データ不足で判定できず</div>';
     const savedSel = cur.side;
     return '<article class="card" data-id="' + esc(m.id) + '">' +
-      '<div class="c-top"><span><span class="lg">' + esc(m.league_ja) + "</span>" + esc(m.kickoff_jst) + '</span><span class="ctr">' +
+      '<div class="c-top"><span><span class="lg">' + esc(m.league_ja) + "</span>" + koHTML(m) + '</span><span class="ctr">' +
       '<button class="fav' + (isFav(m.id) ? " on" : "") + '" data-act="fav" aria-label="お気に入り">' + (isFav(m.id) ? "♥" : "♡") + "</button>" + pill + "</span></div>" +
       '<div class="matchline">' + teamLabel(m.home) + hcH + '<span class="x">×</span>' + teamLabel(m.away) + hcA + "</div>" +
       '<div class="bar"><div style="width:' + pct(p.h, 1) + ';background:var(--h)">' + pct(p.h) + '</div><div style="width:' + pct(p.d, 1) + ';background:var(--d)">' + pct(p.d) +
@@ -546,7 +546,7 @@
       byLg[l].sort((a, b) => a.m.kickoff.localeCompare(b.m.kickoff)).forEach((x) => {
         const m = x.m, h = m.home, a = m.away, ln = noteLine(m, st);
         const tl = (t) => t.name_ja + (t.rank ? "(" + t.rank + "位" + (t.n ? "/" + t.n : "") + (t.pts != null ? "・勝点" + t.pts : "") + ")" : "");
-        out.push("▶ " + m.kickoff_jst, tl(h) + " vs " + tl(a));
+        out.push("▶ " + koLabel(m), tl(h) + " vs " + tl(a));
         if (st.mode === "full") out.push("・" + ln.label + "：" + teamOf(m, ln.side).name_ja + "<" + JH.label(ln.k) + ">");
         if (st.items.prob) out.push("・勝率：" + h.name_ja + pct(m.prob.h) + "／引分" + pct(m.prob.d) + "／" + a.name_ja + pct(m.prob.a));
         if (st.items.score) out.push("・予想スコア：" + m.scores.main.score + "（対抗 " + m.scores.alt.score + "）");
@@ -595,7 +595,7 @@
     html += DATA.matches.map((m) => {
       const p = LS.get(pickKey(m.id)) || {}, ln = noteLine(m, st), cur = current(m);
       const seg = ["dashi", "back", "pass"].map((v) => '<button class="' + v + (p.p === v ? " on" : "") + '" data-pick="' + v + '">' + SIDE_JA[v] + "</button>").join("");
-      return '<div class="pk' + (p.p ? " sel" : "") + '" data-id="' + esc(m.id) + '"><div class="muted">' + esc(m.league_ja) + " " + esc(m.kickoff_jst) +
+      return '<div class="pk' + (p.p ? " sel" : "") + '" data-id="' + esc(m.id) + '"><div class="muted">' + esc(m.league_ja) + " " + esc(koLabel(m)) +
         "　サイト評価 " + SIDE_JA[cur.r.side] + "★" + cur.r.stars + '</div><div class="mt">' + esc(m.home.name_ja) + " vs " + esc(m.away.name_ja) + "</div>" +
         "<div>" + esc(ln.label) + '：<span class="hc">' + esc(teamOf(m, ln.side).name_ja) + "&lt;" + esc(JH.label(ln.k)) + "&gt;</span></div>" +
         '<div class="seg">' + seg + "</div>" + (p.p ? '<input class="cm" data-cm="1" placeholder="ひとこと（任意。まとめ文に入ります）" value="' + esc(p.c || "") + '">' : "") + "</div>";
@@ -672,7 +672,7 @@
       (x.form && x.form.length ? "／直近" + x.form.map((f) => ({ W: "勝", D: "分", L: "負" }[f])).join("") : "") +
       (x.rest != null ? "／中" + Math.max(0, x.rest - 1) + "日" + (x.prev_match ? "(前の試合 " + x.prev_match.date + " " + x.prev_match.comp + ")" : "") : "") : x.name_ja + "：データなし";
     const lines = [
-      "【" + m.league_ja + " " + m.kickoff_jst + "】" + t(m.home) + " vs " + t(m.away),
+      "【" + m.league_ja + " " + koLabel(m) + "】" + t(m.home) + " vs " + t(m.away),
       "・オッズ" + (o.pinnacle ? "(Pinnacle) " + o.pinnacle.h + " / " + o.pinnacle.d + " / " + o.pinnacle.a : "(平均) " + o.avg.h + " / " + o.avg.d + " / " + o.avg.a) + "（" + o.books + "社" + (o.updated ? "・" + o.updated + "時点" : "") + "）",
       "・市場の勝率 ホーム" + pct(m.prob.h) + " 引分" + pct(m.prob.d) + " アウェイ" + pct(m.prob.a),
       "・推定ハンデ " + favT.name_ja + "<" + m.line.est_label + ">" + (m.line.est !== m.line.fair ? "（オッズ上 " + m.line.fair_label + "）" : "（オッズから算出）") + (morningText(m) ? "　" + morningText(m) : ""),
@@ -1008,6 +1008,29 @@
   }
 
   const EURO = { CL: 1, EL: 1, ECL: 1 };
+  // 試合時間は「日本時間（現地 ○:○○）」で表示
+  const LEAGUE_TZ = { PL: "Europe/London", FAC: "Europe/London", EFLC: "Europe/London", PD: "Europe/Madrid", CDR: "Europe/Madrid",
+    SA: "Europe/Rome", CI: "Europe/Rome", BL1: "Europe/Berlin", DFB: "Europe/Berlin", FL1: "Europe/Paris" };
+  function localTime(m) {
+    if (m.kickoff_local) return m.kickoff_local;
+    const tz = m.tz || LEAGUE_TZ[m.league];
+    if (!tz) return "";
+    try {
+      const d = new Date(m.kickoff);
+      const f = (opt, z) => new Intl.DateTimeFormat("ja-JP", Object.assign({ timeZone: z }, opt)).format(d);
+      const hm = f({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }, tz);
+      const md = (z) => f({ month: "numeric", day: "numeric" }, z);
+      return md(tz) === md("Asia/Tokyo") ? hm : md(tz).replace("月", "/").replace("日", "") + " " + hm;
+    } catch (e) { return ""; }
+  }
+  function koHTML(m) {
+    const lt = localTime(m);
+    return esc(m.kickoff_jst) + (lt ? '<span class="lt">（現地 ' + esc(lt) + "）</span>" : "");
+  }
+  function koLabel(m) {
+    const lt = localTime(m);
+    return m.kickoff_jst + (lt ? "（現地 " + lt + "）" : "");
+  }
   function fillCtx(m) {
     const c = m.ctx;
     if (c.fav_home !== undefined) return;

@@ -12,6 +12,7 @@ import os
 import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -394,6 +395,12 @@ def main():
     hs.upsert(hist, matches, now)
     hs.save(hist_path, hist, now)
 
+    for m in matches:
+        try:
+            m["tz"] = match_tz(m, top_key2team)
+            m["kickoff_local"] = local_label(m["kickoff"], m["tz"])
+        except Exception as e:  # noqa: BLE001
+            print(f"[WARN] 現地時間: {e}")
     # 6) 書き出し（18時の更新では、朝6時の推定ハンデを添える）
     if now.hour >= 12:
         attach_morning(matches, slate.isoformat(), os.path.join(DATA, "latest.json"))
@@ -548,6 +555,47 @@ def cup_team(name, top):
         if k in top:
             return top[k]
     return None
+
+
+# 現地時間：国内の試合はリーグ・カップの国、CL・EL はホームのクラブの国（5大リーグにいなければ下の表、なければ中央ヨーロッパ時間）
+LEAGUE_TZ = {"PL": "Europe/London", "FAC": "Europe/London", "EFLC": "Europe/London", "PD": "Europe/Madrid", "CDR": "Europe/Madrid",
+             "SA": "Europe/Rome", "CI": "Europe/Rome", "BL1": "Europe/Berlin", "DFB": "Europe/Berlin", "FL1": "Europe/Paris"}
+TEAM_TZ = {}
+for _tz, _names in {
+    "Europe/London": "セルティック,レンジャーズ,ハーツ,アバディーン,ハイバーニアン",
+    "Europe/Lisbon": "ベンフィカ,ポルト,スポルティング,ブラガ,ヴィトーリア",
+    "Europe/Istanbul": "ガラタサライ,フェネルバフチェ,ベシクタシュ,トラブゾンスポル,バシャクシェヒル",
+    "Europe/Athens": "オリンピアコス,PAOK,パナシナイコス,AEK",
+    "Asia/Nicosia": "パフォス,アポエル,オモニア,アポロン",
+    "Europe/Kyiv": "シャフタール,ディナモ・キーウ",
+    "Europe/Bucharest": "FCSB,CFRクルージュ",
+    "Europe/Sofia": "ルドゴレツ",
+    "Asia/Jerusalem": "マッカビ・テルアビブ,マッカビ・ハイファ",
+    "Europe/Helsinki": "HJK",
+    "Europe/Riga": "RFS",
+    "Asia/Baku": "カラバフ",
+    "Asia/Almaty": "カイラト",
+}.items():
+    for _n in _names.split(","):
+        TEAM_TZ[_n] = _tz
+
+
+def match_tz(m, top_key2team):
+    if m["league"] in LEAGUE_TZ:
+        return LEAGUE_TZ[m["league"]]
+    h = m["home"]
+    keys = team_keys(h.get("name_en"), h.get("fd_name"))
+    for code, top in top_key2team.items():
+        if code in LEAGUE_TZ and any(k in top for k in keys):
+            return LEAGUE_TZ[code]
+    return TEAM_TZ.get(h.get("name_ja"), "Europe/Paris")
+
+
+def local_label(kickoff_iso, tz):
+    """現地の時刻。日本と日付が違うときは日付も付ける。"""
+    ko = datetime.fromisoformat(kickoff_iso)
+    loc, jst = ko.astimezone(ZoneInfo(tz)), ko.astimezone(JST)
+    return loc.strftime("%H:%M") if loc.date() == jst.date() else f"{loc.month}/{loc.day} {loc:%H:%M}"
 
 
 def team_keys(*names):
