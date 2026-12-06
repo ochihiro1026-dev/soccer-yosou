@@ -96,19 +96,6 @@ main{overflow-x:clip}
 .tag.ab-out{background:#fde8e7;color:var(--bad)}
 .tag.ab-ret{background:var(--accent-soft);color:var(--accent)}
 .tag.ab-none{background:var(--pass-soft);color:var(--pass)}
-.dt-idx{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
-.dt-idx a{font-size:12px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
-.dt-pick{border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--accent-soft)}
-.dt-pick.back{background:var(--warn-soft)}
-.dt-pick .t{font-size:12px;font-weight:800;color:var(--sub)}
-.dt-pick .v{font-size:17px;font-weight:900;margin:2px 0 4px}
-.dt-pick p{margin:0;font-size:13px;line-height:1.6}
-.dt-sum{font-size:13.5px;line-height:1.7;margin:10px 0 0}
-.dt-sec{margin-top:10px}
-.dt-sec h4{margin:0 0 3px;font-size:12.5px;color:var(--sub)}
-.dt-sec p{margin:0;font-size:13px;line-height:1.65;white-space:pre-wrap}
-.dt-src{font-size:11.5px;line-height:1.6;word-break:break-all}
-.card .dlink{margin-left:6px}
 .box .morning{font-size:12px;font-weight:700;color:var(--sub);margin-top:3px}
 .abs{margin-top:9px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px}
 .abs .abs-t{font-weight:800;font-size:12px;color:var(--sub);margin-bottom:4px}
@@ -217,7 +204,6 @@ table.tb th{background:#f6f8f6;font-size:11.5px;color:var(--sub)}
   <div id="meta">読み込み中…</div>
   <nav class="tabs">
     <button data-tab="picks" class="on">予想</button>
-    <button data-tab="detail">詳細</button>
     <button data-tab="fav">お気に入り</button>
     <button data-tab="money">収支</button>
     <button data-tab="note">まとめ</button>
@@ -242,7 +228,6 @@ table.tb th{background:#f6f8f6;font-size:11.5px;color:var(--sub)}
     </div>
     <div id="list"></div>
   </section>
-  <section id="detail" class="panel"><div id="detailBody"></div></section>
   <section id="fav" class="panel"><div id="favHead"></div><div id="favList"></div></section>
   <section id="money" class="panel"><div id="moneyBody"></div></section>
   <section id="note" class="panel"><div id="noteBody"></div></section>

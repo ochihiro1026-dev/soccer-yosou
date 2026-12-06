@@ -385,22 +385,12 @@ def main():
     hist_path = os.path.join(DATA, "history.json")
     hist = hs.load(hist_path)
     settle_history(hist, now, all_fd, odds_key)
-    # 昼に作った詳細予想（Claude）の欠場を、欠場情報のない試合に入れる（試合前の記録用）
-    try:
-        det = json.load(open(os.path.join(DATA, "detail", f"{slate.isoformat()}.json"), encoding="utf-8")).get("matches", {})
-    except (OSError, ValueError):
-        det = {}
+    # 前の試合での主力の出場時間（プレミアのクラブは FPL）→ 主力を休ませていた本命は中2日の逆条件を数えない
     for m in matches:
-        ab = (det.get(m["id"]) or {}).get("absences") or {}
-        if not m.get("absences") and (ab.get("home") or ab.get("away")):
-            m["absences"] = {"src": "Claude", "keyed": True, "home": ab.get("home") or [], "away": ab.get("away") or []}
-        # 前の試合での主力の出場時間（プレミアは FPL、それ以外は昼の詳細予想で Claude が調べたもの）
-        pmn = m.get("prev_minutes") or (det.get(m["id"]) or {}).get("prev_minutes")
-        if pmn and pmn.get("fav_rested") is not None:
-            m["prev_minutes"] = pmn
-            if m["ctx"].get("fav_rested") != pmn["fav_rested"]:
-                m["ctx"]["fav_rested"] = pmn["fav_rested"]
-                m["rating"] = an.rate(m["margin"], m["line"]["est"], m["ctx"], is_actual=False, payout=PAYOUT_RATE)
+        pmn = m.get("prev_minutes")
+        if pmn and pmn.get("fav_rested") is not None and m["ctx"].get("fav_rested") != pmn["fav_rested"]:
+            m["ctx"]["fav_rested"] = pmn["fav_rested"]
+            m["rating"] = an.rate(m["margin"], m["line"]["est"], m["ctx"], is_actual=False, payout=PAYOUT_RATE)
     hs.upsert(hist, matches, now)
     hs.save(hist_path, hist, now)
 

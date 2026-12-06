@@ -7,7 +7,7 @@
   const sgn = (x) => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
   const starStr = (n) => "★".repeat(n) + "☆".repeat(5 - n);
   const SIDE_JA = { dashi: "出し", back: "バック", pass: "見送り" };
-  let DATA = null, HIST = null, DETAIL = null, reviewDays = 30, reviewAll = false;
+  let DATA = null, HIST = null, reviewDays = 30, reviewAll = false;
   // 表示するリーグ（複数選択。空 = すべて）。選んだ組み合わせは端末に保存して次回も使う
   let selLeagues = new Set();
   function activeLeagues() {
@@ -180,6 +180,14 @@
     if (!m.absences) return [];
     return ["home", "away"].map((side) => m[side].name_ja + "：" + absGroups(m, side).map((g) => g.text).join("／"));
   }
+  // 前の試合での本命の主力の出場時間（プレミアは公式ファンタジーから自動）
+  function prevMinHTML(m) {
+    const pm = m.prev_minutes;
+    if (!pm || !pm.note) return "";
+    return '<div class="abs"><div class="abs-t">前の試合の出場時間（本命） <small>（' + (pm.src === "FPL" ? "プレミア公式ファンタジー" : esc(pm.src || "")) + "）</small></div>" +
+      "<div>" + esc(pm.note) + "</div>" +
+      (pm.fav_rested === true ? '<div class="sub">→ 主力を休ませていたので、中2日の逆条件は数えない</div>' : pm.fav_rested === false ? '<div class="sub">→ 主力が出ていたので、中2日の逆条件をそのまま数える</div>' : "") + "</div>";
+  }
   function absHTML(m) {
     const ab = m.absences;
     if (!ab) return "";
@@ -187,7 +195,7 @@
       absTeam(ab, "home", m.home) + absTeam(ab, "away", m.away) + "</div>";
   }
   function absSrc(ab) {
-    return ab.src === "FPL" ? "プレミア公式ファンタジー" : ab.src === "AI" ? "AIがニュースを検索・誤りがあることも" : ab.src === "Claude" ? "朝の詳細予想（Claude）より" : esc(ab.src);
+    return ab.src === "FPL" ? "プレミア公式ファンタジー" : ab.src === "AI" ? "AIがニュースを検索・誤りがあることも" : ab.src === "Claude" ? "Claude調べ" : esc(ab.src);
   }
   function absText(m) {
     const ab = m.absences;
@@ -257,8 +265,9 @@
       '<button class="btn small" data-act="calc">計算</button>' + (cur.actual ? '<button class="btn small" data-act="clear">消す</button>' : "") + "</div>" + hhOut(m, cur) + "</div>" + betBlock(m, cur) +
       (r.reasons.length ? '<ul class="reasons">' + r.reasons.slice(0, 5).map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "") +
       (tags ? '<div class="tags">' + tags + "</div>" : "") +
-      "<details><summary>データ・大勝チェック</summary><div class=\"dbody\">" +
+      "<details><summary>" + (m.absences ? "データ・欠場・大勝チェック" : "データ・大勝チェック") + "</summary><div class=\"dbody\">" +
       '<div class="teams2">' + teamDetail(m.home, "ホーム") + teamDetail(m.away, "アウェイ") + "</div>" +
+      (m.absences ? '<div class="tags">' + absTags(m).join("") + "</div>" + absHTML(m) : "") + prevMinHTML(m) +
       '<div class="sec-t">大勝チェック（本命 ' + esc(favT.name_ja) + "）：" + chk.count + "/" + chk.total + "</div>" + chkHTML +
       '<div class="sec-t">試合データ</div>' +
       '<div class="kv"><span>主審</span><span>' + esc(m.referee || "未発表") + "</span></div>" +
@@ -268,8 +277,7 @@
       '<div class="kv"><span>確率の基準</span><span>' + esc(o.basis) + "</span></div>" +
       '<div class="kv"><span>最高オッズ</span><span>' + o.best.h.toFixed(2) + " / " + o.best.d.toFixed(2) + " / " + o.best.a.toFixed(2) + "</span></div>" +
       "</div></details>" + aiHTML(m.ai) +
-      '<div class="actions"><button class="btn small" data-act="copy">この試合をコピー（Claudeに深掘り依頼用）</button>' +
-      '<button class="btn small dlink" data-act="detail">' + (DETAIL && DETAIL.matches && DETAIL.matches[m.id] ? "詳細予想・欠場を見る" : "欠場・詳細を見る") + "</button></div>" +
+      '<div class="actions"><button class="btn small" data-act="copy">この試合をコピー（Claudeに深掘り依頼用）</button></div>' +
       "</article>";
   }
 
@@ -851,9 +859,8 @@
       '<label class="swset"><input type="checkbox" id="swipeSet"' + (swipeOn() ? " checked" : "") + "> 画面を大きく左右にスワイプしてタブを切り替える</label>" +
       "<h3>更新のタイミング</h3><p>毎日 <b>6時ごろ</b> と <b>18時ごろ</b> に自動更新。その日の昼12時〜翌日昼12時にキックオフする試合（プレミア・ラ・リーガ・セリエA・ブンデス・リーグアン・CL・EL）が対象です。18時の更新が締切前の最新オッズです。</p>" +
       "<h3>推定ハンデ</h3><p>その時点のブックメーカーのオッズ（Pinnacle優先）から得点差の確率を出し、出しとバックがちょうど五分になるラインを推定ハンデとしています" + (st.strict_bump ? "（そこに <b>" + st.strict_bump + "分</b> 上乗せ）" : "（上乗せなし）") + "。18時の更新が締切に一番近いオッズです。</p>" +
-      "<h3>判定（出し/バック）と★</h3><p>推定ハンデそのもので必ず「出し」か「バック」のどちらかに決めます（見送り・条件付きはなし）。★はその判定の自信度です。11/17〜12/4の154試合の振り返りから決めた条件で判定し、各試合の理由の1行目に<b>逆条件に何個当てはまるか</b>を書きます。</p><p><b>逆（バック）条件</b>（ホームの本命だけが対象）</p><ul><li>①ラインが1〜1.9、または2以上（1半〜1半9は単独では数えず、他の条件と重なれば数える）</li><li>②本命が中2日以内（前の試合で主力を休ませていた本命は、疲労の条件なので数えない。プレミアは公式ファンタジーの出場時間、それ以外は昼の詳細予想で確認）</li><li>③本命が中3日以内に欧州戦（CL・EL・ECL）を控える</li><li>④国内カップ戦</li><li>（本ハンデを入れたとき）⑤本ハンデが公正ラインより2段（4分）以上重い</li></ul><p>1個以上でバック（振り返りでは逆37勝17敗）。2個以上は逆★3、推定ラインでも逆の期待値がプラスなら★4（2個以上で逆14勝3敗）。1個は逆★2、期待値+3%以上なら★3。</p><p><b>それ以外は出し</b>。★は次の材料で決めます。</p><ul><li>出し寄り：逆条件0個のホームの本命（出し24勝16敗）、リーグ戦で本命が中3日以上かつ休養が格下以上（出し64%）、代表明けで国内戦の本命（出し61%）、アウェイの本命で本ハンデが公正より2段以上重い（出し55%）、そのラインでの出しの勝ち換算、大勝チェック、出しの貰い確率、1点差勝ちで全勝ちのライン（0/6・0/9など）</li><li>★を下げる材料：格下にも力がある、本命の不調、格下の好調、EL・カップ戦（★4まで）、データが少ない（★3まで）</li></ul><p>「公正より重いから逆」はホームの本命だけに使います。退場は試合前に読めないので判定に入れません。条件は結果を見てから組んだものなので、振り返りタブの「逆条件の検証」で今後の成績を確かめ続けます。</p>" +
-      "<h3>詳細タブ（詳細予想・欠場）</h3><p>毎日13時15分ごろから（朝の振り返り・夜の本ハンデ予想とClaudeの利用枠がかぶらない時間）、Claudeが全試合について欠場・ターンオーバー・主審・海外メディアの予想・最新オッズなどを調べ、推定ラインで出しかバックかを決めて載せます（できた試合から順に表示）。順位・ホーム/アウェイ戦績・直近5試合・休養はサイトのデータをそのまま表示します。調べる量は、その日の試合数に応じて自動で調整します（試合が多い日は1試合あたりの検索を減らし、Claudeの利用枠を使い切らないようにしています）。欠場・出場停止・復帰の情報は、予想タブがごちゃごちゃしないよう、このタブにだけ表示します。予想タブのカードの「詳細予想・欠場を見る」から、その試合へ飛べます。</p>" +
-      "<h3>欠場・出場停止・復帰（詳細タブ）</h3><p>プレミアのクラブが出る試合（CL・EL・国内カップも含む）はプレミア公式ファンタジー（FPL）の無料データ、それ以外はClaudeの詳細予想で調べた内容を、詳細タブに次の順で表示します。</p><ul><li><b>停止</b>：出場停止（その大会のみ）</li><li><b>欠場</b>：負傷など。理由・復帰見込み・何試合続けて欠場しているか</li><li><b>微妙</b>：出場微妙（出場確率）</li><li><b>復帰</b>：前の試合まで欠場していて、今回は出られる見込みの選手</li><li><b>長期離脱（織り込み済み）</b>：今季一度も出ていない、またはチームの試合の半分以上（最低4試合）続けて欠場している選手。その状態で戦い続けているのが今のチーム力なので、小さく分けて表示します</li></ul><p>上の色付きの札で「主力欠場2人（FW1・MF1）」のように、主力が何人・どのポジションでいないかをまとめます。発表済みの欠場はオッズ（＝推定ハンデ）に織り込まれているので、★の計算には入れていません。</p>" +
+      "<h3>判定（出し/バック）と★</h3><p>推定ハンデそのもので必ず「出し」か「バック」のどちらかに決めます（見送り・条件付きはなし）。★はその判定の自信度です。11/17〜12/4の154試合の振り返りから決めた条件で判定し、各試合の理由の1行目に<b>逆条件に何個当てはまるか</b>を書きます。</p><p><b>逆（バック）条件</b>（ホームの本命だけが対象）</p><ul><li>①ラインが1〜1.9、または2以上（1半〜1半9は単独では数えず、他の条件と重なれば数える）</li><li>②本命が中2日以内（前の試合で主力を休ませていた本命は、疲労の条件なので数えない。プレミアのクラブは6時・18時の更新で公式ファンタジー（FPL）の出場時間から自動判定。それ以外は判定できないのでそのまま数える）</li><li>③本命が中3日以内に欧州戦（CL・EL・ECL）を控える</li><li>④国内カップ戦</li><li>（本ハンデを入れたとき）⑤本ハンデが公正ラインより2段（4分）以上重い</li></ul><p>1個以上でバック（振り返りでは逆37勝17敗）。2個以上は逆★3、推定ラインでも逆の期待値がプラスなら★4（2個以上で逆14勝3敗）。1個は逆★2、期待値+3%以上なら★3。</p><p><b>それ以外は出し</b>。★は次の材料で決めます。</p><ul><li>出し寄り：逆条件0個のホームの本命（出し24勝16敗）、リーグ戦で本命が中3日以上かつ休養が格下以上（出し64%）、代表明けで国内戦の本命（出し61%）、アウェイの本命で本ハンデが公正より2段以上重い（出し55%）、そのラインでの出しの勝ち換算、大勝チェック、出しの貰い確率、1点差勝ちで全勝ちのライン（0/6・0/9など）</li><li>★を下げる材料：格下にも力がある、本命の不調、格下の好調、EL・カップ戦（★4まで）、データが少ない（★3まで）</li></ul><p>「公正より重いから逆」はホームの本命だけに使います。退場は試合前に読めないので判定に入れません。条件は結果を見てから組んだものなので、振り返りタブの「逆条件の検証」で今後の成績を確かめ続けます。</p>" +
+      "<h3>欠場・出場停止・復帰（プレミアのみ）</h3><p>プレミアのクラブが出る試合（CL・EL・国内カップも含む）は、6時・18時の自動更新のたびにプレミア公式ファンタジー（FPL）の無料データを取り込み、予想タブの各試合の「データ・欠場・大勝チェック」を開くと次の順で表示します。本命が中2日以内で前の試合がプレミアなら、その試合で主力が何分出たかも一緒に表示します。プレミア以外のリーグは無料で取れる欠場データがないため表示しません。</p><ul><li><b>停止</b>：出場停止（その大会のみ）</li><li><b>欠場</b>：負傷など。理由・復帰見込み・何試合続けて欠場しているか</li><li><b>微妙</b>：出場微妙（出場確率）</li><li><b>復帰</b>：前の試合まで欠場していて、今回は出られる見込みの選手</li><li><b>長期離脱（織り込み済み）</b>：今季一度も出ていない、またはチームの試合の半分以上（最低4試合）続けて欠場している選手。その状態で戦い続けているのが今のチーム力なので、小さく分けて表示します</li></ul><p>上の色付きの札で「主力欠場2人（FW1・MF1）」のように、主力が何人・どのポジションでいないかをまとめます。発表済みの欠場はオッズ（＝推定ハンデ）に織り込まれているので、★の計算には入れていません。</p>" +
 
       "<h3>アプリとして使う（iPhone）</h3><p>Safariでこのページを開き、共有ボタン →「ホーム画面に追加」。以後はアイコンから全画面で開けます。収支の記録はアプリの中に保存されるので、記録は必ずアイコンから開いて行ってください（Safariで開いたページとは保存場所が別です）。アイコンを削除すると記録も消えるので、収支タブの「ファイルに保存」でときどきバックアップを取ってください。</p>" +
       "<h3>収支の記録</h3><p>予想タブの各試合の「🧾 買った」から、ハンデ・出しの側・買い目（出し側/バック側）・金額を記録（金額は万円単位：1なら¥10,000、3なら¥30,000）。結果が出ると自動で精算します（勝ちは10%控除、一部勝ち・一部負け込み）。結果は朝6時・18時の更新に加えて、毎朝7:15ごろに「結果だけ更新」で反映されます（早朝キックオフの試合も含めて、ほぼすべてこの時点で反映）。結果が出ない試合は収支タブで手入力もできます。今週・前週・前々週（1週間＝日曜の夜〜翌週日曜の朝）と累計の収支・回収率、週ごとの表、日ごとの記録、累計の推移グラフを表示します。</p>" +
@@ -932,7 +939,6 @@
       if (b.dataset.tab === "money") renderMoney();
       if (b.dataset.tab === "fav") renderFav();
       if (b.dataset.tab === "note") renderNote();
-      if (b.dataset.tab === "detail") renderDetail();
       window.scrollTo(0, 0);
     }));
     $("#chips").addEventListener("click", (e) => {
@@ -982,13 +988,6 @@
       else if (b.dataset.act === "calc") doCalc(card);
       else if (b.dataset.act === "clear") { LS.del(hhKey(m.id)); rerenderCard(m.id); }
       else if (b.dataset.act === "copy") copy(copyText(m));
-      else if (b.dataset.act === "detail") {
-        document.querySelector('nav.tabs button[data-tab="detail"]').click();
-        setTimeout(() => {
-          const el = document.getElementById("d-" + m.id), hd = document.querySelector("header");
-          if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - (hd ? hd.offsetHeight : 0) - 8);
-        }, 60);
-      }
       else if (b.dataset.act === "bet-open") { openBet.add(m.id); rerenderCard(m.id); }
       else if (b.dataset.act === "bet-cancel") { openBet.delete(m.id); rerenderCard(m.id); }
       else if (b.dataset.act === "bet-unit") { card.querySelector('[data-f="stake"]').value = b.dataset.n; }
@@ -1008,53 +1007,6 @@
     });
   }
 
-  // ------------------------------------------------------------ 詳細予想（毎朝 Claude が作成）
-  function renderDetail() {
-    const box = $("#detailBody");
-    if (!DATA) return;
-    const dm = (DETAIL && DETAIL.matches) || {};
-    const ms = DATA.matches.slice().sort((a, b) => a.kickoff.localeCompare(b.kickoff));
-    if (!ms.length) { box.innerHTML = '<div class="empty">今日の試合はありません。</div>'; return; }
-    const done = ms.filter((m) => dm[m.id]).length;
-    const idx = ms.map((m) => '<a href="#d-' + esc(m.id) + '">' + (dm[m.id] ? "" : "・") + esc(m.kickoff_jst.slice(-5)) + " " + esc(m.home.name_ja) + "×" + esc(m.away.name_ja) + "</a>").join("");
-    box.innerHTML = '<div class="desc">詳細予想（Claudeがニュース・データを調べて作成）' + (DETAIL ? "　" + esc(DETAIL.generated_jst || "") + " 時点・" : "　") + done + "/" + ms.length + "試合" +
-      (done < ms.length ? "<br>※「・」付きの試合はまだ詳細予想がありません（作成前・対象外）。欠場情報が取れていればそれだけ表示します。" : "") + "</div>" +
-      '<div class="dt-idx">' + idx + "</div>" + ms.map((m) => detailCard(m, dm[m.id])).join("");
-  }
-  function detailAbs(m, d) {
-    if (m.absences && m.absences.src === "FPL") return m.absences;
-    if (d && d.absences && ((d.absences.home || []).length || (d.absences.away || []).length))
-      return { src: "Claude", keyed: true, home: d.absences.home || [], away: d.absences.away || [] };
-    return m.absences || null;
-  }
-  function detailCard(m, d) {
-    const favT = m.fav === "h" ? m.home : m.away, dogT = m.fav === "h" ? m.away : m.home;
-    const ab = detailAbs(m, d);
-    const mm = Object.assign({}, m, { absences: ab });
-    const absBlock = ab ? '<div class="tags">' + absTags(mm).join("") + "</div>" + absHTML(mm) : "";
-    const data = '<details><summary>データ（順位・ホーム/アウェイ・直近5試合・休養）</summary><div class="dbody"><div class="teams2">' +
-      teamDetail(m.home, "ホーム") + teamDetail(m.away, "アウェイ") + "</div></div></details>";
-    const head = '<div class="c-top"><span><span class="lg">' + esc(m.league_ja) + "</span>" + esc(m.kickoff_jst) + "</span></div>" +
-      '<div class="matchline">' + teamLabel(m.home) + '<span class="x">×</span>' + teamLabel(m.away) + "</div>";
-    if (!d) {
-      return '<article class="card" id="d-' + esc(m.id) + '">' + head +
-        '<div class="desc">詳細予想はまだありません。推定ハンデ ' + esc(favT.name_ja) + "&lt;" + esc(m.line.est_label) + "&gt;</div>" + absBlock + data + "</article>";
-    }
-    const pk = d.pick || {};
-    const team = pk.side === "back" ? dogT : favT;
-    const sections = (d.sections || []).map((s) => '<div class="dt-sec"><h4>' + esc(s.title) + "</h4><p>" + esc(s.text) + "</p></div>").join("");
-    const src = (d.sources || []).map((s) => '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + "</a>").join("<br>");
-    return '<article class="card" id="d-' + esc(m.id) + '">' + head +
-      '<div class="dt-pick' + (pk.side === "back" ? " back" : "") + '"><div class="t">Claudeの判定（推定 ' + esc(favT.name_ja) + "&lt;" + esc(pk.line || m.line.est_label) + "&gt;）</div>" +
-      '<div class="v">' + SIDE_JA[pk.side] + " " + esc(team.name_ja) + " " + starStr(pk.stars || 1) + "</div>" + (pk.reason ? "<p>" + esc(pk.reason) + "</p>" : "") + "</div>" +
-      (d.scores && d.scores.main ? '<div class="desc">予想スコア ' + esc(d.scores.main) + (d.scores.alt ? "　対抗 " + esc(d.scores.alt) : "") + "</div>" : "") +
-      (d.summary ? '<p class="dt-sum">' + esc(d.summary) + "</p>" : "") +
-      (m.prev_minutes && m.prev_minutes.note ? '<div class="dt-sec"><h4>前の試合の出場時間（本命）</h4><p>' + esc(m.prev_minutes.note) +
-        (m.prev_minutes.fav_rested === true ? "\n→ 主力を休ませていたので、中2日の逆条件は数えない" : m.prev_minutes.fav_rested === false ? "\n→ 主力が出ていたので、中2日の逆条件をそのまま数える" : "") + "</p></div>" : "") +
-      absBlock + sections + data +
-      (src ? '<details><summary>参照した記事・データ</summary><div class="dbody dt-src">' + src + "</div></details>" : "") +
-      "</article>";
-  }
   const EURO = { CL: 1, EL: 1, ECL: 1 };
   function fillCtx(m) {
     const c = m.ctx;
@@ -1064,20 +1016,6 @@
     Object.assign(c, { fav_home: m.fav === "h", fav_rest: ft.rest != null ? ft.rest : null, dog_rest: dt.rest != null ? dt.rest : null,
       k_fair: m.line.fair, fav_euro_gap: EURO[nc] ? ft.next_gap : null, fav_euro_comp: EURO[nc] ? nc : null });
   }
-  function applyDetailAbsences() {
-    const dm = (DETAIL && DETAIL.matches) || {};
-    DATA.matches.forEach((m) => {
-      const d = dm[m.id];
-      // 前の試合で本命が主力を休ませたか（昼の詳細予想で Claude が調べたもの）→ 中2日の逆条件を割り引く
-      if (d && d.prev_minutes && typeof d.prev_minutes.fav_rested === "boolean" && !(m.prev_minutes && m.prev_minutes.src === "FPL")) {
-        m.prev_minutes = Object.assign({ src: "Claude" }, d.prev_minutes);
-        m.ctx.fav_rested = d.prev_minutes.fav_rested;
-      }
-      if (!m.absences && d && d.absences && ((d.absences.home || []).length || (d.absences.away || []).length))
-        m.absences = { src: "Claude", keyed: true, home: d.absences.home || [], away: d.absences.away || [] };
-    });
-  }
-
   function load() {
     const t = "?t=" + Date.now();
     Promise.all([
@@ -1090,11 +1028,6 @@
       HIST_BY_ID = {};
       ((h && h.records) || []).forEach((r) => { HIST_BY_ID[r.id] = r; });
       renderMeta(); renderChips(); renderList(); renderGuide();
-      return fetch("data/detail/" + d.slate + ".json" + t).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((dt) => {
-        DETAIL = dt;
-        if (dt) { applyDetailAbsences(); renderList(); }
-        renderDetail();
-      });
     }).catch(() => {
       $("#meta").textContent = "データがまだありません（初回の自動更新を待つか、Actions から手動で実行してください）";
       renderGuide();
