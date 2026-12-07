@@ -99,6 +99,20 @@ def pair_fd(ev, fd_list):
 
 # ---------------------------------------------------------------- 1試合の分析
 
+# 代表戦の期間（毎年だいたいこの時期。冬の中断やCLの間隔を「代表ウィーク」と取り違えないため）
+INTL_WINDOWS = [((3, 18), (4, 2)), ((5, 30), (6, 14)), ((8, 30), (9, 13)), ((9, 20), (10, 16)), ((11, 7), (11, 21))]
+
+
+def intl_window(d1, d2):
+    """d1〜d2 の間が代表戦の期間に重なるか。"""
+    for y in {d1.year, d2.year}:
+        for (m1, a1), (m2, a2) in INTL_WINDOWS:
+            w1, w2 = d1.replace(year=y, month=m1, day=a1), d1.replace(year=y, month=m2, day=a2)
+            if d1 <= w2 and w1 <= d2:
+                return True
+    return False
+
+
 def team_block(name_en, fd_team, tables, forms, cal, kickoff, venue, cl_ids):
     fd_team = fd_team or {}
     ja, aliases = teams_ja.display(name_en, fd_team.get("shortName") or "", fd_team.get("name") or "")
@@ -162,10 +176,11 @@ def analyze(ev, lg, fd_match, ctx_data, slate):
             if not t.get("rank"):
                 flags.append(f"{t['name_ja']}は1部以外（リーグのデータなし）")
     rests = [t["rest"] for t in (home, away) if t.get("rest") is not None]
-    intl_after = len(rests) == 2 and min(rests) >= 11
+    ko_day = kickoff.astimezone(JST).date()
+    intl_after = len(rests) == 2 and min(rests) >= 11 and intl_window(ko_day - timedelta(days=min(rests)), ko_day)
     if intl_after:
         flags.append("代表ウィーク明け：強豪がハンデを千切るかのブレが大きい")
-    if ft.get("next_gap") and ft["next_gap"] >= 11 and ft.get("in_cl"):
+    if ft.get("next_gap") and ft["next_gap"] >= 11 and ft.get("in_cl") and intl_window(ko_day, ko_day + timedelta(days=ft["next_gap"])):
         flags.append("代表ウィーク前：CL組の強豪は勝ってもハンデをちぎりきらない傾向")
     for t in (home, away):
         if t.get("rest") is not None and t["rest"] <= 4:

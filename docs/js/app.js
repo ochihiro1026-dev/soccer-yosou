@@ -103,16 +103,16 @@
     if (t.rank) rows.push(["順位", t.rank + "位（" + t.n + "チーム中）"]);
     if (t.pts != null) rows.push(["勝点", t.pts + "（" + t.played + "試合）"]);
     if (t.played != null) rows.push(["成績", t.w + "勝" + t.d + "分" + t.l + "敗"]);
-    if (t.gf != null) rows.push(["得点/失点", t.gf + " / " + t.ga]);
+    if (t.gf != null) rows.push(["得失点", t.gf + " / " + t.ga]);
     if (t.venue_rec) {
       const v = t.venue_rec;
-      rows.push([venueName + "戦績", v.w + "勝" + v.d + "分" + v.l + "敗 " + v.gf + "-" + v.ga]);
+      rows.push([venueName, v.w + "勝" + v.d + "分" + v.l + "敗 " + v.gf + "-" + v.ga]);
     }
-    if (t.stats) rows.push(["平均得点/失点" + (t.venue && t.venue !== venueName ? "(" + t.venue + ")" : ""), t.stats[0].toFixed(2) + " / " + t.stats[1].toFixed(2)]);
-    rows.push(["直近5試合", formHTML(t.form)]);
-    if (t.rest != null) rows.push(["休養", "中" + Math.max(0, t.rest - 1) + "日" + (t.prev_match ? "（" + esc(t.prev_match.date) + " " + esc(t.prev_match.comp) + "）" : "")]);
-    else if (t.rest_note) rows.push(["休養", "不明（" + esc(t.rest_note) + "）"]);
-    if (t.next_gap != null) rows.push(["次の試合", t.next_gap + "日後" + (t.next_match ? "（" + esc(t.next_match.date) + " " + esc(t.next_match.comp) + "）" : "")]);
+    if (t.stats) rows.push(["平均得失", t.stats[0].toFixed(2) + " / " + t.stats[1].toFixed(2) + (t.venue && t.venue !== venueName ? "<br><small>" + esc(t.venue) + "の平均</small>" : "")]);
+    rows.push(["直近5", formHTML(t.form)]);
+    if (t.rest != null) rows.push(["休養", "中" + Math.max(0, t.rest - 1) + "日" + (t.prev_match ? "<br><small>前 " + esc(t.prev_match.date) + " " + esc(t.prev_match.comp) + "</small>" : "")]);
+    else if (t.rest_note) rows.push(["休養", "不明<br><small>" + esc(t.rest_note) + "</small>"]);
+    if (t.next_gap != null) rows.push(["次戦", t.next_gap + "日後" + (t.next_match ? "<br><small>" + esc(t.next_match.date) + " " + esc(t.next_match.comp) + "</small>" : "")]);
     if (!t.rank && !t.stats) rows.push(["データ", '<span class="muted">取得できず</span>']);
     return "<div><h5>" + esc(t.name_ja) + "</h5>" + rows.map((r) => '<div class="kv"><span>' + r[0] + "</span><span>" + r[1] + "</span></div>").join("") + "</div>";
   }

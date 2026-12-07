@@ -216,6 +216,8 @@ AEK|AEKアテネ|AEK Athens
 ヤングボーイズ||Young Boys,BSC Young Boys
 バーゼル||Basel,FC Basel
 スラヴィア・プラハ|スラビア・プラハ|Slavia Prague,Slavia Praha
+ヴィキング|ヴァイキング|Viking FK,Viking
+サバフ|サバハ|Sabah FK,Sabah
 スパルタ・プラハ||Sparta Prague,Sparta Praha
 プルゼニ|ヴィクトリア・プルゼニ|Viktoria Plzen
 コペンハーゲン||FC Copenhagen,Copenhagen,FC Kobenhavn
