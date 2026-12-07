@@ -325,7 +325,7 @@ def main():
     cal = an.team_calendar(fd_matches, {lg[3]: lg[2] for lg in LEAGUES if lg[3]})
     # CL・EL のクラブ：football-data のチームに結びつけ、無ければ仮のID（EL は football-data に無い）。
     # 5大リーグ以外のクラブは、その国の国内リーグ・国内カップの日程を ESPN から足す
-    euro_team, others = build_euro_teams(all_fd, top_key2team, league_events)
+    euro_team, others = build_euro_teams(all_fd, top_key2team, league_events, fd_matches)
     add_cup_dates(cal, all_fd, now, {k: tid for tid, (nm, t) in others.items() for k in team_keys(nm, t.get("name"))})
     UNCOVERED.clear()
     UNCOVERED.update(add_other_domestic(cal, others, now))
@@ -457,7 +457,7 @@ def main():
 UNCOVERED = set()  # 国内の日程が取れないクラブ（休養は「不明」にする）
 
 
-def build_euro_teams(all_fd, top_key2team, league_events):
+def build_euro_teams(all_fd, top_key2team, league_events, fd_matches=None):
     """CL・EL のクラブを football-data のチームに結びつける関数と、5大リーグ以外のクラブ {id: (名前, チーム)} を返す。"""
     key2team = {}
     for mm in all_fd:
@@ -482,10 +482,16 @@ def build_euro_teams(all_fd, top_key2team, league_events):
         if lg[1] not in ("CL", "EL"):
             continue
         for ev in league_events.get(lg[0], []) or []:
-            for nm in (ev.get("home_team"), ev.get("away_team")):
+            # 試合の日時でも football-data の試合と組み合わせる（「AEK Athens」と「PAE AEK」のように名前が違うクラブのため）
+            pm = pair_fd(ev, (fd_matches or {}).get(lg[3]) or []) if lg[3] and ev.get("commence_time") else None
+            for nm, side in ((ev.get("home_team"), "homeTeam"), (ev.get("away_team"), "awayTeam")):
                 if not nm:
                     continue
-                t = euro_team(nm)
+                t = (pm or {}).get(side) or {}
+                if t.get("id") is None:
+                    t = euro_team(nm)
+                for k in team_keys(nm):
+                    key2team[k] = t
                 if not any(k in big5 for k in team_keys(nm, t.get("name"), t.get("shortName"))):
                     others[t["id"]] = (nm, t)
     return euro_team, others

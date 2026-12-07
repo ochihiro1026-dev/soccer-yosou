@@ -149,7 +149,7 @@ def fd_scorers(key, code):
 ESPN_BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 
 
-def _espn_day(slug, day=None):
+def _espn_day(slug, day=None, retry=1):
     q = f"?dates={day:%Y%m%d}" if day else ""
     try:
         body, _ = _get(f"{ESPN_BASE}/{slug}/scoreboard{q}", timeout=20)
@@ -159,6 +159,10 @@ def _espn_day(slug, day=None):
             return {"events": []}
         print(f"[WARN] ESPN {slug} {day}: HTTP {e.code}")
     except Exception as e:  # noqa: BLE001
+        if retry > 0:
+            import time as _time
+            _time.sleep(1.5)
+            return _espn_day(slug, day, retry - 1)
         print(f"[WARN] ESPN {slug} {day}: {e}")
     return None
 
