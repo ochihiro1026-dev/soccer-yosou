@@ -484,15 +484,23 @@ def add_other_domestic(cal, others, now):
     slugs = [s for s, _, _ in OTHER_LEAGUES]
     with ThreadPoolExecutor(max_workers=8) as ex:
         lists = dict(zip(slugs, ex.map(src.espn_teams, slugs)))
-    members = {}
+    members, espn_name = {}, {}
     for slug, label, country in OTHER_LEAGUES:
         rows = lists.get(slug) or []
         for tid, (nm, t) in others.items():
             if tid in members:
                 continue
             cands = [x for x in (nm, t.get("name"), t.get("shortName")) if x]
-            if any(teams_ja.similarity(c, x) >= 0.85 for row in rows for x in row if x for c in cands):
+            # リーグ内でいちばん名前が近いクラブ1つに決める（「Club Brugge」と「Cercle Brugge」を取り違えない）
+            best, best_s = None, 0.0
+            for row in rows:
+                sc = max((teams_ja.similarity(c, x) for x in row if x for c in cands), default=0.0)
+                sc += 0.01 * any(teams_ja.norm(x) == teams_ja.norm(c) for x in row if x for c in cands)
+                if sc > best_s:
+                    best, best_s = row, sc
+            if best and best_s >= 0.85:
                 members[tid] = country
+                espn_name[tid] = {x for x in best if x}
     uncovered = set(others) - set(members)
     countries = set(members.values())
     d_from, d_to = (now - timedelta(days=12)).date(), (now + timedelta(days=12)).date()
@@ -517,8 +525,7 @@ def add_other_domestic(cal, others, now):
             for c in comp.get("competitors", []):
                 tt = c.get("team") or {}
                 names = [x for x in (tt.get("displayName"), tt.get("shortDisplayName"), tt.get("name"), tt.get("location")) if x]
-                tid = next((oid for oid, (nm, t) in mine.items()
-                            if any(teams_ja.similarity(cn, x) >= 0.85 for x in names for cn in (nm, t.get("name")) if cn)), None)
+                tid = next((oid for oid in mine if espn_name[oid] & set(names)), None)
                 if tid is not None and an.add_to_calendar(cal, tid, when, label):
                     added += 1
     src.status["espn_other"] = f"{len(members)}/{len(others)}クラブの国内日程（{','.join(used)}・{added}試合）" + \
