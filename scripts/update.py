@@ -25,7 +25,7 @@ import model as md  # noqa: E402
 import sources as src  # noqa: E402
 import teams_ja  # noqa: E402
 from config import (AI_MAX_MATCHES, AI_RUN_HOURS, ARCHIVE_DAYS, BACK_HEAVY, CUP_LEAGUES, CUPS, JST, LEAGUES, ODDS_MARKETS,  # noqa: E402
-                    ODDS_MARKETS_MORNING, ODDS_REGIONS, PAYOUT_RATE, STRICT_BUMP)
+                    ODDS_MARKETS_MORNING, ODDS_REGIONS, OTHER_CUPS, OTHER_LEAGUES, PAYOUT_RATE, STRICT_BUMP)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "docs", "data")
@@ -106,6 +106,10 @@ def team_block(name_en, fd_team, tables, forms, cal, kickoff, venue, cl_ids):
     tab = tables.get(tid) if tid is not None else None
     stats, vlabel = an.venue_pg(tab, venue)
     rest, nxt, prev_info, next_info = an.rest_days(cal, tid, kickoff) if tid is not None else (None, None, None, None)
+    rest_note = None
+    if tid in UNCOVERED:  # 国内リーグの日程が取れない国のクラブ：欧州戦どうしの間隔は実際の休養ではないので出さない
+        rest, nxt, prev_info, next_info = None, None, None, None
+        rest_note = "国内リーグの日程が取れないため不明"
     vrec = (tab or {}).get(venue)
     return {
         "name_ja": ja, "name_en": name_en, "aliases": aliases, "fd_id": tid, "fd_name": fd_team.get("name"),
@@ -115,7 +119,7 @@ def team_block(name_en, fd_team, tables, forms, cal, kickoff, venue, cl_ids):
         "venue_rec": vrec, "venue": vlabel, "stats": [round(stats[0], 2), round(stats[1], 2)] if stats else None,
         "form": forms.get(tid, []) if tid is not None else [], "rest": rest, "next_gap": nxt,
         "prev_match": prev_info, "next_match": next_info,
-        "in_cl": tid in cl_ids if tid is not None else False,
+        "in_cl": tid in cl_ids if tid is not None else False, "rest_note": rest_note,
     }
 
 
@@ -255,11 +259,12 @@ def main():
 
     # 1) 試合の有無（無料エンドポイント）→ 試合があるリーグだけオッズを取る
     t_from, t_to = utc_str(max(now, start)), utc_str(end)
-    active = []
+    active, league_events = [], {}
     for lg in LEAGUES:
         evs = src.odds_events(odds_key, lg[0], t_from, t_to)
         if evs:
             active.append(lg)
+            league_events[lg[0]] = evs
     cup_events = {}
     for cup in CUP_LEAGUES:
         evs = src.odds_events(odds_key, cup[0], t_from, t_to)
@@ -303,7 +308,12 @@ def main():
                 fd_tables[code] = tab
     all_fd = [m for ms in fd_matches.values() for m in ms]
     cal = an.team_calendar(fd_matches, {lg[3]: lg[2] for lg in LEAGUES if lg[3]})
-    add_cup_dates(cal, all_fd, now)
+    # CL・EL のクラブ：football-data のチームに結びつけ、無ければ仮のID（EL は football-data に無い）。
+    # 5大リーグ以外のクラブは、その国の国内リーグ・国内カップの日程を ESPN から足す
+    euro_team, others = build_euro_teams(all_fd, top_key2team, league_events)
+    add_cup_dates(cal, all_fd, now, {k: tid for tid, (nm, t) in others.items() for k in team_keys(nm, t.get("name"))})
+    UNCOVERED.clear()
+    UNCOVERED.update(add_other_domestic(cal, others, now))
     cl_ids = {t for m in fd_matches.get("CL", []) for t in ((m.get("homeTeam") or {}).get("id"), (m.get("awayTeam") or {}).get("id")) if t}
 
     # 3) オッズ → 分析
@@ -319,6 +329,10 @@ def main():
             if not (start <= ko < end) or ko <= now:
                 continue
             fdm = pair_fd(ev, fd_matches.get(code, [])) if code else None
+            if lg[1] in ("CL", "EL"):
+                fdm = dict(fdm or {})
+                fdm["homeTeam"] = (fdm.get("homeTeam") if fdm.get("homeTeam") else None) or euro_team(ev["home_team"])
+                fdm["awayTeam"] = (fdm.get("awayTeam") if fdm.get("awayTeam") else None) or euro_team(ev["away_team"])
             m = analyze(ev, lg, fdm, ctx_data, slate.isoformat())
             if m:
                 matches.append(m)
@@ -411,7 +425,7 @@ def main():
         "settings": {"strict_bump": STRICT_BUMP, "payout": PAYOUT_RATE, "back_heavy": BACK_HEAVY},
         "status": {"odds": src.status["odds"], "football_data": src.status["football_data"],
                    "odds_remaining": src.status["odds_remaining"], "ai": ai_status, "espn": src.status["espn"],
-                   "espn_detail": src.status.get("espn_detail"),
+                   "espn_detail": src.status.get("espn_detail"), "espn_other": src.status.get("espn_other"),
                    "injuries": injuries.status["state"], "af_remaining": injuries.status["remaining"],
                    "warnings": src.status["warnings"][:10]},
         "matches": matches,
@@ -425,9 +439,97 @@ def main():
     notify(webhook, payload, site_url)
 
 
-def add_cup_dates(cal, all_fd, now):
+UNCOVERED = set()  # 国内の日程が取れないクラブ（休養は「不明」にする）
+
+
+def build_euro_teams(all_fd, top_key2team, league_events):
+    """CL・EL のクラブを football-data のチームに結びつける関数と、5大リーグ以外のクラブ {id: (名前, チーム)} を返す。"""
+    key2team = {}
+    for mm in all_fd:
+        for side in ("homeTeam", "awayTeam"):
+            t = mm.get(side) or {}
+            if t.get("id") is not None:
+                for k in team_keys(t.get("name"), t.get("shortName")):
+                    key2team.setdefault(k, t)
+    big5 = {k for code, top in top_key2team.items() if code in ("PL", "PD", "SA", "BL1", "FL1") for k in top}
+    syn = {}
+
+    def euro_team(name):
+        keys = team_keys(name)
+        t = next((key2team[k] for k in keys if k in key2team), None)
+        if t is None:
+            sid = "x:" + teams_ja.norm(name)
+            t = syn.setdefault(sid, {"id": sid, "name": name, "shortName": name})
+        return t
+
+    others = {}
+    for lg in LEAGUES:
+        if lg[1] not in ("CL", "EL"):
+            continue
+        for ev in league_events.get(lg[0], []) or []:
+            for nm in (ev.get("home_team"), ev.get("away_team")):
+                if not nm:
+                    continue
+                t = euro_team(nm)
+                if not any(k in big5 for k in team_keys(nm, t.get("name"), t.get("shortName"))):
+                    others[t["id"]] = (nm, t)
+    return euro_team, others
+
+
+def add_other_domestic(cal, others, now):
+    """5大リーグ以外のクラブの国内リーグ・国内カップの日程を ESPN から足す。所属リーグが分からないクラブの集合を返す。"""
+    if not others:
+        return set()
+    from concurrent.futures import ThreadPoolExecutor
+    slugs = [s for s, _, _ in OTHER_LEAGUES]
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        lists = dict(zip(slugs, ex.map(src.espn_teams, slugs)))
+    members = {}
+    for slug, label, country in OTHER_LEAGUES:
+        rows = lists.get(slug) or []
+        for tid, (nm, t) in others.items():
+            if tid in members:
+                continue
+            cands = [x for x in (nm, t.get("name"), t.get("shortName")) if x]
+            if any(teams_ja.similarity(c, x) >= 0.85 for row in rows for x in row if x for c in cands):
+                members[tid] = country
+    uncovered = set(others) - set(members)
+    countries = set(members.values())
+    d_from, d_to = (now - timedelta(days=12)).date(), (now + timedelta(days=12)).date()
+    added, used = 0, []
+    for slug, label, country in OTHER_LEAGUES + OTHER_CUPS:
+        if country not in countries:
+            continue
+        mine = {tid: others[tid] for tid, c in members.items() if c == country}
+        events = src.espn_events(slug, d_from, d_to)
+        if events is None:
+            continue
+        used.append(slug)
+        for ev in events:
+            comp = (ev.get("competitions") or [{}])[0]
+            st = (((comp.get("status") or ev.get("status") or {}).get("type")) or {}).get("name", "")
+            if "POSTPONED" in st or "CANCELED" in st or "CANCELLED" in st:
+                continue
+            try:
+                when = iso(ev.get("date") or comp.get("date"))
+            except Exception:  # noqa: BLE001
+                continue
+            for c in comp.get("competitors", []):
+                tt = c.get("team") or {}
+                names = [x for x in (tt.get("displayName"), tt.get("shortDisplayName"), tt.get("name"), tt.get("location")) if x]
+                tid = next((oid for oid, (nm, t) in mine.items()
+                            if any(teams_ja.similarity(cn, x) >= 0.85 for x in names for cn in (nm, t.get("name")) if cn)), None)
+                if tid is not None and an.add_to_calendar(cal, tid, when, label):
+                    added += 1
+    src.status["espn_other"] = f"{len(members)}/{len(others)}クラブの国内日程（{','.join(used)}・{added}試合）" + \
+        (f"、日程なし {len(uncovered)}クラブ" if uncovered else "")
+    print(f"[INFO] 5大リーグ以外のクラブ: {src.status['espn_other']} 不明: {[others[u][0] for u in uncovered]}")
+    return uncovered
+
+
+def add_cup_dates(cal, all_fd, now, extra_keys=None):
     """国内カップ戦・EL・ECL の日程を ESPN から取り、休養日数のカレンダーに足す。"""
-    key2id = {}
+    key2id = dict(extra_keys or {})
     for m in all_fd:
         for side in ("homeTeam", "awayTeam"):
             t = m.get(side) or {}

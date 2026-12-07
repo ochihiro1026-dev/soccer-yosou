@@ -196,6 +196,23 @@ _el_events = [{"id": f"r{i}", "date": e["commence_time"].replace(":00Z", "Z"), "
       "competitors": [{"homeAway": "home", "team": {"displayName": e["home_team"]}, "score": str(2 - i % 2)},
                       {"homeAway": "away", "team": {"displayName": e["away_team"]}, "score": str(i % 3)}]}]} for i, e in enumerate(ev_el)]
 write("espn_uefa.europa.json", {"events": _el_events})
+# 5大リーグ以外のクラブの国内日程（ESPN）：ポルトとセルティックは取れる、フェネルバフチェは取れない（休養は不明）
+
+
+def _espn_team_list(names):
+    return {"sports": [{"leagues": [{"teams": [{"team": {"displayName": n, "shortDisplayName": n, "name": n, "location": n}} for n in names]}]}]}
+
+
+def _espn_ev(i, when, h, a):
+    return {"id": i, "date": when, "competitions": [{"status": {"type": {"name": "STATUS_FULL_TIME"}},
+            "competitors": [{"homeAway": "home", "team": {"displayName": h}}, {"homeAway": "away", "team": {"displayName": a}}]}]}
+
+
+write("espn_teams_por.1.json", _espn_team_list(["FC Porto", "Benfica", "Sporting CP"]))
+write("espn_teams_sco.1.json", _espn_team_list(["Celtic", "Rangers"]))
+write("espn_por.1.json", {"events": [_espn_ev("p1", "2026-11-24T20:15Z", "FC Porto", "Benfica"), _espn_ev("p2", "2026-11-30T18:00Z", "Sporting CP", "FC Porto")]})
+write("espn_sco.1.json", {"events": [_espn_ev("s1", "2026-11-25T19:45Z", "Rangers", "Celtic"), _espn_ev("s2", "2026-11-30T15:00Z", "Celtic", "Rangers")]})
+write("espn_por.taca.portugal.json", {"events": []})
 
 # プレミア公式ファンタジー（FPL）形式：欠場・出場微妙・出場停止・復帰・長期離脱・移籍（除外）
 FPL_NAME = {"Manchester City": "Man City", "Manchester United": "Man Utd", "Nottingham Forest": "Nott'm Forest", "Tottenham Hotspur": "Spurs",

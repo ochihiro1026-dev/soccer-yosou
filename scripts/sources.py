@@ -175,9 +175,12 @@ def _calendar_days(body):
     """scoreboard の leagues[0].calendar（試合のある日付の一覧）を date の集合に。無ければ None。"""
     from datetime import date as _date
     try:
-        cal = (body.get("leagues") or [{}])[0].get("calendar")
+        lg = (body.get("leagues") or [{}])[0]
+        cal = lg.get("calendar")
     except Exception:  # noqa: BLE001
         return None
+    if lg.get("calendarType") not in (None, "day"):
+        return None  # 「list」型（カップ戦など）は回戦ごとの期間しかないので、期間内を毎日取る
     if not cal or not isinstance(cal, list):
         return None
     days = set()
@@ -189,6 +192,28 @@ def _calendar_days(body):
             except ValueError:
                 pass
     return days or None
+
+
+def espn_teams(slug):
+    """そのリーグの所属クラブ名の一覧（[[displayName, shortDisplayName, name, location], ...]）。取れなければ None。"""
+    if MOCK_DIR:
+        body = _mock(f"espn_teams_{slug}.json")
+    else:
+        try:
+            req = urllib.request.Request(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams", headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                body = json.loads(r.read().decode("utf-8"))
+        except Exception:  # noqa: BLE001
+            return None
+    if not body:
+        return None
+    out = []
+    for sp in body.get("sports", []) or []:
+        for lg in sp.get("leagues", []) or []:
+            for t in lg.get("teams", []) or []:
+                t = t.get("team") or t
+                out.append([t.get("displayName"), t.get("shortDisplayName"), t.get("name"), t.get("location")])
+    return out
 
 
 def espn_events(slug, d_from, d_to):

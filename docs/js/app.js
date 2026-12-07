@@ -111,6 +111,7 @@
     if (t.stats) rows.push(["平均得点/失点" + (t.venue && t.venue !== venueName ? "(" + t.venue + ")" : ""), t.stats[0].toFixed(2) + " / " + t.stats[1].toFixed(2)]);
     rows.push(["直近5試合", formHTML(t.form)]);
     if (t.rest != null) rows.push(["休養", "中" + Math.max(0, t.rest - 1) + "日" + (t.prev_match ? "（" + esc(t.prev_match.date) + " " + esc(t.prev_match.comp) + "）" : "")]);
+    else if (t.rest_note) rows.push(["休養", "不明（" + esc(t.rest_note) + "）"]);
     if (t.next_gap != null) rows.push(["次の試合", t.next_gap + "日後" + (t.next_match ? "（" + esc(t.next_match.date) + " " + esc(t.next_match.comp) + "）" : "")]);
     if (!t.rank && !t.stats) rows.push(["データ", '<span class="muted">取得できず</span>']);
     return "<div><h5>" + esc(t.name_ja) + "</h5>" + rows.map((r) => '<div class="kv"><span>' + r[0] + "</span><span>" + r[1] + "</span></div>").join("") + "</div>";
@@ -880,7 +881,7 @@
       "<h3>お気に入り</h3><p>予想タブの各試合の右上にある「♡」を押すと「♥」になり、お気に入りタブにその試合だけが集まります。お気に入りタブでも本ハンデの入力や「買った」の記録ができます。もう一度押すと外れます。</p>" +
       "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。入れると、そのラインで判定（出し/バック）と★を計算し直し、右上の札に「本」が付きます。推定ハンデのときから「出し★2 → バック★4に変わりました」「★2→★3に上がりました」のように、どう変わったかも表示します（ホームの本命で本ハンデが公正より2段（4分）以上重いと逆条件⑤が加わる、ラインが1〜1.9・2以上に入ると①が加わる、など）。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
       "<h3>期待値について</h3><p>カード内の「期待値」は、勝ち分から10%控除（払戻 <b>" + st.payout + "倍</b>、4割勝ちなら+0.36）として計算しています（★評価には使っていません）。</p>" +
-      "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + "<br>欠場情報：" + esc(s.injuries || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
+      "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + (s.espn_other ? "<br>CL・ELの5大リーグ以外のクラブの国内日程：" + esc(s.espn_other) : "") + "<br>欠場情報：" + esc(s.injuries || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
       "<h3>注意</h3><p>個人のミス・退場など予測できない出来事は織り込めません。欠場やターンオーバーはオッズに反映されますが、細かい情報はカードの「コピー」からClaudeに深掘りを頼むと確実です。</p>";
     const sw = $("#swipeSet");
     if (sw) sw.addEventListener("change", () => { LS.set("sy:swipe", sw.checked); toast(sw.checked ? "スワイプで切り替えます" : "スワイプでの切り替えをオフにしました"); });
