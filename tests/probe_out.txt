@@ -1,18 +1,61 @@
-ger.1 [('132', ['Bayern Munich', 'Bayern', 'Bayern Munich', 'Bayern Munich'])]
-   132  season {"year": 2026, "type": 14358, "name": "2026-27 German Bundesliga", "displayName": "2026-27 German Bundesliga", "half": 1 req null events 0
-   132 ?season=2026 season {"year": 2026, "type": 14358, "name": "2026-27 German Bundesliga", "displayName": "2026-27 German Bundesliga", "half": 1 req {"year": 2026, "type": 14358, "name": "2026-27 German Bundesliga", "displayName": "2026-27 German Bundesliga"} events 27
-      2026-12-04T19:30Z {"id": "720", "alternateId": "10", "name": "German Bundesliga", "abbreviation": "Bundesliga", "shortName": "Bundesliga", "midsizeName": "GER.1", "slug": "ger.1", "isTournament": false} True [('132', 'Bayern Munich'), ('3307', 'SC Paderborn 07')]
-      2026-12-01T19:45Z {"id": "3954", "alternateId": "2061", "name": "German Cup", "abbreviation": "German Cup", "shortName": "German Cup", "midsizeName": "GER.DFB_POKAL", "slug": "ger.dfb_pokal", "isTournament": true} True [('132', 'Bayern Munich'), ('129', 'Hertha Berlin')]
-   132 ?season=2025 season {"year": 2026, "type": 14358, "name": "2026-27 German Bundesliga", "displayName": "2026-27 German Bundesliga", "half": 1 req {"year": 2025, "type": 13471, "name": "Final", "displayName": "2025-26 German Cup"} events 64
-      2026-05-23T18:00Z {"id": "3954", "alternateId": "2061", "name": "German Cup", "abbreviation": "German Cup", "shortName": "German Cup", "midsizeName": "GER.DFB_POKAL", "slug": "ger.dfb_pokal", "isTournament": true} True [('132', 'Bayern Munich'), ('134', 'VfB Stuttgart')]
-      2026-05-16T13:30Z {"id": "720", "alternateId": "10", "name": "German Bundesliga", "abbreviation": "Bundesliga", "shortName": "Bundesliga", "midsizeName": "GER.1", "slug": "ger.1", "isTournament": false} True [('132', 'Bayern Munich'), ('122', 'FC Cologne')]
-   parsed 0
-nor.1 [('510', ['Viking FK', 'Viking FK', 'Viking FK', 'Viking FK'])]
-   510  season {"year": 2026, "type": 13943, "name": "2026 Eliteserien", "displayName": "2026 Norwegian Eliteserien", "half": 1} req null events 0
-   510 ?season=2026 season {"year": 2026, "type": 13943, "name": "2026 Eliteserien", "displayName": "2026 Norwegian Eliteserien", "half": 1} req {"year": 2026, "type": 13943, "name": "2026 Eliteserien", "displayName": "2026 Norwegian Eliteserien"} events 36
-      2026-12-04T18:00Z {"id": "3960", "alternateId": "13", "name": "Norwegian Eliteserien", "abbreviation": "Norwegian Eliteserien", "shortName": "Norwegian Eliteserien", "midsizeName": "NOR.1", "slug": "nor.1", "isTourname True [('2715', 'Molde'), ('510', 'Viking FK')]
-      2026-11-29T18:15Z {"id": "3960", "alternateId": "13", "name": "Norwegian Eliteserien", "abbreviation": "Norwegian Eliteserien", "shortName": "Norwegian Eliteserien", "midsizeName": "NOR.1", "slug": "nor.1", "isTourname True [('510', 'Viking FK'), ('2791', 'Vålerenga')]
-   510 ?season=2025 season {"year": 2026, "type": 13943, "name": "2026 Eliteserien", "displayName": "2026 Norwegian Eliteserien", "half": 1} req {"year": 2025, "type": 13145, "name": "2025 Eliteserien", "displayName": "2025 Norwegian Eliteserien"} events 34
-      2025-11-30T16:00Z {"id": "3960", "alternateId": "13", "name": "Norwegian Eliteserien", "abbreviation": "Norwegian Eliteserien", "shortName": "Norwegian Eliteserien", "midsizeName": "NOR.1", "slug": "nor.1", "isTourname True [('510', 'Viking FK'), ('2791', 'Vålerenga')]
-      2025-11-23T18:15Z {"id": "3960", "alternateId": "13", "name": "Norwegian Eliteserien", "abbreviation": "Norwegian Eliteserien", "shortName": "Norwegian Eliteserien", "midsizeName": "NOR.1", "slug": "nor.1", "isTourname True [('3039', 'Fredrikstad'), ('510', 'Viking FK')]
-   parsed 0
+Club Brugge 18
+    2026-11-04T20:00 CL A 2 - 1 PSV Eindhoven 
+    2026-11-08T12:30 ベルギー1部 H 1 - 1 Anderlecht 
+    2026-11-21T19:45 ベルギー1部 A 5 - 1 KV Mechelen 
+    2026-11-25T20:00 CL H 0 - 3 Liverpool 
+    2026-11-29T17:30 ベルギー1部 A 1 - 3 Standard Liege 
+Napoli 19
+    2026-11-08T11:30 セリエA H 1 - 1 Lazio 
+    2026-11-21T19:45 セリエA H 1 - 0 Torino 
+    2026-11-24T20:00 CL A 2 - 2 Manchester City 
+    2026-11-29T14:00 セリエA A 0 - 0 Sassuolo 
+    2026-12-05T19:45 セリエA H 0 - 1 Lecce 
+Viking FK 36
+    2026-11-08T16:00 ノルウェー1部 H 5 - 1 KFUM Oslo 
+    2026-11-21T13:00 ノルウェー1部 A 2 - 3 Tromso 
+    2026-11-25T20:00 CL A 0 - 2 Atlético Madrid 
+    2026-11-29T18:15 ノルウェー1部 H 7 - 2 Vålerenga 
+    2026-12-04T18:00 ノルウェー1部 A 5 - 3 Molde 
+Bayern Munich 21
+    2026-11-20T19:30 ブンデス H 1 - 1 FC Cologne 
+    2026-11-25T20:00 CL A 1 - 2 Lille 
+    2026-11-28T14:30 ブンデス A 0 - 0 Hamburg SV 
+    2026-12-01T19:45 DFBポカール H 6 - 1 Hertha Berlin 
+    2026-12-04T19:30 ブンデス H 1 - 0 SC Paderborn 07 
+Barcelona 21
+    2026-11-22T13:00 ラ・リーガ H 3 - 2 Villarreal 
+    2026-11-25T17:45 CL A 4 - 1 Sabah FK 
+    2026-11-29T15:15 ラ・リーガ A 5 - 1 Deportivo 
+    2026-12-02T20:30 ラ・リーガ H 2 - 1 Atlético Madrid 
+    2026-12-05T20:00 ラ・リーガ H 4 - 1 Celta Vigo 
+Manchester City 22
+    2026-11-21T12:30 プレミア H 1 - 1 Fulham 
+    2026-11-24T20:00 CL H 2 - 2 Napoli 
+    2026-11-29T16:30 プレミア A 2 - 2 Arsenal 
+    2026-12-02T19:30 プレミア H 2 - 0 Leeds United 
+    2026-12-05T20:00 プレミア A 1 - 1 Brentford 
+Villarreal 22
+    2026-11-22T13:00 ラ・リーガ A 2 - 3 Barcelona 
+    2026-11-25T17:45 CL A 1 - 0 Slavia Prague 
+    2026-11-29T17:30 ラ・リーガ A 2 - 1 Celta Vigo 
+    2026-12-02T20:00 国王杯 A 2 - 1 Sestao 
+    2026-12-05T17:30 ラ・リーガ H 3 - 1 Real Sociedad 
+RB Leipzig 20
+    2026-11-21T14:30 ブンデス A 5 - 1 1. FC Union Berlin 
+    2026-11-24T20:00 CL H 3 - 1 Lens 
+    2026-11-29T14:30 ブンデス A 2 - 2 SC Freiburg 
+    2026-12-02T17:00 DFBポカール A 5 - 4 Bayer Leverkusen 
+    2026-12-05T14:30 ブンデス H 1 - 3 Mainz 
+Aston Villa 22
+    2026-11-21T15:00 プレミア H 0 - 0 Sunderland 
+    2026-11-24T17:45 CL A 0 - 1 Galatasaray 
+    2026-11-28T17:30 プレミア A 2 - 2 Ipswich Town 
+    2026-12-02T20:15 プレミア H 2 - 1 Everton 
+    2026-12-05T15:00 プレミア H 3 - 3 Crystal Palace 
+AS Roma 19
+    2026-11-07T19:45 セリエA H 3 - 0 Sassuolo 
+    2026-11-21T17:00 セリエA A 5 - 1 Parma 
+    2026-11-25T20:00 CL A 2 - 2 Paris Saint-Germain 
+    2026-11-29T17:00 セリエA H 4 - 0 Monza 
+    2026-12-04T19:45 セリエA A 0 - 1 Bologna 
+Slavia Praha None
