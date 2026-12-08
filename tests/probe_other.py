@@ -1,5 +1,5 @@
 import sys, io
-sys.path.insert(0, "scripts")
+sys.path.insert(0, "scripts"); sys.path.insert(0, "tests/probe_src")
 import update as u
 from config import OTHER_LEAGUES, LEAGUES
 out = io.StringIO()
