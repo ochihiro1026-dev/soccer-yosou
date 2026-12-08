@@ -478,7 +478,7 @@ def main():
         "settings": {"strict_bump": STRICT_BUMP, "payout": PAYOUT_RATE, "back_heavy": BACK_HEAVY},
         "status": {"odds": src.status["odds"], "football_data": src.status["football_data"],
                    "odds_remaining": src.status["odds_remaining"], "ai": ai_status, "espn": src.status["espn"],
-                   "espn_detail": src.status.get("espn_detail"), "espn_other": src.status.get("espn_other"),
+                   "espn_detail": src.status.get("espn_detail"), "espn_other": src.status.get("espn_other"), "espn_form": src.status.get("espn_form"),
                    "injuries": injuries.status["state"], "af_remaining": injuries.status["remaining"],
                    "warnings": src.status["warnings"][:10]},
         "matches": matches,
