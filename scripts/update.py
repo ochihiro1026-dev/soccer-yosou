@@ -130,9 +130,10 @@ def team_block(name_en, fd_team, tables, forms, cal, kickoff, venue, cl_ids):
         form_list = []
         for r in past[-5:]:
             j = r["when"].astimezone(timezone.utc)
-            form_list.append({"r": "W" if r["gf"] > r["ga"] else "L" if r["gf"] < r["ga"] else "D", "d": f"{j.month}/{j.day}",
+            form_list.append({"r": _wdl(r), "d": f"{j.month}/{j.day}",
                               "c": r["label"], "s": f"{r['gf']}-{r['ga']}" + ("（PK）" if r.get("pso") else ""),
                               "o": teams_ja.display(r["opp"])[0] if r.get("opp") else "", "h": r["home"]})
+    form_lg, form_eu = split_form(rows if rows else [], kickoff, tid)
     rest, nxt, prev_info, next_info = an.rest_days(cal, tid, kickoff) if tid is not None else (None, None, None, None)
     rest_note = None
     if tid in UNCOVERED:  # 国内リーグの日程が取れない国のクラブ：欧州戦どうしの間隔は実際の休養ではないので出さない
@@ -146,7 +147,8 @@ def team_block(name_en, fd_team, tables, forms, cal, kickoff, venue, cl_ids):
         "l": (tab or {}).get("l"), "gf": (tab or {}).get("gf"), "ga": (tab or {}).get("ga"),
         "venue_rec": vrec, "venue": vlabel, "stats": [round(stats[0], 2), round(stats[1], 2)] if stats else None,
         "form": [x["r"] for x in form_list] if form_list else (forms.get(tid, []) if tid is not None else []),
-        "form_comp": forms.get(tid, []) if tid is not None else [], "form_list": form_list or None, "rest": rest, "next_gap": nxt,
+        "form_comp": forms.get(tid, []) if tid is not None else [], "form_list": form_list or None,
+        "form_lg": form_lg, "form_eu": form_eu, "rest": rest, "next_gap": nxt,
         "prev_match": prev_info, "next_match": next_info,
         "in_cl": tid in cl_ids if tid is not None else False, "rest_note": rest_note,
     }
@@ -311,6 +313,7 @@ def main():
                 continue
             fd_matches[code] = (src.fd_matches(fd_key, code) or {}).get("matches", [])
             fd_forms[code] = an.league_form(fd_matches[code])
+            FD_FORMS[code] = fd_forms[code]
         top_key2team = {}
         for code, ms in fd_matches.items():
             if code == "CL":
@@ -491,6 +494,37 @@ def main():
 
 UNCOVERED = set()  # 国内の日程が取れないクラブ（休養は「不明」にする）
 RESULTS = {}  # Odds API のチーム名 -> 今季の全大会の結果（ESPN のチーム日程。親善試合は除く）
+FD_FORMS = {}  # football-data の大会コード -> {team_id: 直近5試合}（ESPN が取れないときの予備）
+BIG5_CODES = ("PL", "PD", "SA", "BL1", "FL1")
+
+
+def _wdl(r):
+    return "W" if r["gf"] > r["ga"] else "L" if r["gf"] < r["ga"] else "D"
+
+
+def _euro_name(slug):
+    s = slug or ""
+    return "ECL" if s.startswith("uefa.europa.conf") else "EL" if s.startswith("uefa.europa") else "CL" if s.startswith("uefa.champions") else "欧州"
+
+
+def split_form(rows, kickoff, tid):
+    """リーグ戦と欧州カップ戦それぞれの直近5試合 ({"c": 大会名, "f": ['W', ...]}, 同じ)。無ければ None。"""
+    lg_slugs = {ESPN_SLUG[lg[0]] for lg in LEAGUES if lg[1] in BIG5_CODES} | {x[0] for x in OTHER_LEAGUES}
+    past = [r for r in rows if (kickoff - r["when"]).total_seconds() > 3 * 3600]
+    lr = [r for r in past if r["slug"] in lg_slugs][-5:]
+    er = [r for r in past if (r["slug"] or "").startswith("uefa.") and "super" not in r["slug"]][-5:]
+    form_lg = {"c": lr[-1]["label"], "f": [_wdl(r) for r in lr]} if lr else None
+    names = {_euro_name(r["slug"]) for r in er}
+    form_eu = {"c": names.pop() if len(names) == 1 else "欧州", "f": [_wdl(r) for r in er]} if er else None
+    # ESPN が取れないクラブは football-data（5大リーグ・CL）で補う
+    if tid is not None and form_lg is None:
+        for lg in LEAGUES:
+            if lg[1] in BIG5_CODES and FD_FORMS.get(lg[3], {}).get(tid):
+                form_lg = {"c": lg[2], "f": FD_FORMS[lg[3]][tid]}
+                break
+    if tid is not None and form_eu is None and FD_FORMS.get("CL", {}).get(tid):
+        form_eu = {"c": "CL", "f": FD_FORMS["CL"][tid]}
+    return form_lg, form_eu
 
 
 def slug_labels():
