@@ -361,7 +361,7 @@ def main():
                     if code2slug.get(cup[3]):
                         want.setdefault(nm, [code2slug[cup[3]]])
     try:
-        build_results(want)
+        build_results(want, now)
     except Exception as e:  # noqa: BLE001  取れなくても予想は出す（その大会だけの直近5試合になる）
         print(f"[WARN] 全大会の結果: {e}")
     cl_ids = {t for m in fd_matches.get("CL", []) for t in ((m.get("homeTeam") or {}).get("id"), (m.get("awayTeam") or {}).get("id")) if t}
@@ -507,7 +507,10 @@ def slug_labels():
     return lab
 
 
-def build_results(want):
+CAL_YEAR_SLUGS = {"nor.1", "swe.1", "irl.1", "nir.1"}  # 春秋制（1月〜12月が1シーズン）のリーグ
+
+
+def build_results(want, now):
     """want: {Odds API のチーム名: [探すリーグの ESPN slug, ...]}。ESPN のチーム日程から今季の全大会の結果を RESULTS に入れる。"""
     RESULTS.clear()
     if not want:
@@ -516,6 +519,7 @@ def build_results(want):
     slugs = sorted({s_ for v in want.values() for s_ in v})
     with ThreadPoolExecutor(max_workers=8) as ex:
         idx = dict(zip(slugs, ex.map(src.espn_team_index, slugs)))
+    seasons = {}
     ids = {}
     for nm, scope in want.items():
         best, best_s = None, 0.0
@@ -524,12 +528,15 @@ def build_results(want):
                 sc = max((teams_ja.similarity(nm, x) for x in names), default=0.0)
                 sc += 0.01 * any(teams_ja.norm(x) == teams_ja.norm(nm) for x in names)
                 if sc > best_s:
-                    best, best_s = eid, sc
+                    best, best_s = (eid, s_), sc
         if best and best_s >= 0.85:
-            ids[nm] = best
+            ids[nm] = best[0]
+            # ESPN の season：秋春制は開幕の年。春秋制のリーグは年明け〜開幕前に前の年のシーズンも見る
+            y = now.year if now.month >= 7 else now.year - 1
+            seasons[best[0]] = (y,) if best[1] not in CAL_YEAR_SLUGS or now.month >= 7 else (now.year - 1, now.year)
     uniq = sorted(set(ids.values()))
     with ThreadPoolExecutor(max_workers=8) as ex:
-        got = dict(zip(uniq, ex.map(src.espn_team_results, uniq)))
+        got = dict(zip(uniq, ex.map(lambda e: src.espn_team_results(e, seasons[e]), uniq)))
     labels = slug_labels()
     for nm, eid in ids.items():
         rows = got.get(eid)

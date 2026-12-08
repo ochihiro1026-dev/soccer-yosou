@@ -252,23 +252,32 @@ def _sv(v):
 _NOT_COMPETITIVE = ("friendly", "gamper", "trofeo", "emirates", "audi cup", "champions tour")
 
 
-def espn_team_results(team_id):
-    """そのクラブの今季の全大会の結果（親善試合は除く）。[{when, slug, league, home, gf, ga, opp, pso}]。取れなければ None。"""
-    body = None
+def _team_sched(team_id, season):
     if MOCK_DIR:
-        body = _mock(f"espn_sched_{team_id}.json")
-    else:
-        for _ in range(2):
-            try:
-                body, _h = _get(f"{ESPN_BASE}/all/teams/{team_id}/schedule", timeout=20)
-                break
-            except Exception as e:  # noqa: BLE001
-                print(f"[WARN] ESPN チーム日程 {team_id}: {e}")
-                time.sleep(1.5)
-    if not body:
+        return _mock(f"espn_sched_{team_id}.json")
+    for i in range(2):
+        try:
+            # season を付けないと 0 試合で返ることがある
+            body, _h = _get(f"{ESPN_BASE}/all/teams/{team_id}/schedule?season={season}", timeout=20)
+            return body
+        except Exception as e:  # noqa: BLE001
+            if i:
+                print(f"[WARN] ESPN チーム日程 {team_id} {season}: {e}")
+            time.sleep(1.5)
+    return None
+
+
+def espn_team_results(team_id, seasons=(None,)):
+    """そのクラブの全大会の結果（親善試合は除く）。seasons: ESPN の season（年）。
+    [{when, slug, league, home, gf, ga, opp, pso}]。取れなければ None。"""
+    bodies = [b for b in (_team_sched(team_id, s) for s in seasons) if b]
+    if not bodies:
         return None
-    out = []
-    for e in body.get("events", []) or []:
+    out, seen = [], set()
+    for e in (e for b in bodies for e in (b.get("events", []) or [])):
+        if e.get("id") in seen and e.get("id") is not None:
+            continue
+        seen.add(e.get("id"))
         c = (e.get("competitions") or [{}])[0]
         st = ((c.get("status") or e.get("status") or {}).get("type")) or {}
         if not st.get("completed"):
