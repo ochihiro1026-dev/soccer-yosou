@@ -3,6 +3,7 @@ MOCK_DIR を指定するとネットに出ず、そのフォルダの JSON を�
 """
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -198,25 +199,110 @@ def _calendar_days(body):
     return days or None
 
 
-def espn_teams(slug):
-    """そのリーグの所属クラブ名の一覧（[[displayName, shortDisplayName, name, location], ...]）。取れなければ None。"""
-    if MOCK_DIR:
-        body = _mock(f"espn_teams_{slug}.json")
-    else:
-        try:
-            req = urllib.request.Request(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams", headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                body = json.loads(r.read().decode("utf-8"))
-        except Exception:  # noqa: BLE001
-            return None
+_TEAMS_BODY = {}
+
+
+def _espn_teams_rows(slug):
+    if slug not in _TEAMS_BODY:
+        if MOCK_DIR:
+            body = _mock(f"espn_teams_{slug}.json")
+        else:
+            body = None
+            for _ in range(2):
+                try:
+                    body, _h = _get(f"{ESPN_BASE}/{slug}/teams", timeout=20)
+                    break
+                except Exception:  # noqa: BLE001
+                    time.sleep(1.5)
+        _TEAMS_BODY[slug] = body
+    body = _TEAMS_BODY[slug]
     if not body:
         return None
-    out = []
+    rows = []
     for sp in body.get("sports", []) or []:
         for lg in sp.get("leagues", []) or []:
             for t in lg.get("teams", []) or []:
-                t = t.get("team") or t
-                out.append([t.get("displayName"), t.get("shortDisplayName"), t.get("name"), t.get("location")])
+                rows.append(t.get("team") or t)
+    return rows
+
+
+def espn_teams(slug):
+    """そのリーグの所属クラブ名の一覧（[[displayName, shortDisplayName, name, location], ...]）。取れなければ None。"""
+    rows = _espn_teams_rows(slug)
+    if rows is None:
+        return None
+    return [[t.get("displayName"), t.get("shortDisplayName"), t.get("name"), t.get("location")] for t in rows]
+
+
+def espn_team_index(slug):
+    """そのリーグのクラブの ESPN ID と名前 [(id, [名前...]), ...]。取れなければ None。"""
+    rows = _espn_teams_rows(slug)
+    if rows is None:
+        return None
+    return [(str(t["id"]), [x for x in (t.get("displayName"), t.get("shortDisplayName"), t.get("name"), t.get("location")) if x])
+            for t in rows if t.get("id") is not None]
+
+
+def _sv(v):
+    if isinstance(v, dict):
+        v = v.get("value", v.get("displayValue"))
+    return int(float(v))
+
+
+_NOT_COMPETITIVE = ("friendly", "gamper", "trofeo", "emirates", "audi cup", "champions tour")
+
+
+def _team_sched(team_id, season):
+    if MOCK_DIR:
+        return _mock(f"espn_sched_{team_id}.json")
+    for i in range(2):
+        try:
+            # season を付けないと 0 試合で返ることがある
+            body, _h = _get(f"{ESPN_BASE}/all/teams/{team_id}/schedule?season={season}", timeout=20)
+            return body
+        except Exception as e:  # noqa: BLE001
+            if i:
+                print(f"[WARN] ESPN チーム日程 {team_id} {season}: {e}")
+            time.sleep(1.5)
+    return None
+
+
+def espn_team_results(team_id, seasons=(None,)):
+    """そのクラブの全大会の結果（親善試合は除く）。seasons: ESPN の season（年）。
+    [{when, slug, league, home, gf, ga, opp, pso}]。取れなければ None。"""
+    bodies = [b for b in (_team_sched(team_id, s) for s in seasons) if b]
+    if not bodies:
+        return None
+    out, seen = [], set()
+    for e in (e for b in bodies for e in (b.get("events", []) or [])):
+        if e.get("id") in seen and e.get("id") is not None:
+            continue
+        seen.add(e.get("id"))
+        c = (e.get("competitions") or [{}])[0]
+        st = ((c.get("status") or e.get("status") or {}).get("type")) or {}
+        if not st.get("completed"):
+            continue
+        lg = e.get("league") or {}
+        slug = lg.get("slug") or ""
+        if not slug:
+            m = re.search(r"/leagues/([^/]+)/events/", json.dumps(c))
+            slug = m.group(1) if m else ""
+        lname = lg.get("name") or lg.get("abbreviation") or slug
+        if any(w in (slug + " " + lname).lower() for w in _NOT_COMPETITIVE):
+            continue
+        cs = c.get("competitors") or []
+        me = next((x for x in cs if str((x.get("team") or {}).get("id")) == str(team_id)), None)
+        op = next((x for x in cs if x is not me), None)
+        if me is None or op is None:
+            continue
+        try:
+            gf, ga = _sv(me.get("score")), _sv(op.get("score"))
+            when = e.get("date") or c.get("date")
+        except (TypeError, ValueError):
+            continue
+        sc = me.get("score") if isinstance(me.get("score"), dict) else {}
+        out.append({"when": when, "slug": slug, "league": lname, "home": me.get("homeAway") == "home", "gf": gf, "ga": ga,
+                    "opp": (op.get("team") or {}).get("displayName") or "", "pso": sc.get("shootoutScore") is not None})
     return out
 
 

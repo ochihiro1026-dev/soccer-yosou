@@ -119,6 +119,20 @@ def team_block(name_en, fd_team, tables, forms, cal, kickoff, venue, cl_ids):
     tid = fd_team.get("id")
     tab = tables.get(tid) if tid is not None else None
     stats, vlabel = an.venue_pg(tab, venue)
+    # 今季の全大会の結果（ESPN のチーム日程）：直近5試合を全大会で出し、休養の計算にも足す（取れない大会の試合を拾う）
+    rows = RESULTS.get(name_en) if tid not in UNCOVERED else None
+    form_list = None
+    if rows:
+        past = [r for r in rows if (kickoff - r["when"]).total_seconds() > 3 * 3600]
+        if tid is not None:
+            for r in past[-12:]:
+                an.add_to_calendar(cal, tid, r["when"], r["label"])
+        form_list = []
+        for r in past[-5:]:
+            j = r["when"].astimezone(timezone.utc)
+            form_list.append({"r": "W" if r["gf"] > r["ga"] else "L" if r["gf"] < r["ga"] else "D", "d": f"{j.month}/{j.day}",
+                              "c": r["label"], "s": f"{r['gf']}-{r['ga']}" + ("（PK）" if r.get("pso") else ""),
+                              "o": teams_ja.display(r["opp"])[0] if r.get("opp") else "", "h": r["home"]})
     rest, nxt, prev_info, next_info = an.rest_days(cal, tid, kickoff) if tid is not None else (None, None, None, None)
     rest_note = None
     if tid in UNCOVERED:  # 国内リーグの日程が取れない国のクラブ：欧州戦どうしの間隔は実際の休養ではないので出さない
@@ -131,7 +145,8 @@ def team_block(name_en, fd_team, tables, forms, cal, kickoff, venue, cl_ids):
         "played": (tab or {}).get("played"), "w": (tab or {}).get("w"), "d": (tab or {}).get("d"),
         "l": (tab or {}).get("l"), "gf": (tab or {}).get("gf"), "ga": (tab or {}).get("ga"),
         "venue_rec": vrec, "venue": vlabel, "stats": [round(stats[0], 2), round(stats[1], 2)] if stats else None,
-        "form": forms.get(tid, []) if tid is not None else [], "rest": rest, "next_gap": nxt,
+        "form": [x["r"] for x in form_list] if form_list else (forms.get(tid, []) if tid is not None else []),
+        "form_comp": forms.get(tid, []) if tid is not None else [], "form_list": form_list or None, "rest": rest, "next_gap": nxt,
         "prev_match": prev_info, "next_match": next_info,
         "in_cl": tid in cl_ids if tid is not None else False, "rest_note": rest_note,
     }
@@ -329,6 +344,26 @@ def main():
     add_cup_dates(cal, all_fd, now, {k: tid for tid, (nm, t) in others.items() for k in team_keys(nm, t.get("name"))})
     UNCOVERED.clear()
     UNCOVERED.update(add_other_domestic(cal, others, now))
+    # 今日の試合のクラブの今季の全大会の結果（直近5試合・休養用）
+    big5_slugs = [ESPN_SLUG[lg[0]] for lg in LEAGUES if lg[1] in ("PL", "PD", "SA", "BL1", "FL1")]
+    code2slug = {lg[3]: ESPN_SLUG[lg[0]] for lg in LEAGUES if lg[1] in ("PL", "PD", "SA", "BL1", "FL1")}
+    want = {}
+    for lg in active:
+        scope = big5_slugs + [x[0] for x in OTHER_LEAGUES] if lg[1] in ("CL", "EL") else [ESPN_SLUG.get(lg[0])]
+        for ev in league_events.get(lg[0], []) or []:
+            if start <= iso(ev["commence_time"]) < end:
+                for nm in (ev.get("home_team"), ev.get("away_team")):
+                    want.setdefault(nm, [s_ for s_ in scope if s_])
+    for cup in active_cups:
+        for ev in cup_events.get(cup[0], []) or []:
+            if start <= iso(ev["commence_time"]) < end:
+                for nm in (ev.get("home_team"), ev.get("away_team")):
+                    if code2slug.get(cup[3]):
+                        want.setdefault(nm, [code2slug[cup[3]]])
+    try:
+        build_results(want, now)
+    except Exception as e:  # noqa: BLE001  取れなくても予想は出す（その大会だけの直近5試合になる）
+        print(f"[WARN] 全大会の結果: {e}")
     cl_ids = {t for m in fd_matches.get("CL", []) for t in ((m.get("homeTeam") or {}).get("id"), (m.get("awayTeam") or {}).get("id")) if t}
 
     # 3) オッズ → 分析
@@ -455,6 +490,69 @@ def main():
 
 
 UNCOVERED = set()  # 国内の日程が取れないクラブ（休養は「不明」にする）
+RESULTS = {}  # Odds API のチーム名 -> 今季の全大会の結果（ESPN のチーム日程。親善試合は除く）
+
+
+def slug_labels():
+    lab = {"uefa.super_cup": "UEFAスーパー杯", "fifa.cwc": "クラブW杯", "uefa.champions_qual": "CL予選",
+           "uefa.europa_qual": "EL予選", "uefa.europa.conf_qual": "ECL予選", "fra.super_cup": "フランス・スーパー杯",
+           "ger.super_cup": "ドイツ・スーパー杯", "eng.charity": "コミュニティ・シールド"}
+    for lg in LEAGUES + CUP_LEAGUES:
+        if ESPN_SLUG.get(lg[0]):
+            lab[ESPN_SLUG[lg[0]]] = lg[2]
+    for s_, l_ in CUPS:
+        lab[s_] = l_
+    for s_, l_, _c in OTHER_LEAGUES + OTHER_CUPS:
+        lab[s_] = l_
+    return lab
+
+
+CAL_YEAR_SLUGS = {"nor.1", "swe.1", "irl.1", "nir.1"}  # 春秋制（1月〜12月が1シーズン）のリーグ
+
+
+def build_results(want, now):
+    """want: {Odds API のチーム名: [探すリーグの ESPN slug, ...]}。ESPN のチーム日程から今季の全大会の結果を RESULTS に入れる。"""
+    RESULTS.clear()
+    if not want:
+        return
+    from concurrent.futures import ThreadPoolExecutor
+    slugs = sorted({s_ for v in want.values() for s_ in v})
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        idx = dict(zip(slugs, ex.map(src.espn_team_index, slugs)))
+    seasons = {}
+    ids = {}
+    for nm, scope in want.items():
+        best, best_s = None, 0.0
+        for s_ in scope:
+            for eid, names in idx.get(s_) or []:
+                sc = max((teams_ja.similarity(nm, x) for x in names), default=0.0)
+                sc += 0.01 * any(teams_ja.norm(x) == teams_ja.norm(nm) for x in names)
+                if sc > best_s:
+                    best, best_s = (eid, s_), sc
+        if best and best_s >= 0.85:
+            ids[nm] = best[0]
+            # ESPN の season：秋春制は開幕の年。春秋制のリーグは年明け〜開幕前に前の年のシーズンも見る
+            y = now.year if now.month >= 7 else now.year - 1
+            seasons[best[0]] = (y,) if best[1] not in CAL_YEAR_SLUGS or now.month >= 7 else (now.year - 1, now.year)
+    uniq = sorted(set(ids.values()))
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        got = dict(zip(uniq, ex.map(lambda e: src.espn_team_results(e, seasons[e]), uniq)))
+    labels = slug_labels()
+    for nm, eid in ids.items():
+        rows = got.get(eid)
+        if rows is None:
+            continue
+        out = []
+        for r in rows:
+            try:
+                out.append({**r, "when": iso(r["when"]), "label": labels.get(r["slug"], r["league"])})
+            except Exception:  # noqa: BLE001
+                continue
+        out.sort(key=lambda r: r["when"])
+        RESULTS[nm] = out
+    src.status["espn_form"] = f"{len(RESULTS)}/{len(want)}クラブの全大会の結果"
+    miss = [nm for nm in want if nm not in RESULTS]
+    print(f"[INFO] 全大会の結果: {src.status['espn_form']} 取れず: {miss[:12]}")
 
 
 def build_euro_teams(all_fd, top_key2team, league_events, fd_matches=None):

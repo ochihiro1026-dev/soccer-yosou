@@ -35,6 +35,7 @@
   const sYen = (n) => (Math.round(n) > 0 ? "+" : Math.round(n) < 0 ? "-" : "±") + yen(n);
   const cls = (n) => (Math.round(n) > 0 ? "win" : Math.round(n) < 0 ? "lose" : "push");
   const LEAGUE_ORDER = ["PL", "PD", "SA", "BL1", "FL1", "CL", "EL", "FAC", "EFLC", "CDR", "CI", "DFB"];
+  const CUP_CODES = ["FAC", "EFLC", "CDR", "CI", "DFB"];
 
   function toast(msg) {
     const t = $("#toast"); t.textContent = msg; t.classList.add("on");
@@ -98,9 +99,22 @@
     return '<span class="form">' + f.map((x) => '<span class="' + x + '">' + ja[x] + "</span>").join("") + "</span>";
   }
 
-  function teamDetail(t, venueName) {
+  function formListHTML(t, compName) {
+    const L = t.form_list || [];
+    if (!L.length) return "";
+    const ja = { W: "勝", D: "分", L: "負" };
+    const items = L.slice().reverse().map((x) => '<div class="fi"><span class="form"><span class="' + x.r + '">' + ja[x.r] + "</span></span> " +
+      esc(x.s) + " " + esc(x.o) + "<small>（" + (x.h ? "H" : "A") + "）</small><br><small>" + esc(x.d) + " " + esc(x.c) + "</small></div>").join("");
+    const comp = t.form_comp && t.form_comp.length && t.form_comp.join("") !== (t.form || []).join("") ?
+      '<div class="fi"><small>' + esc(compName) + "だけ：</small>" + formHTML(t.form_comp) + "</div>" : "";
+    return '<details class="fl"><summary>直近5試合の内訳</summary>' + items + comp + "</details>";
+  }
+
+  function teamDetail(t, venueName, lg) {
     const rows = [];
-    if (t.rank) rows.push(["順位", t.rank + "位（" + t.n + "チーム中）"]);
+    const compName = lg === "CL" || lg === "EL" ? lg : "リーグ戦";
+    const rankLabel = lg === "CL" || lg === "EL" ? lg + "順位" : CUP_CODES.indexOf(lg) >= 0 ? "リーグ順位" : "順位";
+    if (t.rank) rows.push([rankLabel, t.rank + "位（" + t.n + "チーム中）"]);
     if (t.pts != null) rows.push(["勝点", t.pts + "（" + t.played + "試合）"]);
     if (t.played != null) rows.push(["成績", t.w + "勝" + t.d + "分" + t.l + "敗"]);
     if (t.gf != null) rows.push(["得失点", t.gf + " / " + t.ga]);
@@ -109,12 +123,12 @@
       rows.push([venueName, v.w + "勝" + v.d + "分" + v.l + "敗 " + v.gf + "-" + v.ga]);
     }
     if (t.stats) rows.push(["平均得失", t.stats[0].toFixed(2) + " / " + t.stats[1].toFixed(2) + (t.venue && t.venue !== venueName ? "<br><small>" + esc(t.venue) + "の平均</small>" : "")]);
-    rows.push(["直近5", formHTML(t.form)]);
+    rows.push(["直近5", formHTML(t.form) + (t.form_list && t.form_list.length ? "<br><small>全大会・右が最新</small>" : (t.form && t.form.length ? "<br><small>" + esc(compName) + "・右が最新</small>" : ""))]);
     if (t.rest != null) rows.push(["休養", "中" + Math.max(0, t.rest - 1) + "日" + (t.prev_match ? "<br><small>前 " + esc(t.prev_match.date) + " " + esc(t.prev_match.comp) + "</small>" : "")]);
     else if (t.rest_note) rows.push(["休養", "不明<br><small>" + esc(t.rest_note) + "</small>"]);
     if (t.next_gap != null) rows.push(["次戦", t.next_gap + "日後" + (t.next_match ? "<br><small>" + esc(t.next_match.date) + " " + esc(t.next_match.comp) + "</small>" : "")]);
     if (!t.rank && !t.stats) rows.push(["データ", '<span class="muted">取得できず</span>']);
-    return "<div><h5>" + esc(t.name_ja) + "</h5>" + rows.map((r) => '<div class="kv"><span>' + r[0] + "</span><span>" + r[1] + "</span></div>").join("") + "</div>";
+    return "<div><h5>" + esc(t.name_ja) + "</h5>" + rows.map((r) => '<div class="kv"><span>' + r[0] + "</span><span>" + r[1] + "</span></div>").join("") + formListHTML(t, compName) + "</div>";
   }
 
   function aiHTML(ai) {
@@ -278,7 +292,7 @@
       (r.reasons.length ? '<ul class="reasons">' + r.reasons.slice(0, 5).map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "") +
       (tags ? '<div class="tags">' + tags + "</div>" : "") +
       "<details><summary>" + (m.absences ? "データ・欠場・大勝チェック" : "データ・大勝チェック") + "</summary><div class=\"dbody\">" +
-      '<div class="teams2">' + teamDetail(m.home, "ホーム") + teamDetail(m.away, "アウェイ") + "</div>" +
+      '<div class="teams2">' + teamDetail(m.home, "ホーム", m.league) + teamDetail(m.away, "アウェイ", m.league) + "</div>" +
       (m.absences ? '<div class="tags">' + absTags(m).join("") + "</div>" + absHTML(m) : "") + prevMinHTML(m) +
       '<div class="sec-t">大勝チェック（本命 ' + esc(favT.name_ja) + "）：" + chk.count + "/" + chk.total + "</div>" + chkHTML +
       '<div class="sec-t">試合データ</div>' +
@@ -881,7 +895,7 @@
       "<h3>お気に入り</h3><p>予想タブの各試合の右上にある「♡」を押すと「♥」になり、お気に入りタブにその試合だけが集まります。お気に入りタブでも本ハンデの入力や「買った」の記録ができます。もう一度押すと外れます。</p>" +
       "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。入れると、そのラインで判定（出し/バック）と★を計算し直し、右上の札に「本」が付きます。推定ハンデのときから「出し★2 → バック★4に変わりました」「★2→★3に上がりました」のように、どう変わったかも表示します（ホームの本命で本ハンデが公正より2段（4分）以上重いと逆条件⑤が加わる、ラインが1〜1.9・2以上に入ると①が加わる、など）。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
       "<h3>期待値について</h3><p>カード内の「期待値」は、勝ち分から10%控除（払戻 <b>" + st.payout + "倍</b>、4割勝ちなら+0.36）として計算しています（★評価には使っていません）。</p>" +
-      "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + (s.espn_other ? "<br>CL・ELの5大リーグ以外のクラブの国内日程：" + esc(s.espn_other) : "") + "<br>欠場情報：" + esc(s.injuries || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
+      "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + (s.espn_other ? "<br>CL・ELの5大リーグ以外のクラブの国内日程：" + esc(s.espn_other) : "") + (s.espn_form ? "<br>直近5試合（全大会）：" + esc(s.espn_form) : "") + "<br>欠場情報：" + esc(s.injuries || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
       "<h3>注意</h3><p>個人のミス・退場など予測できない出来事は織り込めません。欠場やターンオーバーはオッズに反映されますが、細かい情報はカードの「コピー」からClaudeに深掘りを頼むと確実です。</p>";
     const sw = $("#swipeSet");
     if (sw) sw.addEventListener("change", () => { LS.set("sy:swipe", sw.checked); toast(sw.checked ? "スワイプで切り替えます" : "スワイプでの切り替えをオフにしました"); });

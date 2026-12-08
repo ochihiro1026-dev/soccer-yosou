@@ -199,8 +199,22 @@ write("espn_uefa.europa.json", {"events": _el_events})
 # 5大リーグ以外のクラブの国内日程（ESPN）：ポルトとセルティックは取れる、フェネルバフチェは取れない（休養は不明）
 
 
-def _espn_team_list(names):
-    return {"sports": [{"leagues": [{"teams": [{"team": {"displayName": n, "shortDisplayName": n, "name": n, "location": n}} for n in names]}]}]}
+def _espn_team_list(names, base=0):
+    return {"sports": [{"leagues": [{"teams": [{"team": {"id": str(base + i), "displayName": n, "shortDisplayName": n, "name": n, "location": n}}
+                                               for i, n in enumerate(names)]}]}]}
+
+
+def _sched(tid, rows):
+    """ESPN のチーム日程（全大会）。rows: (日時, slug, 大会名, 相手, ホームか, 自分の得点, 相手の得点, PK戦か)"""
+    evs = []
+    for when, slug, lname, opp, home, gf, ga, pso in rows:
+        me = {"homeAway": "home" if home else "away", "team": {"id": str(tid), "displayName": "me"}, "score": {"value": float(gf), "displayValue": str(gf)}}
+        if pso:
+            me["score"]["shootoutScore"] = 4.0
+        op = {"homeAway": "away" if home else "home", "team": {"id": "999", "displayName": opp}, "score": {"value": float(ga), "displayValue": str(ga)}}
+        evs.append({"date": when, "league": {"name": lname, "slug": slug},
+                    "competitions": [{"status": {"type": {"completed": True}}, "competitors": [me, op]}]})
+    return {"events": evs}
 
 
 def _espn_ev(i, when, h, a):
@@ -208,8 +222,21 @@ def _espn_ev(i, when, h, a):
             "competitors": [{"homeAway": "home", "team": {"displayName": h}}, {"homeAway": "away", "team": {"displayName": a}}]}]}
 
 
-write("espn_teams_por.1.json", _espn_team_list(["FC Porto", "Benfica", "Sporting CP"]))
-write("espn_teams_sco.1.json", _espn_team_list(["Celtic", "Rangers"]))
+write("espn_teams_por.1.json", _espn_team_list(["FC Porto", "Benfica", "Sporting CP"], 500))
+# 全大会の結果（ESPN のチーム日程）：ポルトとアーセナル。親善試合は数えない
+write("espn_teams_eng.1.json", _espn_team_list(["Arsenal", "Manchester City", "Liverpool", "Chelsea"], 300))
+write("espn_sched_500.json", _sched(500, [
+    ("2026-11-01T20:00Z", "por.1", "Liga Portugal", "Benfica", True, 2, 2, False),
+    ("2026-11-06T20:00Z", "uefa.europa", "UEFA Europa League", "Lyon", False, 1, 0, False),
+    ("2026-11-10T20:00Z", "club.friendly", "Club Friendly", "Ajax", True, 5, 0, False),
+    ("2026-11-15T20:00Z", "por.taca.portugal", "Taca de Portugal", "Braga", False, 1, 1, True),
+    ("2026-11-20T20:00Z", "por.1", "Liga Portugal", "Sporting CP", False, 0, 1, False),
+    ("2026-11-24T20:15Z", "por.1", "Liga Portugal", "Benfica", True, 3, 1, False)]))
+write("espn_sched_300.json", _sched(300, [
+    ("2026-11-08T16:30Z", "eng.1", "Premier League", "Chelsea", True, 2, 0, False),
+    ("2026-11-22T15:00Z", "eng.1", "Premier League", "Liverpool", False, 1, 1, False),
+    ("2026-11-25T20:00Z", "uefa.champions", "UEFA Champions League", "Bayern Munich", True, 1, 2, False)]))
+write("espn_teams_sco.1.json", _espn_team_list(["Celtic", "Rangers"], 600))
 write("espn_por.1.json", {"events": [_espn_ev("p1", "2026-11-24T20:15Z", "FC Porto", "Benfica"), _espn_ev("p2", "2026-11-30T18:00Z", "Sporting CP", "FC Porto")]})
 write("espn_sco.1.json", {"events": [_espn_ev("s1", "2026-11-25T19:45Z", "Rangers", "Celtic"), _espn_ev("s2", "2026-11-30T15:00Z", "Celtic", "Rangers")]})
 write("espn_por.taca.portugal.json", {"events": []})
