@@ -556,7 +556,7 @@
     const d = DATA.slate, dt = new Date(d + "T00:00:00Z");
     const dl = (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate() + "(" + "日月火水木金土"[dt.getUTCDay()] + ")";
     const SEP = "━━━━━━━━━━━━━━";
-    const out = ["【" + dl + "】海外サッカー 今夜の注目試合", ""];
+    const out = [(dt.getUTCMonth() + 1) + "月" + dt.getUTCDate() + "日海外サッカー予想 ハンデ付", ""];
     if (st.intro.trim()) out.push(st.intro.trim(), "");
     const cnt = { dashi: 0, back: 0, pass: 0 };
     picked.forEach((x) => cnt[x.p.p]++);
