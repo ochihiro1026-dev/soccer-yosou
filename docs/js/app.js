@@ -646,26 +646,24 @@
   }
 
   // ------------------------------------------------------------ ハンデ表（いつもの本ハンデの形：チーム名・ハンデ・試合時間だけ）
-  const HT_KEY = "sy:htable:src";
+  const HT_KEY = "sy:htable:src", HT_DL_KEY = "sy:htable:dl:";
 
   function htText() {
     const src = LS.get(HT_KEY) || "est";
     const byLg = {};
     DATA.matches.slice().sort((a, b) => a.kickoff.localeCompare(b.kickoff)).forEach((m) => { (byLg[m.league] = byLg[m.league] || []).push(m); });
     const order = LEAGUE_ORDER.concat(Object.keys(byLg).filter((l) => LEAGUE_ORDER.indexOf(l) < 0)).filter((l) => byLg[l]);
-    const out = [];
+    const out = ["締切時間：" + (LS.get(HT_DL_KEY + DATA.slate) || ""), ""];
     order.forEach((l) => {
-      out.push(byLg[l][0].league_ja);
+      out.push("【" + byLg[l][0].league_ja + "】", "");
       byLg[l].forEach((m) => {
         const saved = LS.get(hhKey(m.id));
         const hon = src === "hon" && saved && saved.k != null;
         const k = hon ? saved.k : m.line.est, side = hon ? (saved.side || m.fav) : m.fav;
-        const hc = k != null ? "<" + JH.label(k) + ">" : "";
+        const hc = k != null ? "<" + JH.label(k) + ">" + (src === "hon" && !hon ? "※推定" : "") : "";
         const tm = (String(m.kickoff_jst).match(/\d{1,2}:\d{2}/) || [""])[0];
-        out.push(m.home.name_ja + (side === "h" ? hc : "") + "×" + m.away.name_ja + (side === "a" ? hc : "") + (tm ? "(" + tm + ")" : "") +
-          (src === "hon" && !hon ? "※推定" : ""));
+        out.push(m.home.name_ja + (side === "h" ? hc : ""), "(" + tm + ")", m.away.name_ja + (side === "a" ? hc : ""), "");
       });
-      out.push("");
     });
     return out.join("\n").trim();
   }
@@ -677,14 +675,20 @@
     $("#htBody").innerHTML = '<div class="out" style="margin-top:0"><div class="toolbar" style="margin:0"><b>' + esc(mdw(DATA.slate)) + " " + DATA.matches.length + "試合</b>" +
       '<select id="htSrc" style="margin-left:auto"><option value="est"' + (src === "est" ? " selected" : "") + ">推定ハンデ</option>" +
       '<option value="hon"' + (src === "hon" ? " selected" : "") + ">本ハンデ（入力済み " + nHon + "）</option></select></div>" +
+      '<label class="htdl">締切時間 <input id="htDl" inputmode="numeric" placeholder="例 20:50" value="' + esc(LS.get(HT_DL_KEY + DATA.slate) || "") + '"></label>' +
       '<pre id="htText">' + esc(htText()) + "</pre>" +
       '<div class="actions"><button class="btn primary" data-act="ht-copy">まとめてコピー</button><button class="btn" data-act="ht-share">共有</button></div>' +
-      '<div class="desc">ハンデは出し（本命）側のチーム名のすぐ後ろ。時間は日本時間。「本ハンデ」にすると、入力した試合は本ハンデ、まだの試合は推定ハンデに「※推定」を付けて出します。</div></div>';
+      '<div class="desc">ハンデは出し（本命）側のチーム名のすぐ後ろ。時間は日本時間。締切時間は入れた日の分だけ覚えておきます。「本ハンデ」にすると、入力した試合は本ハンデ、まだの試合は推定ハンデに「※推定」を付けて出します。</div></div>';
   }
 
   function bindHTable() {
     const body = $("#htBody");
     body.addEventListener("change", (e) => { if (e.target.id === "htSrc") { LS.set(HT_KEY, e.target.value); renderHTable(); } });
+    body.addEventListener("input", (e) => {
+      if (e.target.id !== "htDl") return;
+      LS.set(HT_DL_KEY + DATA.slate, e.target.value.trim());
+      $("#htText").textContent = htText();
+    });
     body.addEventListener("click", (e) => {
       const b = e.target.closest("[data-act]"); if (!b) return;
       const t = htText();
@@ -938,7 +942,7 @@
       "<h3>アプリとして使う（iPhone）</h3><p>Safariでこのページを開き、共有ボタン →「ホーム画面に追加」。以後はアイコンから全画面で開けます。収支の記録はアプリの中に保存されるので、記録は必ずアイコンから開いて行ってください（Safariで開いたページとは保存場所が別です）。アイコンを削除すると記録も消えるので、収支タブの「ファイルに保存」でときどきバックアップを取ってください。</p>" +
       "<h3>収支の記録</h3><p>予想タブの各試合の「🧾 買った」から、ハンデ・出しの側・買い目（出し側/バック側）・金額を記録（金額は万円単位：1なら¥10,000、3なら¥30,000）。結果が出ると自動で精算します（勝ちは10%控除、一部勝ち・一部負け込み）。結果は朝6時・18時の更新に加えて、毎朝7:15ごろに「結果だけ更新」で反映されます（早朝キックオフの試合も含めて、ほぼすべてこの時点で反映）。結果が出ない試合は収支タブで手入力もできます。今週・前週・前々週（1週間＝日曜の夜〜翌週日曜の朝）と累計の収支・回収率、週ごとの表、日ごとの記録、累計の推移グラフを表示します。</p>" +
       "<h3>まとめ（note用）</h3><p>まとめタブで、載せたい試合に「出し・バック・見送り」をタップ。チェックした試合だけが、リーグ別・キックオフ順の見やすい文章になります。「まとめてコピー」でnoteに貼り付け、「▼▼▼ ここから有料 ▼▼▼」の位置に有料ラインを引いてください。前書き・後書き・載せる項目・有料ラインの位置は「まとめ文の設定」で変えられます（保存されます）。公開後はnoteのURLを入れて「Xの投稿画面を開く」で告知できます（API不要・無料）。</p>" +
-      "<h3>ハンデ表</h3><p>ハンデ表タブに、その回の全試合を「<b>パレス×ニューカッスル&lt;0/3&gt;(21:30)</b>」のように、チーム名・ハンデ・試合時間（日本時間）だけの形でリーグ別に並べます。「まとめてコピー」でそのまま貼り付けられます。上の切り替えで推定ハンデ／本ハンデを選べます。</p>" +
+      "<h3>ハンデ表</h3><p>ハンデ表タブに、その回の全試合を【リーグ】ごとに「ホーム／(試合時間)／アウェイ」の3行で、試合ごとに1行あけて並べます（ハンデは出し側のチーム名の後ろに&lt;0/3&gt;の形）。一番上の「締切時間：」は欄に入れた時間が入ります。「まとめてコピー」でそのまま貼り付けられます。上の切り替えで推定ハンデ／本ハンデを選べます。</p>" +
       "<h3>リーグの絞り込み</h3><p>予想タブ上のリーグのボタンは複数選べます（例：ラ・リーガとプレミアを押すとその2つだけ表示）。もう一度押すと外れ、「すべて」で全リーグに戻ります。選んだ組み合わせは次に開いたときも残ります（その日に試合がないリーグは自動で無視）。</p>" +
       "<h3>お気に入り</h3><p>予想タブの各試合の右上にある「♡」を押すと「♥」になり、お気に入りタブにその試合だけが集まります。お気に入りタブでも本ハンデの入力や「買った」の記録ができます。もう一度押すと外れます。</p>" +
       "<h3>本ハンデの入れ方</h3><p>各カードの入力欄に「0半6」「0/5」「1.2」「1半7」のように入れて「計算」。入れると、そのラインで判定（出し/バック）と★を計算し直し、右上の札に「本」が付きます。推定ハンデのときから「出し★2 → バック★4に変わりました」「★2→★3に上がりました」のように、どう変わったかも表示します（ホームの本命で本ハンデが公正より2段（4分）以上重いと逆条件⑤が加わる、ラインが1〜1.9・2以上に入ると①が加わる、など）。ハンデ表をまとめて貼る場合は「ハンデ表を貼り付け」へ。入れたハンデはこの端末に保存され、振り返りタブで本ハンデでの成績も出ます。</p>" +
