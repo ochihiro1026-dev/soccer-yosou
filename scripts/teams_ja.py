@@ -217,6 +217,8 @@ AEK|AEKアテネ|AEK Athens
 バーゼル||Basel,FC Basel
 スラヴィア・プラハ|スラビア・プラハ|Slavia Prague,Slavia Praha
 ヴィキング|ヴァイキング|Viking FK,Viking
+スロヴァン・ブラチスラヴァ|スロバン・ブラチスラバ|ŠK Slovan Bratislava,SK Slovan Bratislava,Slovan Bratislava
+LASKリンツ|LASK|LASK Linz,LASK
 サバフ|サバハ|Sabah FK,Sabah
 スパルタ・プラハ||Sparta Prague,Sparta Praha
 プルゼニ|ヴィクトリア・プルゼニ|Viktoria Plzen
