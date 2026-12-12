@@ -1,9 +1,10 @@
-// Cloudflare（Workers）で docs/ をそのまま公開するための設定。
+// Cloudflare（Workers）で会員版（site/。scripts/build_members.py が作る）を公開するための設定。
+// 自分用（まとめ・振り返り付き）は GitHub Pages だけで、ここには載せない。
 // name はダッシュボードで付けたプロジェクト名と同じにする（違うと公開に失敗する）。
 {
   "name": "yosou-book",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./docs"
+    "directory": "./site"
   }
 }
