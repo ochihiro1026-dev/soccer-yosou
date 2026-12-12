@@ -74,7 +74,7 @@
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
 
   // analysis.back_conditions() / rate() と同じ
-  const BIG5 = { PL: 1, PD: 1, SA: 1, BL1: 1, FL1: 1 }, HEAVY = 4;
+  const BIG5 = { PL: 1, PD: 1, SA: 1, BL1: 1, FL1: 1 }, HEAVY = 2, BIG_GAP = 3;
   function backConditions(k, ctx, isActual) {
     if (!ctx.fav_home) return { target: false, n: 0, items: [], note: "" };
     const others = [];
@@ -87,8 +87,6 @@
     const eg = ctx.fav_euro_gap;
     if (eg != null && eg <= 4) others.push("③本命が中" + Math.max(0, eg - 1) + "日で" + (ctx.fav_euro_comp || "欧州戦"));
     if (ctx.cup) others.push("④国内カップ戦");
-    const kf = ctx.k_fair != null ? ctx.k_fair : ctx.k_est;
-    if (isActual && kf != null && k - kf >= HEAVY) others.push("⑤本ハンデが公正より2段以上重い");
     const items = [];
     if ((k >= 20 && k <= 29) || k >= 40) items.push("①ライン" + label(k));
     else if (k >= 30 && k <= 39 && others.length) items.push("①ライン" + label(k) + "（他と重なるので数える）");
@@ -101,14 +99,24 @@
     const d = metrics(dist, k, "dashi", payout), b = metrics(dist, k, "back", payout);
     const bc = backConditions(k, ctx, isActual);
     const infoLow = !!ctx.info_low;
+    const kf = ctx.k_fair != null ? ctx.k_fair : ctx.k_est;
+    const gap = isActual && kf != null ? k - kf : null;
+    const warn = gap != null && Math.abs(gap) >= BIG_GAP ? ["本ハンデと公正の差が" + Math.abs(gap) + "段：決める前に最新オッズ（取引所を含む複数社）で公正を取り直し、欠場・監督のニュースを確認"] : [];
+    const fr = ctx.fav_rest, dr = ctx.dog_rest;
     if (bc.n >= 1) {
       let stars = bc.n >= 2 ? (b.ev > 0 ? 4 : 3) : (b.ev >= 0.03 ? 3 : 2);
       if (infoLow) stars = Math.min(stars, 3);
-      const reasons = ["逆条件に" + bc.n + "個該当：" + bc.items.join("・")].concat(bc.note ? [bc.note] : []).concat([
+      const reasons = ["逆条件に" + bc.n + "個該当：" + bc.items.join("・")].concat(warn).concat(bc.note ? [bc.note] : []).concat([
         "振り返り（11/17〜12/4）：逆条件1個以上で逆37勝17敗、2個以上で逆14勝3敗",
         "逆の期待値" + pct1(b.ev) + "%（払戻" + payout.toFixed(2) + "）"]);
       if (infoLow) reasons.push("データが少ないので★は3まで");
       return { side: "back", stars: stars, lean: -bc.n, bc: bc, dashi_stars: 1, back_stars: stars, reasons: reasons, dashi: d, back: b };
+    }
+    const restAdv = fr != null && dr != null && fr > dr;
+    if (bc.target && gap != null && gap >= HEAVY && !restAdv) {
+      const reasons = ["見送り：逆条件0個のホームの本命だが、本ハンデが公正より" + gap + "段重く、休養でも格下より有利でない"].concat(warn).concat([
+        "振り返り（11/17〜12/11）：ホームの本命・ライン1未満で本ハンデが公正より2段以上重い試合は出し2勝6敗（勝った2試合は本命が休養で有利）"]);
+      return { side: "pass", stars: 0, lean: 0, bc: bc, dashi_stars: 0, back_stars: 0, reasons: reasons, dashi: d, back: b };
     }
     const pro = [], con = [];
     if (bc.target) {
@@ -126,11 +134,12 @@
     else if (c === 2) { L += 0.25; pro.push("大勝チェック2項目に該当"); }
     if (d.get >= 0.62) { L += 0.3; pro.push("出しの貰い確率" + Math.round(d.get * 100) + "%（一部勝ち含む）"); }
     if (k < 10 && (ctx.p_fav_win || 0) >= 0.55) { L += 0.4; pro.push("1点差勝ちで全勝ちのライン（本命勝率" + Math.round(ctx.p_fav_win * 100) + "%）"); }
-    const fr = ctx.fav_rest, dr = ctx.dog_rest;
     if (BIG5[ctx.league] && fr != null && dr != null && fr >= 4 && fr >= dr) { L += 0.4; pro.push("リーグ戦で本命が中" + (fr - 1) + "日・休養が格下以上（振り返りで出し64%）"); }
     if (ctx.intl_after && BIG5[ctx.league]) { L += 0.3; pro.push("代表明けで国内戦の本命（振り返りで出し61%）"); }
-    const kf = ctx.k_fair != null ? ctx.k_fair : ctx.k_est;
-    if (isActual && !ctx.fav_home && kf != null && k - kf >= HEAVY) { L += 0.2; pro.push("アウェイの本命で本ハンデが公正より2段以上重い（振り返りで出し55%）"); }
+    let gapLean = 0;
+    if (gap != null && !ctx.fav_home && gap >= HEAVY && (ctx.league === "CL" || ctx.league === "EL")) {
+      gapLean = 0.2; L += gapLean; pro.push("欧州カップ戦のアウェイの本命で本ハンデが公正より2段以上重い（振り返りで出し6勝2敗）");
+    }
     const ng = ctx.back_ng || 0;
     if (ng) { L += 0.2 * ng; pro.push("逆NG条件に" + ng + "つ該当"); }
     if (ctx.dog_strong) { L -= 0.4; con.push("格下にも力がある（上位・得点力あり）"); }
@@ -142,8 +151,13 @@
     if (ctx.fav_concern) { L -= 1.0; con.push("本命に確定的な不安材料（AI調査）"); }
     L += clamp(ctx.ai_adj || 0, -1, 1);
     if (infoLow) cap = Math.min(cap, 3);
-    const stars = clamp(L > 0 ? starsOf(L) : 1, 1, cap);
-    const reasons = pro.concat(con);
+    let stars = clamp(L > 0 ? starsOf(L) : 1, 1, cap);
+    const reasons = warn.concat(pro).concat(con);
+    if (gapLean) {
+      // 公正との差を根拠にした★は2まで（差だけで★3以上にしない）
+      const sWo = clamp(L - gapLean > 0 ? starsOf(L - gapLean) : 1, 1, cap);
+      if (stars > sWo && stars > 2) { stars = Math.max(sWo, 2); reasons.push("公正との差を根拠にした★は2まで"); }
+    }
     if (!bc.target) reasons.unshift("逆条件の対象外（アウェイの本命）");
     if (infoLow) reasons.push("データが少ないので★は3まで");
     return { side: "dashi", stars: stars, lean: Math.round(L * 1000) / 1000, bc: bc, dashi_stars: stars, back_stars: 0, reasons: reasons, dashi: d, back: b };

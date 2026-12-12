@@ -50,7 +50,7 @@ STRICT_BUMP = _env_int("STRICT_BUMP", 0)
 PAYOUT_RATE = _env_float("PAYOUT_RATE", 1.90)
 
 # 逆（バック）を検討してよい「本ハンデが推定より重い」幅（単位: 分）
-BACK_HEAVY = _env_int("BACK_HEAVY", 4)
+BACK_HEAVY = _env_int("BACK_HEAVY", 2)  # 2段（ラインの2目盛り）
 
 # オッズ取得設定（クレジット消費 = 市場数 × 地域数 / 試合のあるリーグごと）
 ODDS_REGIONS = os.environ.get("ODDS_REGIONS", "").strip() or "eu"

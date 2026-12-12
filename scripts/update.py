@@ -946,7 +946,7 @@ def notify(webhook, payload, site_url):
     lines = [f"⚽ 予想を更新しました（{payload['generated_jst']}）", f"{payload['slate_label']}：{len(payload['matches'])}試合"]
     for m in picks[:8]:
         fav = m["home"] if m["fav"] == "h" else m["away"]
-        side = "出し" if m["rating"]["side"] == "dashi" else "バック"
+        side = {"dashi": "出し", "back": "バック"}.get(m["rating"]["side"], "見送り")
         lines.append(f"・{'★' * m['rating']['stars']} {m['home']['name_ja']}×{m['away']['name_ja']} "
                      f"{fav['name_ja']}<{m['line']['est_label']}> {side}（{m['kickoff_jst']}）")
     if not picks:
