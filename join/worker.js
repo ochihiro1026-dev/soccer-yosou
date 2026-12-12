@@ -58,7 +58,7 @@ ${code
 <label class="chk"><input type="checkbox" name="agree" value="1" required><span>20歳以上です。予想は試合の分析情報で、結果を保証するものではないことを了承します。ログインは購入した本人だけが使います。</span></label>
 <button type="submit">登録する</button>
 </form></div>
-<div class="card note">見られるのは、登録した日から1週間後の同じ曜日の終わりまでです（例：12/12に登録 → 12/19まで）。見られる間に次のパスで登録すると、1週間延長されます。</div>`,
+<div class="card note">登録した日から1週間見られます（例：12/15(火)に登録 → 12/22(火) 23:59まで）。見られる間に次のパスで登録すると、さらに1週間延びます。</div>`,
   );
 
 const done = (email, code) =>
@@ -105,7 +105,8 @@ async function status(request, env) {
     const m = (d.members || []).find((x) => String(x.email || "").toLowerCase() === email);
     if (m && m.until && m.until >= t) {
       const [y, mo, da] = m.until.split("-").map(Number);
-      return json({ ok: true, until: `${mo}月${da}日` });
+      const wd = "日月火水木金土"[new Date(Date.UTC(y, mo - 1, da)).getUTCDay()];
+      return json({ ok: true, until: `${mo}/${da}(${wd}) 23:59` });
     }
   } catch (e) {
     console.log("status:", String(e));
