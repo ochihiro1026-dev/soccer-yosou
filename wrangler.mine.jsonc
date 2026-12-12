@@ -1,10 +1,18 @@
-// 自分用（まとめ・振り返り・収支があるほう）。Cloudflare の yosou-mine がこの設定で docs/ を公開する。ログインは Access の「自分」だけ
 // 自分用（まとめ・振り返り・収支付き）を Cloudflare で公開する設定。ログインは「自分」ポリシー（本人だけ）。
 // Cloudflare の yosou-mine の Deploy command：npx wrangler deploy --config wrangler.mine.jsonc
+// clock/worker.js は、6:00 / 18:00 / 7:15（日本時間）ちょうどに GitHub の自動更新を起動する時計も兼ねる。
 {
   "name": "yosou-mine",
+  "main": "clock/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./docs"
+    "directory": "./docs",
+    "binding": "ASSETS"
+  },
+  "triggers": {
+    "crons": ["0 21 * * *", "0 9 * * *", "15 22 * * *"]
+  },
+  "observability": {
+    "enabled": true
   }
 }
