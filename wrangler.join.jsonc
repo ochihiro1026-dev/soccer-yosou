@@ -1,0 +1,11 @@
+// 1週間サブスクパスの登録フォーム（ログインなしで開ける）。Cloudflare の yosou-join。
+// Deploy command：npx wrangler deploy --config wrangler.join.jsonc（ビルドコマンドは空）
+// シークレット GH_TOKEN：soccer-review の Actions 読み書き・Contents 読み取りの fine-grained token
+{
+  "name": "yosou-join",
+  "main": "join/worker.js",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  }
+}
