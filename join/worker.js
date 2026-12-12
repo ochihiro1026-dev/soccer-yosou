@@ -1,11 +1,12 @@
 // 1週間サブスクパスの登録フォーム（Cloudflare の yosou-join。ログインなしで開ける）。
-// note で買った人がメールアドレスと合言葉を入れると、soccer-review の「会員の登録（フォーム）」を起動し、
-// 1〜2分で会員版（yosou-book）にログインできるようになる。
+// note の有料部分の登録リンク（…/?p=合言葉）を開いてメールアドレスを入れると、soccer-review の
+// 「会員の登録（フォーム）」を起動し、登録が反映されたら会員版（yosou-book）へ進む（1〜2分）。
 // 必要なもの：Worker のシークレット GH_TOKEN（soccer-review の Actions 読み書き・Contents 読み取り）
 
 const REVIEW = "ochihiro1026-dev/soccer-review";
 const MEMBERS_URL = "https://yosou-book.yosou-book.workers.dev/";
-const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+const js = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 
 const gh = (env, path, init = {}) =>
   fetch(`https://api.github.com/repos/${REVIEW}${path}`, {
@@ -41,7 +42,7 @@ const page = (title, body) =>
     { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } },
   );
 
-const form = (msg = "", email = "") =>
+const form = (msg = "", email = "", code = "") =>
   page(
     "登録",
     `${msg ? `<div class="card ng">${msg}</div>` : ""}
@@ -49,49 +50,91 @@ const form = (msg = "", email = "") =>
 <label for="email">メールアドレス</label>
 <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required value="${esc(email)}" placeholder="例）name@example.com">
 <p class="note">ログインのたびに、このアドレスへコードが届きます。受け取れるアドレスを入れてください。</p>
-<label for="code">合言葉</label>
+${code
+  ? `<input type="hidden" name="code" value="${esc(code)}">`
+  : `<label for="code">合言葉</label>
 <input id="code" name="code" type="text" autocapitalize="characters" autocomplete="off" required placeholder="例）ABCD-1234">
-<p class="note">note の「1週間サブスクパス」の有料部分に書いてあります。</p>
-<label class="chk"><input type="checkbox" name="agree" value="1" required><span>20歳以上です。予想は試合の分析情報で、結果を保証するものではないことを了承します。合言葉とログインは購入した本人だけが使います。</span></label>
+<p class="note">note の「1週間サブスクパス」の有料部分に書いてあります。</p>`}
+<label class="chk"><input type="checkbox" name="agree" value="1" required><span>20歳以上です。予想は試合の分析情報で、結果を保証するものではないことを了承します。ログインは購入した本人だけが使います。</span></label>
 <button type="submit">登録する</button>
 </form></div>
-<div class="card note">見られる期間は登録した日から7日間です。会員中に次のパスで登録すると、7日延長されます。</div>`,
+<div class="card note">見られるのは、登録した日から1週間後の同じ曜日の終わりまでです（例：12/12に登録 → 12/19まで）。見られる間に次のパスで登録すると、1週間延長されます。</div>`,
   );
 
-const done = (email) =>
+const done = (email, code) =>
   page(
-    "登録を受け付けました",
-    `<div class="card"><h2 class="ok" style="margin-top:0">登録を受け付けました</h2>
-<ol><li>1〜2分待ってから、下のボタンで会員ページを開く</li><li>登録したメールアドレス（${esc(email)}）を入れる</li><li>メールで届いたコードを入れるとログインできます</li></ol>
-<a class="btn" href="${MEMBERS_URL}">会員ページを開く</a>
-<p class="note">「アクセスできません」と出たら、もう1〜2分待ってからやり直してください。iPhone は共有ボタン →「ホーム画面に追加」でアプリのように使えます。</p></div>`,
+    "登録しています",
+    `<div class="card"><h2 id="t" style="margin-top:0">登録しています…</h2>
+<p id="m">そのまま1〜2分お待ちください。登録できたら、会員ページへ進みます。</p>
+<a class="btn" id="go" href="${MEMBERS_URL}" style="display:none">会員ページへ進む</a>
+<p class="note">会員ページでは、登録したメールアドレス（${esc(email)}）を入れて、メールで届いたコードを入れるとログインできます。iPhone は共有ボタン →「ホーム画面に追加」でアプリのように使えます。</p></div>
+<script>
+(function(){var n=0,b={email:${js(email)},code:${js(code)}};
+function fin(ok,until){var t=document.getElementById("t"),m=document.getElementById("m"),g=document.getElementById("go");g.style.display="block";
+if(ok){t.textContent="登録できました";t.className="ok";m.textContent=until+" まで見られます。会員ページへ進みます…";setTimeout(function(){location.href=${js(MEMBERS_URL)}},2500);}
+else{t.textContent="もう少しかかっています";m.textContent="数分後に下のボタンから会員ページを開いてください。入れないときは問い合わせ先へご連絡ください。";}}
+function poll(){n++;fetch("/status",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(j.ok)fin(true,j.until);else if(n<36)setTimeout(poll,5000);else fin(false)}).catch(function(){if(n<36)setTimeout(poll,5000);else fin(false)});}
+setTimeout(poll,8000);})();
+</script>`,
   );
 
-async function validCode(env, code) {
-  const r = await gh(env, "/contents/members/pass.json?ref=main", { headers: { Accept: "application/vnd.github.raw+json" } });
-  if (!r.ok) throw new Error(`pass.json ${r.status}`);
-  const pass = await r.json();
+async function readJSON(env, path) {
+  const r = await gh(env, `/contents/${path}?ref=main`, { headers: { Accept: "application/vnd.github.raw+json" } });
+  if (!r.ok) throw new Error(`${path} ${r.status}`);
+  return r.json();
+}
+
+async function validCode(env, code, anyWeek = false) {
+  const pass = await readJSON(env, "members/pass.json");
   const t = todayJST();
-  return (pass.codes || []).some((c) => normCode(c.code) === code && c.from <= t && t <= c.to);
+  return (pass.codes || []).some((c) => normCode(c.code) === code && (anyWeek || (c.from <= t && t <= c.to)));
+}
+
+// 登録が反映されたか（メールアドレスと合言葉の両方が必要。合言葉を知らない人は会員かどうかを調べられない）
+async function status(request, env) {
+  const json = (o) => new Response(JSON.stringify(o), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  let b = {};
+  try { b = await request.json(); } catch { return json({ ok: false }); }
+  const email = String(b.email || "").trim().toLowerCase();
+  const code = normCode(b.code);
+  if (!env.GH_TOKEN || !EMAIL_RE.test(email) || code.length < 4) return json({ ok: false });
+  try {
+    if (!(await validCode(env, code, true))) return json({ ok: false });
+    const d = await readJSON(env, "members/members.json");
+    const t = todayJST();
+    const m = (d.members || []).find((x) => String(x.email || "").toLowerCase() === email);
+    if (m && m.until && m.until >= t) {
+      const [y, mo, da] = m.until.split("-").map(Number);
+      return json({ ok: true, until: `${mo}月${da}日` });
+    }
+  } catch (e) {
+    console.log("status:", String(e));
+  }
+  return json({ ok: false });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/status" && request.method === "POST") return status(request, env);
     if (url.pathname !== "/") return new Response("Not found", { status: 404 });
-    if (request.method === "GET") return form();
+    if (request.method === "GET") {
+      const p = normCode(url.searchParams.get("p"));
+      return form("", "", p.length >= 4 ? p : "");
+    }
     if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
     const f = await request.formData();
     const email = String(f.get("email") || "").trim().toLowerCase();
     const code = normCode(f.get("code"));
-    if (!EMAIL_RE.test(email) || email.length > 200) return form("メールアドレスの形が正しくありません。", email);
-    if (!f.get("agree")) return form("確認事項にチェックを入れてください。", email);
+    const keep = code.length >= 4 ? code : "";
+    if (!EMAIL_RE.test(email) || email.length > 200) return form("メールアドレスの形が正しくありません。", email, keep);
+    if (!f.get("agree")) return form("確認事項にチェックを入れてください。", email, keep);
     if (code.length < 4) return form("合言葉を入れてください。", email);
-    if (!env.GH_TOKEN) return form("ただいま登録を受け付けられません。時間をおいてお試しください。", email);
+    if (!env.GH_TOKEN) return form("ただいま登録を受け付けられません。時間をおいてお試しください。", email, keep);
 
     try {
-      if (!(await validCode(env, code))) return form("合言葉が違うか、使える期間が過ぎています。note の購入ページの合言葉をもう一度確かめてください。", email);
+      if (!(await validCode(env, code))) return form("このリンク（合言葉）は使えないか、使える期間が過ぎています。note の購入ページをもう一度確かめてください。", email);
       const r = await gh(env, "/actions/workflows/join.yml/dispatches", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -100,9 +143,9 @@ export default {
       if (r.status !== 204) throw new Error(`dispatch ${r.status} ${(await r.text()).slice(0, 200)}`);
     } catch (e) {
       console.log("登録できず:", String(e));
-      return form("ただいま混み合っています。少し時間をおいて、もう一度お試しください。", email);
+      return form("ただいま混み合っています。少し時間をおいて、もう一度お試しください。", email, keep);
     }
     console.log("登録を受付");
-    return done(email);
+    return done(email, code);
   },
 };
