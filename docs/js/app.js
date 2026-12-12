@@ -16,11 +16,14 @@
     return eff.length ? new Set(eff) : null; // null = すべて
   }
 
+  // 会員版（members/）は まとめ・振り返りタブなし。同じ端末で自分用と混ざらないよう保存場所も分ける
+  const MEMBERS = document.documentElement.dataset.mode === "members";
+  const BASE = MEMBERS ? "../" : "", PFX = MEMBERS ? "m:" : "";
   const LS = {
-    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できない環境 */ } },
-    del(k) { try { localStorage.removeItem(k); } catch (e) { /* noop */ } },
-    keys() { try { return Object.keys(localStorage); } catch (e) { return []; } },
+    get(k) { try { return JSON.parse(localStorage.getItem(PFX + k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch (e) { /* 保存できない環境 */ } },
+    del(k) { try { localStorage.removeItem(PFX + k); } catch (e) { /* noop */ } },
+    keys() { try { return Object.keys(localStorage).filter((k) => (MEMBERS ? k.indexOf("m:") === 0 : k.indexOf("m:") !== 0)).map((k) => k.slice(PFX.length)); } catch (e) { return []; } },
   };
   const hhKey = (id) => "sy:hh:" + id;
   const favKey = (id) => "sy:fav:" + id;
@@ -302,7 +305,7 @@
       '<div class="kv"><span>確率の基準</span><span>' + esc(o.basis) + "</span></div>" +
       '<div class="kv"><span>最高オッズ</span><span>' + o.best.h.toFixed(2) + " / " + o.best.d.toFixed(2) + " / " + o.best.a.toFixed(2) + "</span></div>" +
       "</div></details>" + aiHTML(m.ai) +
-      '<div class="actions"><button class="btn small" data-act="copy">この試合をコピー（Claudeに深掘り依頼用）</button></div>' +
+      '<div class="actions"><button class="btn small" data-act="copy">' + (MEMBERS ? "この試合をコピー" : "この試合をコピー（Claudeに深掘り依頼用）") + "</button></div>" +
       "</article>";
   }
 
@@ -933,7 +936,7 @@
   function renderGuide() {
     const st = DATA ? DATA.settings : { strict_bump: 0, payout: 1.9, back_heavy: 4 };
     const s = DATA ? DATA.status : {};
-    $("#guideBody").innerHTML =
+    let html =
       '<label class="swset"><input type="checkbox" id="swipeSet"' + (swipeOn() ? " checked" : "") + "> 画面を大きく左右にスワイプしてタブを切り替える</label>" +
       "<h3>更新のタイミング</h3><p>毎日 <b>6時ごろ</b> と <b>18時ごろ</b> に自動更新。その日の昼12時〜翌日昼12時にキックオフする試合（プレミア・ラ・リーガ・セリエA・ブンデス・リーグアン・CL・EL）が対象です。18時の更新が締切前の最新オッズです。</p>" +
       "<h3>推定ハンデ</h3><p>その時点のブックメーカーのオッズ（Pinnacle優先）から得点差の確率を出し、出しとバックがちょうど五分になるラインを推定ハンデとしています" + (st.strict_bump ? "（そこに <b>" + st.strict_bump + "分</b> 上乗せ）" : "（上乗せなし）") + "。18時の更新が締切に一番近いオッズです。</p>" +
@@ -950,6 +953,11 @@
       "<h3>期待値について</h3><p>カード内の「期待値」は、勝ち分から10%控除（払戻 <b>" + st.payout + "倍</b>、4割勝ちなら+0.36）として計算しています（★評価には使っていません）。</p>" +
       "<h3>データの取得状況（今回の更新）</h3><p>オッズ：" + esc(s.odds || "-") + (s.odds_remaining ? "（今月の残り " + esc(s.odds_remaining) + " クレジット）" : "") + "<br>順位・日程：" + esc(s.football_data || "-") + "<br>カップ戦・ELの日程（休養日数用）：" + esc(s.espn || "-") + (s.espn_other ? "<br>CL・ELの5大リーグ以外のクラブの国内日程：" + esc(s.espn_other) : "") + (s.espn_form ? "<br>直近5試合（全大会）：" + esc(s.espn_form) : "") + "<br>欠場情報：" + esc(s.injuries || "-") + "<br>AI調査：" + esc(s.ai || "-") + "</p>" +
       "<h3>注意</h3><p>個人のミス・退場など予測できない出来事は織り込めません。欠場やターンオーバーはオッズに反映されますが、細かい情報はカードの「コピー」からClaudeに深掘りを頼むと確実です。</p>";
+    if (MEMBERS) {
+      html = html.replace(/<h3>まとめ（note用）<\/h3>[\s\S]*?(?=<h3>)/, "").replace(/<h3>データの取得状況（今回の更新）<\/h3>[\s\S]*?(?=<h3>)/, "")
+        .replace("振り返りタブの「逆条件の検証」で今後の成績を確かめ続けます", "今後の成績で確かめ続けます");
+    }
+    $("#guideBody").innerHTML = html;
     const sw = $("#swipeSet");
     if (sw) sw.addEventListener("change", () => { LS.set("sy:swipe", sw.checked); toast(sw.checked ? "スワイプで切り替えます" : "スワイプでの切り替えをオフにしました"); });
   }
@@ -1122,8 +1130,8 @@
   function load() {
     const t = "?t=" + Date.now();
     Promise.all([
-      fetch("data/latest.json" + t).then((r) => r.json()),
-      fetch("data/history.json" + t).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(BASE + "data/latest.json" + t).then((r) => r.json()),
+      fetch(BASE + "data/history.json" + t).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]).then(([d, h]) => {
       DATA = d; HIST = h;
       DATA.matches.forEach(fillCtx);
