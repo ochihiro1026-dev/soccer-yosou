@@ -80,7 +80,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          SITE_URL: https://yosou-mine.yosou-book.workers.dev/   # 通知に付けるリンク（自分用）
           STRICT_BUMP: ${{ vars.STRICT_BUMP }}
           PAYOUT_RATE: ${{ vars.PAYOUT_RATE }}
           BACK_HEAVY: ${{ vars.BACK_HEAVY }}

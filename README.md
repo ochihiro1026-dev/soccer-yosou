@@ -3,7 +3,7 @@
 毎日 **6時ごろ・18時ごろ（日本時間）** に自動更新される、海外サッカーの日本式ハンデ予想サイトです。
 対象：プレミア・ラ・リーガ・セリエA・ブンデスリーガ・リーグアン・CL・EL（その日の昼12時〜翌日昼12時のキックオフ）。
 
-サイト：`https://<ユーザー名>.github.io/soccer-yosou/`
+サイト：自分用 `https://yosou-mine.yosou-book.workers.dev/`（docs/）、会員版 `https://yosou-book.yosou-book.workers.dev/`（site/）。どちらも Cloudflare Workers ＋ Access のログイン付き
 
 ## できること
 
