@@ -1,3 +1,4 @@
+// 自分用（まとめ・振り返り・収支があるほう）。Cloudflare の yosou-mine がこの設定で docs/ を公開する。ログインは Access の「自分」だけ
 // 自分用（まとめ・振り返り・収支付き）を Cloudflare で公開する設定。ログインは「自分」ポリシー（本人だけ）。
 // Cloudflare の yosou-mine の Deploy command：npx wrangler deploy --config wrangler.mine.jsonc
 {
