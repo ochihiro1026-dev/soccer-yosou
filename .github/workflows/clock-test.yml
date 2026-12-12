@@ -1,0 +1,15 @@
+name: 時計の確認
+
+# 自分用ページの /__clock を開くと、Cloudflare の時計（clock/worker.js）がこれを起動する。
+# GitHub の鍵（GH_TOKEN）が正しく使えるかの確認用で、何も変えない。
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "時計から届きました $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M:%S JST')"

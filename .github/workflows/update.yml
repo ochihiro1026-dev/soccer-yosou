@@ -1,18 +1,20 @@
 name: 予想を自動更新
 
 on:
+  # ふだんは Cloudflare の時計（yosou-mine の Worker、clock/worker.js）が 6:00 / 18:00（日本時間）ちょうどに
+  # 「clock」付きで起動する。GitHub の定時実行は時計が動かなかったときの予備（更新済みなら何もしない）。
   schedule:
-    # GitHub の定時実行は混雑で最大2時間ほど遅れるため、約3時間前に起動して
-    # 6:00 / 18:00（日本時間）ちょうどまで待ってから更新する（UTC表記）。
-    # 2本目は1本目が起動しなかったときの予備（1本目で更新済みなら何もしない）。
-    - cron: "10 18 * * *"   # 日本時間 3:10 起動 → 6:00 に更新
-    - cron: "40 19 * * *"   # 日本時間 4:40 起動（予備）
-    - cron: "10 6 * * *"    # 日本時間 15:10 起動 → 18:00 に更新
-    - cron: "40 7 * * *"    # 日本時間 16:40 起動（予備）
-  workflow_dispatch:         # Actions 画面の「Run workflow」で手動実行（待たずにすぐ更新）
+    - cron: "25 21 * * *"   # 日本時間 6:25（予備）
+    - cron: "25 9 * * *"    # 日本時間 18:25（予備）
+  workflow_dispatch:         # Actions 画面の「Run workflow」で手動実行（すぐ更新）
+    inputs:
+      clock:
+        description: "時計からの起動（6:00 / 18:00 を待って、更新済みなら何もしない）"
+        type: boolean
+        default: false
   push:
     branches: [main]
-    paths: ["scripts/**", ".github/workflows/**", "!.github/workflows/results.yml", "!.github/workflows/probe.yml"]
+    paths: ["scripts/**", ".github/workflows/**", "!.github/workflows/results.yml", "!.github/workflows/probe.yml", "!.github/workflows/clock-test.yml"]
 
 permissions:
   contents: write
@@ -24,10 +26,10 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 60
     steps:
       - name: 6:00 / 18:00 まで待つ
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || github.event.inputs.clock == 'true'
         run: |
           now=$(date +%s)
           if [ "$(TZ=Asia/Tokyo date +%H)" -lt 12 ]; then
@@ -38,24 +40,25 @@ jobs:
           echo "TARGET=$target" >> "$GITHUB_ENV"
           wait=$(( target - now ))
           echo "更新予定 $(TZ=Asia/Tokyo date -d @$target '+%m/%d %H:%M') JST（あと ${wait} 秒）"
-          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+          if [ "$wait" -gt 900 ]; then echo "15分以上早いので何もしません"; echo "EARLY=1" >> "$GITHUB_ENV";
+          elif [ "$wait" -gt 0 ]; then sleep "$wait"; fi
 
       - uses: actions/checkout@v5
         with:
-          ref: main   # 定時実行は起動した時点のコミットを取ってくるため、待機後の最新を取り直す（更新済みの判定を正しくする）
+          ref: main   # 起動した時点のコミットではなく、最新を取り直す（更新済みの判定を正しくする）
 
       - name: この回がすでに更新済みか確認
         id: guard
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || github.event.inputs.clock == 'true'
         run: |
           python3 - <<'PY'
           import json, os
           from datetime import datetime
           target = int(os.environ["TARGET"])
-          skip = False
+          skip = bool(os.environ.get("EARLY"))
           try:
               g = json.load(open("docs/data/latest.json", encoding="utf-8"))["generated_at"]
-              skip = datetime.fromisoformat(g).timestamp() >= target - 20 * 60
+              skip = skip or datetime.fromisoformat(g).timestamp() >= target - 5 * 60
           except Exception:
               pass
           print("更新済みなのでスキップ" if skip else "更新します")

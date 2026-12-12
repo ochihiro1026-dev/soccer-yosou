@@ -1,12 +1,16 @@
 name: 結果だけ更新
 
 on:
+  # 深夜〜早朝の試合の結果を朝 7:15（日本時間）に確認する。Odds API は使わない（クレジット消費なし）。
+  # ふだんは Cloudflare の時計（clock/worker.js）が 7:15 ちょうどに「clock」付きで起動する。定時実行は予備（確認済みなら何もしない）。
   schedule:
-    # 深夜〜早朝の試合の結果を朝 7:15（日本時間）に確認する。Odds API は使わない（クレジット消費なし）。
-    # GitHub の定時実行は遅れやすいので早めに起動して 7:15 まで待つ。2本目は予備（確認済みなら何もしない）。
-    - cron: "20 20 * * *"   # 日本時間 5:20 起動 → 7:15 に確認
-    - cron: "50 21 * * *"   # 日本時間 6:50 起動（予備）
+    - cron: "40 22 * * *"   # 日本時間 7:40（予備）
   workflow_dispatch:         # Actions 画面から手動で「今すぐ結果だけ更新」
+    inputs:
+      clock:
+        description: "時計からの起動（7:15 を待って、確認済みなら何もしない）"
+        type: boolean
+        default: false
   push:                      # この設定ファイルを変えたときも結果だけ更新（クレジット消費なし）
     branches: [main]
     paths: [".github/workflows/results.yml"]
@@ -21,34 +25,35 @@ concurrency:
 jobs:
   results:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 45
     steps:
       - name: 7:15 まで待つ
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || github.event.inputs.clock == 'true'
         run: |
           now=$(date +%s)
           target=$(TZ=Asia/Tokyo date -d "today 07:15" +%s)
           echo "TARGET=$target" >> "$GITHUB_ENV"
           wait=$(( target - now ))
           echo "確認予定 $(TZ=Asia/Tokyo date -d @$target '+%m/%d %H:%M') JST（あと ${wait} 秒）"
-          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+          if [ "$wait" -gt 900 ]; then echo "15分以上早いので何もしません"; echo "EARLY=1" >> "$GITHUB_ENV";
+          elif [ "$wait" -gt 0 ]; then sleep "$wait"; fi
 
       - uses: actions/checkout@v5
         with:
-          ref: main   # 定時実行は起動した時点のコミットを取ってくるため、待機後の最新を取り直す（更新済みの判定を正しくする）
+          ref: main   # 起動した時点のコミットではなく、最新を取り直す（更新済みの判定を正しくする）
 
       - name: すでに確認済みか
         id: guard
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || github.event.inputs.clock == 'true'
         run: |
           python3 - <<'PY'
           import json, os
           from datetime import datetime
           target = int(os.environ["TARGET"])
-          skip = False
+          skip = bool(os.environ.get("EARLY"))
           try:
               c = json.load(open("docs/data/history.json", encoding="utf-8")).get("results_checked")
-              skip = bool(c) and datetime.fromisoformat(c).timestamp() >= target - 10 * 60
+              skip = skip or (bool(c) and datetime.fromisoformat(c).timestamp() >= target - 5 * 60)
           except Exception:
               pass
           print("確認済みなのでスキップ" if skip else "結果を確認します")
