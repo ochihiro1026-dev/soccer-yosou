@@ -18,7 +18,8 @@
 
   // 会員版（members/）は まとめ・振り返りタブなし。同じ端末で自分用と混ざらないよう保存場所も分ける
   const MEMBERS = document.documentElement.dataset.mode === "members";
-  const BASE = MEMBERS ? "../" : "", PFX = MEMBERS ? "m:" : "";
+  const DB = document.documentElement.dataset.base;
+  const BASE = DB != null ? DB : MEMBERS ? "../" : "", PFX = MEMBERS ? "m:" : "";
   const LS = {
     get(k) { try { return JSON.parse(localStorage.getItem(PFX + k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch (e) { /* 保存できない環境 */ } },
