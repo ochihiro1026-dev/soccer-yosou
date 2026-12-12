@@ -1,0 +1,9 @@
+// Cloudflare（Workers）で docs/ をそのまま公開するための設定。
+// name はダッシュボードで付けたプロジェクト名と同じにする（違うと公開に失敗する）。
+{
+  "name": "yosou-book",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./docs"
+  }
+}
