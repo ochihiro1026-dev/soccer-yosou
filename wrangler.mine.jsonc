@@ -1,0 +1,9 @@
+// 自分用（まとめ・振り返り・収支付き）を Cloudflare で公開する設定。ログインは「自分」ポリシー（本人だけ）。
+// Cloudflare の yosou-mine の Deploy command：npx wrangler deploy --config wrangler.mine.jsonc
+{
+  "name": "yosou-mine",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./docs"
+  }
+}
